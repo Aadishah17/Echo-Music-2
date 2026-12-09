@@ -310,6 +310,24 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/player",
     ),
     SearchableSetting(
+      stringResource(R.string.auto_download_on_listen),
+      stringResource(R.string.auto_download_on_listen_desc),
+      "Player and audio",
+      "settings/player",
+    ),
+    SearchableSetting(
+      stringResource(R.string.auto_download_limit),
+      null,
+      "Player and audio",
+      "settings/player",
+    ),
+    SearchableSetting(
+      stringResource(R.string.screen_off_volume_key_controls),
+      stringResource(R.string.screen_off_volume_key_controls_desc),
+      "Player and audio",
+      "settings/player",
+    ),
+    SearchableSetting(
       stringResource(R.string.auto_load_more),
       stringResource(R.string.auto_load_more_desc),
       "Player and audio",
@@ -504,6 +522,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting(
       stringResource(R.string.crossfade_gapless),
       stringResource(R.string.crossfade_gapless_desc),
+      "Player and audio",
+      "settings/player",
+    ),
+    SearchableSetting(
+      stringResource(R.string.crossfade_manual_skip),
+      stringResource(R.string.crossfade_manual_skip_desc),
       "Player and audio",
       "settings/player",
     ),
@@ -868,12 +892,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/appearance",
     ),
     SearchableSetting(
-      stringResource(R.string.lyrics_line_spacing),
-      stringResource(R.string.lyrics_line_spacing_desc),
-      "Appearance",
-      "settings/appearance",
-    ),
-    SearchableSetting(
       stringResource(R.string.lyrics_provider_priority),
       stringResource(R.string.lyrics_provider_priority_desc),
       "Content",
@@ -900,12 +918,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting(
       stringResource(R.string.lyrics_text_position),
       stringResource(R.string.lyrics_text_position_desc),
-      "Appearance",
-      "settings/appearance",
-    ),
-    SearchableSetting(
-      stringResource(R.string.lyrics_text_size),
-      stringResource(R.string.lyrics_text_size_desc),
       "Appearance",
       "settings/appearance",
     ),

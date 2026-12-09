@@ -279,10 +279,9 @@ fun MiniPlayer(
             0.dp
           },
         animationSpec =
-          tween(
-            durationMillis = 220,
-            delayMillis = if (isInlineWithNav) 25 else 0,
-            easing = androidx.compose.animation.core.FastOutSlowInEasing,
+          androidx.compose.animation.core.spring(
+            stiffness = 500f,
+            dampingRatio = 0.9f,
           ),
         label = "legacyMiniPlayerInlineStartPadding",
       )
@@ -434,10 +433,9 @@ private fun NewMiniPlayer(
           12.dp
         },
       animationSpec =
-        tween(
-          durationMillis = 220,
-          delayMillis = if (isInlineWithNav) 25 else 0,
-          easing = androidx.compose.animation.core.FastOutSlowInEasing,
+        androidx.compose.animation.core.spring(
+          stiffness = 500f,
+          dampingRatio = 0.9f,
         ),
       label = "miniPlayerInlineStartPadding",
     )
@@ -1171,12 +1169,11 @@ private fun MiniPlayerBackgroundLayer(
           model =
             ImageRequest.Builder(context)
               .data(mediaMetadata?.thumbnailUrl)
-              .size(128, 128)
-              .allowHardware(false)
+              .size(64, 64)
               .build(),
           contentDescription = null,
           contentScale = ContentScale.Crop,
-          modifier = Modifier.fillMaxSize().blur(30.dp),
+          modifier = Modifier.fillMaxSize().blur(20.dp),
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
       }

@@ -104,6 +104,15 @@ Vertical swipe discovery, laid out like a Resso-style "For You" page (interactio
 
 Ambient Mode may layer muted Canvas video artwork inside the existing album-art square. Keep the original square size, rounded clipping, and interaction surface unchanged; Canvas is a non-interactive visual layer above the normal album art and follows playback state. The existing glow background remains separate underneath the screen.
 
+## Echo Wrapped Story
+
+Full-screen tap/swipe vertical story (`WrappedScreen`) with indigo-cyan brand anchor and adaptive per-slide `AuroraBackground` gradients tinted by `Palette` artwork extraction. Top 18-segment progress bar supports left/right tap navigation, hold-to-pause, horizontal swipe, swipe-down to dismiss, reduced motion (`ANIMATOR_DURATION_SCALE == 0f`), interactive cards (`AlbumCrate3D`, `BookCover3D`, `ArtistTradingCardView`, Genre tap-to-sample, Listening Age guess-before-reveal, and in-story `ListeningReceiptSheet`), plus 9:16 individual slide and summary poster export.
+
+
+### Automatic download limit
+
+The Player Settings group places **Automatic download limit** directly beneath **Auto download on like** as a plain grouped-list row. Tapping it opens the existing `EnumDialog` pattern with 10, 25, 50, 100, and Unlimited choices. Keep the row typography and spacing consistent with neighbouring settings items; do not introduce a slider or a new card.
+
 ### Player accessibility
 
 The expanded player hides covered navigation from accessibility. Queue rows offer Move up and Move down according to their position and editing permissions. The mini-player reserves vertical space for both text lines as the system font scale increases.
