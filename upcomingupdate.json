@@ -14,6 +14,7 @@
   ],
   "bug_fixes": [
     "Queue: fix snackbar saying a song was removed from the playlist when swiping it out of the playback queue (#866)",
+    "Queue: preserve the latest song order and keep the queue open when a change or lock interrupts a drag.",
     "Stats: fix NullPointerException crash when opening Stats by making SongWithStats thumbnailUrl and play counts safely nullable, removing unsafe forced unwraps, and guarding date sequence boundaries (#646)",
     "Playback: fix custom addon (BitChord) queue repeating the first track audio when advancing, caused by stale trackedMediaItem metadata and loose title-only matching; resolve per-mediaId metadata with strict title+artist+duration match and addon-aware preload",
     "Android Auto: fix Home shelves rendering without artwork and shuffle-led shelves ('Casuale') browsing empty, by falling back to the first item thumbnail and mapping musicShuffleRenderer",

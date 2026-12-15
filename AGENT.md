@@ -207,6 +207,7 @@ widget/         Home-screen widget
 
 ## UI / design system notes
 
+- **Queue reordering.** Only a new press on a queue handle can start a move. QueueDrag tracks the original queue and row. Cancel the preview when the queue, shuffle mode or edit access changes. Resolve Move up and Move down by row UID and apply the same playback order rules as a drag.
 - **Nothing OS 5.0 / Glassmorphism Aesthetic:**
   - When designing components that require a translucent or frosted glass effect (like bottom navbars or mini-players), use the custom `Modifier.liquidGlass(config = ...)` rather than standard alpha background colors.
   - To achieve a **dense, clean blur** (without a muddy grey tint), use a high `blurRadius` (e.g., `64f`) and explicitly set the `surfaceTintColor` to `MaterialTheme.colorScheme.surface` or `Color.Black` (if pureBlack), while keeping the `surfaceOpacity` moderate (e.g., `0.5f`).

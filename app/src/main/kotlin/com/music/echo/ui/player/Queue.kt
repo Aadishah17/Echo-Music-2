@@ -23,6 +23,8 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,6 +82,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -99,12 +102,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -665,13 +672,15 @@ fun Queue(
     val queueTitle by playerConnection.queueTitle.collectAsState()
     val queueWindows by playerConnection.queueWindows.collectAsState()
     val automix by playerConnection.service.automixItems.collectAsState()
-    val mutableQueueWindows = remember { mutableStateListOf<Timeline.Window>() }
     val queueLength =
       remember(queueWindows) { queueWindows.sumOf { it.mediaItem.metadata!!.duration } }
 
     val headerItems = 1
     val lazyListState = rememberLazyListState()
-    var dragInfo by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val canReorder = !locked && !isListenTogetherGuest && !inSelectMode
+    val drag = remember(queueWindows, canReorder, shuffleModeEnabled) { QueueDrag() }
+    val latestDrag by rememberUpdatedState(drag)
+    val mutableQueueWindows = remember(drag) { queueWindows.toMutableStateList() }
 
     val currentPlayingUid =
       remember(currentWindowIndex, queueWindows) {
@@ -688,53 +697,52 @@ fun Queue(
             .add(WindowInsets(top = ListItemHeight, bottom = ListItemHeight))
             .asPaddingValues(),
       ) { from, to ->
-        val currentDragInfo = dragInfo
-        dragInfo =
-          if (currentDragInfo == null) {
-            from.index to to.index
-          } else {
-            currentDragInfo.first to to.index
-          }
-
-        val safeFrom = (from.index - headerItems).coerceIn(0, mutableQueueWindows.lastIndex)
-        val safeTo = (to.index - headerItems).coerceIn(0, mutableQueueWindows.lastIndex)
-
-        mutableQueueWindows.move(safeFrom, safeTo)
+        val source = from.index - headerItems
+        val target = to.index - headerItems
+        if (
+          canReorder &&
+            mutableQueueWindows.getOrNull(source)?.uid?.toString() == from.key &&
+            mutableQueueWindows.getOrNull(target)?.uid?.toString() == to.key &&
+            drag.move(playerConnection.queueWindows.value, source, target)
+        ) {
+          mutableQueueWindows.move(source, target)
+        }
       }
 
-    LaunchedEffect(reorderableState.isAnyItemDragging) {
-      if (!reorderableState.isAnyItemDragging) {
-        dragInfo?.let { (from, to) ->
-          val safeFrom = (from - headerItems).coerceIn(0, queueWindows.lastIndex)
-          val safeTo = (to - headerItems).coerceIn(0, queueWindows.lastIndex)
+    fun moveQueueItem(safeFrom: Int, safeTo: Int) {
+      if (!playerConnection.player.shuffleModeEnabled) {
+        playerConnection.player.moveMediaItem(safeFrom, safeTo)
+      } else {
+        playerConnection.player.setShuffleOrder(
+          DefaultShuffleOrder(
+            queueWindows
+              .map { it.firstPeriodIndex }
+              .toMutableList()
+              .move(safeFrom, safeTo)
+              .toIntArray(),
+            System.currentTimeMillis(),
+          ),
+        )
+      }
+    }
 
-          if (!playerConnection.player.shuffleModeEnabled) {
-            playerConnection.player.moveMediaItem(safeFrom, safeTo)
-          } else {
-            playerConnection.player.setShuffleOrder(
-              DefaultShuffleOrder(
-                queueWindows
-                  .map { it.firstPeriodIndex }
-                  .toMutableList()
-                  .move(safeFrom, safeTo)
-                  .toIntArray(),
-                System.currentTimeMillis(),
-              ),
-            )
-          }
-          dragInfo = null
+    val moveUp = stringResource(R.string.queue_move_up)
+    val moveDown = stringResource(R.string.queue_move_down)
+
+    LaunchedEffect(drag, reorderableState.isAnyItemDragging) {
+      if (!reorderableState.isAnyItemDragging) {
+        val current = playerConnection.queueWindows.value
+        val move = drag.finish(current, canReorder)
+        if (move != null) {
+          moveQueueItem(move.from, move.to)
+        } else if (mutableQueueWindows.toList() != current) {
+          mutableQueueWindows.clear()
+          mutableQueueWindows.addAll(current)
         }
       }
     }
 
-    LaunchedEffect(queueWindows) {
-      mutableQueueWindows.apply {
-        clear()
-        addAll(queueWindows)
-      }
-    }
-
-    LaunchedEffect(mutableQueueWindows) {
+    LaunchedEffect(lazyListState) {
       if (currentWindowIndex != -1) {
         lazyListState.scrollToItem(currentWindowIndex)
       }
@@ -1100,6 +1108,7 @@ fun Queue(
       Box(modifier = Modifier.weight(1f)) {
         LazyColumn(
           state = lazyListState,
+          userScrollEnabled = !reorderableState.isAnyItemDragging,
           contentPadding =
             WindowInsets.systemBars
               .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -1110,7 +1119,22 @@ fun Queue(
                 ),
               )
               .asPaddingValues(),
-          modifier = Modifier.fillMaxSize().nestedScroll(state.preUpPostDownNestedScrollConnection),
+          modifier =
+            Modifier.fillMaxSize()
+              .nestedScroll(state.preUpPostDownNestedScrollConnection)
+              .pointerInput(Unit) {
+                // Let the handle process the touch first. Keep the same finger from dragging
+                // the bottom sheet, even if a queue update disposes the handle mid-gesture.
+                awaitEachGesture {
+                  val finger = awaitFirstDown(requireUnconsumed = false)
+                  val gesture = latestDrag
+                  do {
+                    val change =
+                      awaitPointerEvent().changes.firstOrNull { it.id == finger.id } ?: break
+                    if (gesture.isActive) change.consume()
+                  } while (change.pressed)
+                }
+              },
         ) {
           item(key = "queue_top_spacer") {
             Spacer(
@@ -1218,17 +1242,48 @@ fun Queue(
                             )
                           }
                         }
-                        if (!locked && !isListenTogetherGuest) {
-                          Icon(
-                            painter = painterResource(R.drawable.drag_handle),
-                            contentDescription = null,
-                            modifier = Modifier.draggableHandle().padding(12.dp),
-                          )
+                        if (canReorder) {
+                          // Disposing just the handle also releases the old row's drag offset.
+                          key(drag) {
+                            Icon(
+                              painter = painterResource(R.drawable.drag_handle),
+                              contentDescription = null,
+                              modifier =
+                                Modifier.draggableHandle(
+                                    onDragStarted = {
+                                      val current = playerConnection.queueWindows.value
+                                      if (current.getOrNull(index)?.uid == window.uid) {
+                                        drag.start(current, index)
+                                      }
+                                    },
+                                  )
+                                  .padding(12.dp),
+                            )
+                          }
                         }
                       }
                     },
                     modifier =
                       Modifier.fillMaxWidth()
+                        .semantics {
+                          if (canReorder) {
+                            customActions = buildList {
+                              fun addMove(label: String, offset: Int) {
+                                if (index + offset !in queueWindows.indices) return
+                                add(CustomAccessibilityAction(label) {
+                                  val current = queueWindows.indexOfFirst { it.uid == window.uid }
+                                  if (current < 0 || current + offset !in queueWindows.indices) false
+                                  else {
+                                    moveQueueItem(current, current + offset)
+                                    true
+                                  }
+                                })
+                              }
+                              addMove(moveUp, -1)
+                              addMove(moveDown, 1)
+                            }
+                          }
+                        }
                         .combinedClickable(
                           onClick = {
                             if (inSelectMode) {

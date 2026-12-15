@@ -57,6 +57,7 @@ Modifier.liquidGlass(
 Do NOT strictly force Material 3 components if they break the app's custom aesthetic. Match the existing components found in the app.
 
 ### Buttons & Controls
+*   **Queue reordering.** Keep the queue open and restore the latest playback order when a drag is interrupted. The same finger must not move another song or pull the panel down. A fresh gesture can scroll, reorder or close the panel. Offer Move up and Move down only where those actions are available.
 *   **Segmented Controls:** We frequently use custom segmented buttons (e.g., Row with rounded buttons) rather than M3 standard tabs or segmented buttons.
 *   **Rounded Shapes:** Elements heavily lean towards large corner radii (`RoundedCornerShape(24.dp)` or `CircleShape`), providing a friendlier, softer UI.
 *   **Settings Groups:** We use a grouped-list style (similar to iOS Settings) by encapsulating lists within a `surfaceContainerHighest` card with `24.dp` corners, rather than separate pill cards.
