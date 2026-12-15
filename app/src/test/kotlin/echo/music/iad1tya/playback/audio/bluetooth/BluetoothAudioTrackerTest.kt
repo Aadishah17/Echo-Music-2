@@ -9,6 +9,14 @@ import org.junit.Test
 class BluetoothAudioTrackerTest {
 
   @Test
+  fun ldacMatchesBothAndroidIdsWithoutTruncatingOtherVendorIds() {
+    assertTrue(BluetoothAudioTracker.isLdacCodec(0xAA012DFFL))
+    assertTrue(BluetoothAudioTracker.isLdacCodec(-1442763265L))
+    assertFalse(BluetoothAudioTracker.isLdacCodec(0x01AA012DFFL))
+    assertFalse(BluetoothAudioTracker.isLdacCodec(0x0001004FFFL))
+  }
+
+  @Test
   fun mapCodecTypeHandlesAllStandardAndVendorTypes() {
     assertEquals(
       "SBC",

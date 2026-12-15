@@ -199,7 +199,6 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
 
     override fun isEnded(): Boolean = inputEnded && outputBuffer === EMPTY_BUFFER && !tailPending
 
-    @Deprecated("Deprecated in Java")
     override fun flush() {
         outputBuffer = EMPTY_BUFFER
         inputEnded = false

@@ -21,6 +21,7 @@ import com.google.android.gms.common.images.WebImage
 import echo.music.iad1tya.extensions.metadata
 import echo.music.iad1tya.models.MediaMetadata as AppMediaMetadata
 import echo.music.iad1tya.ui.utils.resize
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -763,7 +764,7 @@ class CastConnectionHandler(
                 execute(client)
               } catch (e: Exception) {
                 Timber.e(e, "Cast queue op ($opName) threw")
-                if (cont.isActive) cont.resume(false) {}
+                if (cont.isActive) cont.resume(false)
                 return@suspendCancellableCoroutine
               }
             pending.setResultCallback { result ->
@@ -772,7 +773,7 @@ class CastConnectionHandler(
                 Timber.w(
                   "Cast queue op ($opName) rejected by receiver: code=${result.status.statusCode}",
                 )
-              if (cont.isActive) cont.resume(ok) {}
+              if (cont.isActive) cont.resume(ok)
             }
           }
         } ?: false

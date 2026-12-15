@@ -526,7 +526,7 @@ fun LocalSongScreen(
                 }
               },
               colors =
-                TopAppBarDefaults.largeTopAppBarColors(
+                TopAppBarDefaults.topAppBarColors(
                   containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
                   scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 ),

@@ -2,6 +2,7 @@ package echo.music.iad1tya.playback
 
 import android.net.Uri
 import androidx.media3.common.C
+import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
@@ -32,7 +33,7 @@ class ChunkingDataSourceTest {
 
       if (throw416AtOrAfter != null && offsetInStream >= throw416AtOrAfter) {
         throw androidx.media3.datasource.DataSourceException(
-          androidx.media3.datasource.DataSourceException.POSITION_OUT_OF_RANGE,
+          PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
         )
       }
 

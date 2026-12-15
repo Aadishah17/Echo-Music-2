@@ -15,12 +15,12 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.widget.RemoteViewsCompat
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
 import coil3.imageLoader
@@ -43,6 +43,25 @@ data class WidgetQueueItem(
   val artist: String,
   val isCurrent: Boolean,
 )
+
+internal fun buildWidgetQueue(
+  packageName: String,
+  items: List<WidgetQueueItem>,
+): RemoteViewsCompat.RemoteCollectionItems {
+  val rows = RemoteViewsCompat.RemoteCollectionItems.Builder().setViewTypeCount(1)
+  for (item in items) {
+    val row = RemoteViews(packageName, R.layout.widget_queue_item)
+    // All 50 rows can share a single Binder transaction. Bound unusually long metadata.
+    row.setTextViewText(R.id.queue_item_title, item.title.take(512))
+    row.setTextViewText(R.id.queue_item_artist, item.artist.take(512))
+    val click = Intent().putExtra(MusicWidgetReceiver.EXTRA_QUEUE_INDEX, item.index)
+    row.setOnClickFillInIntent(R.id.queue_item_root, click)
+    row.setOnClickFillInIntent(R.id.queue_item_title, click)
+    row.setOnClickFillInIntent(R.id.queue_item_artist, click)
+    rows.addItem(item.index.toLong(), row)
+  }
+  return rows.build()
+}
 
 @Singleton
 class EchoMusicWidgetManager
@@ -309,7 +328,6 @@ constructor(
           queueItems = queueItems.toList(),
         )
       if (!shouldSkipAdaptiveWidgetUpdate(lastAdaptiveWidgetState, adaptiveState, skipUnchangedAdaptive)) {
-        AdaptiveQueueWidgetService.queueData = queueItems
         val buildCompact = {
           createAdaptiveCompactRemoteViews(
             title,
@@ -329,7 +347,7 @@ constructor(
             isPlaying,
             isShuffle,
             repeatMode,
-            queueItems,
+            adaptiveState.queueItems,
           )
         }
         adaptiveWidgetIds.forEach { widgetId ->
@@ -350,7 +368,6 @@ constructor(
           } else {
             appWidgetManager.updateAppWidget(widgetId, singleLayout())
           }
-          appWidgetManager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_queue_list)
         }
         lastAdaptiveWidgetState = adaptiveState
       }
@@ -1449,13 +1466,13 @@ constructor(
     views.setOnClickPendingIntent(R.id.widget_song_title, getNowPlayingIntent())
     views.setOnClickPendingIntent(R.id.widget_artist_name, getNowPlayingIntent())
 
-    // Configure scrollable ListView with AdaptiveQueueWidgetService
-    val serviceIntent =
-      Intent(context, AdaptiveQueueWidgetService::class.java).apply {
-        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-        data = Uri.parse("widget://adaptive/queue/$widgetId")
-      }
-    views.setRemoteAdapter(R.id.widget_queue_list, serviceIntent)
+    RemoteViewsCompat.setRemoteAdapter(
+      context,
+      views,
+      widgetId,
+      R.id.widget_queue_list,
+      buildWidgetQueue(context.packageName, queueItems),
+    )
     views.setEmptyView(R.id.widget_queue_list, R.id.widget_queue_empty)
 
     // Set PendingIntent template for ListView item clicks

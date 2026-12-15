@@ -3,42 +3,18 @@ package echo.music.iad1tya.echomusic
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import android.os.Build
 
-fun isBluetoothHeadphoneConnected(context: Context): Boolean {
-  val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-
-  return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-    val audioDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-    audioDevices.any { device ->
-      device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-        device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
-    }
-  } else {
-
-    @Suppress("DEPRECATION")
-    audioManager.isBluetoothA2dpOn || audioManager.isBluetoothScoOn
-  }
+private fun bluetoothOutput(context: Context): AudioDeviceInfo? {
+  val audioManager = context.getSystemService(AudioManager::class.java) ?: return null
+  val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+  return devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+    ?: devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
 }
 
-fun getConnectedBluetoothDeviceName(context: Context): String? {
-  val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+fun isBluetoothHeadphoneConnected(context: Context): Boolean = bluetoothOutput(context) != null
 
-  val isBluetoothActive = audioManager.isBluetoothA2dpOn || audioManager.isBluetoothScoOn
-  if (!isBluetoothActive) return null
-
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-    val audioDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-
-    val activeBluetoothDevice =
-      audioDevices.find { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-        ?: audioDevices.find { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
-
-    return activeBluetoothDevice?.productName?.toString()
-  } else {
-    return null
-  }
-}
+fun getConnectedBluetoothDeviceName(context: Context): String? =
+  bluetoothOutput(context)?.productName?.toString()
 
 fun isBuds(name: String?): Boolean {
   if (name == null) return false

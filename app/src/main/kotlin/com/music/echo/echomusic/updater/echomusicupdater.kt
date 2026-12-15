@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -61,7 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import androidx.work.BackoffPolicy
@@ -89,7 +88,6 @@ import echo.music.iad1tya.ui.component.middleItemShape
 import echo.music.iad1tya.ui.component.parseMarkdown
 import echo.music.iad1tya.ui.utils.parseMarkdownToSections
 import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
-import echo.music.iad1tya.ui.utils.safeOpenUri
 import java.io.File
 import java.net.URL
 import java.time.LocalDateTime
@@ -264,7 +262,7 @@ fun UpdateScreen(navController: NavHostController) {
         },
         scrollBehavior = scrollBehavior,
         colors =
-          TopAppBarDefaults.largeTopAppBarColors(
+          TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
             scrolledContainerColor = MaterialTheme.colorScheme.background,
             titleContentColor = MaterialTheme.colorScheme.onBackground,
@@ -340,7 +338,7 @@ fun UpdateScreen(navController: NavHostController) {
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                           }
-                        ContextCompat.startActivity(context, installIntent, null)
+                        context.startActivity(installIntent)
                       }
                     } else {
                       val urlToDownload =
@@ -483,16 +481,8 @@ fun UpdateScreen(navController: NavHostController) {
                   if (!currentStatus.description.isNullOrBlank()) {
                     val annotatedText = currentStatus.description.parseMarkdown()
 
-                    ClickableText(
+                    BasicText(
                       text = annotatedText,
-                      onClick = { offset ->
-                        annotatedText
-                          .getStringAnnotations("URL", offset, offset)
-                          .firstOrNull()
-                          ?.let {
-                            context.safeOpenUri(it.item)
-                          }
-                      },
                       style =
                         MaterialTheme.typography.bodyMedium.copy(
                           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -532,7 +522,7 @@ fun UpdateScreen(navController: NavHostController) {
                   if (isDownloading) {
                     if (downloadProgress > 0f) {
                       androidx.compose.material3.LinearProgressIndicator(
-                        progress = downloadProgress,
+                        progress = { downloadProgress },
                         modifier =
                           Modifier.fillMaxWidth()
                             .height(8.dp)

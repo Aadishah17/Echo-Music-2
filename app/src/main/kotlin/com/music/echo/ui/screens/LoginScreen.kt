@@ -285,7 +285,6 @@ fun LoginScreen(navController: NavController) {
         settings.apply {
           javaScriptEnabled = true
           domStorageEnabled = true
-          databaseEnabled = true
           javaScriptCanOpenWindowsAutomatically = true
           setSupportMultipleWindows(true)
           allowFileAccess = false

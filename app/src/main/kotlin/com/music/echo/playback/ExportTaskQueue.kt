@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -31,8 +30,12 @@ class ExportTaskQueue(
       return false
     }
     job.invokeOnCompletion {
-      scope.launch(NonCancellable + completionDispatcher) {
-        if (jobs.remove(songId, job) && jobs.isEmpty()) onIdle()
+      // Drop the job even when the owning service has already cancelled its scope.
+      val becameIdle = synchronized(jobs) { jobs.remove(songId, job) && jobs.isEmpty() }
+      if (becameIdle) {
+        scope.launch(completionDispatcher) {
+          if (isIdle) onIdle()
+        }
       }
     }
     job.start()

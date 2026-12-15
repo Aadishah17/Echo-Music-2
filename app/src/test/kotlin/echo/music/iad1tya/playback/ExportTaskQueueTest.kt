@@ -1,7 +1,10 @@
 package echo.music.iad1tya.playback
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -64,6 +67,39 @@ class ExportTaskQueueTest {
     assertEquals(0, exports)
     assertEquals(1, idleCalls)
     assertTrue(queue.isIdle)
+  }
+
+  @Test
+  fun destroyingTheServiceClearsPendingJobsWithoutCallingItBack() = runTest {
+    val dispatcher = StandardTestDispatcher(testScheduler)
+    val service = CoroutineScope(dispatcher)
+    var idleCalls = 0
+    val queue = ExportTaskQueue(service, { idleCalls++ }, dispatcher)
+    queue.submit("running") { CompletableDeferred<Unit>().await() }
+    queue.submit("queued") { error("Cancelled export started") }
+    runCurrent()
+
+    service.cancel()
+    advanceUntilIdle()
+
+    assertTrue(queue.isIdle)
+    assertEquals(0, idleCalls)
+  }
+
+  @Test
+  fun aNewExportPreventsAnIdleCallbackFromStoppingTheService() = runTest {
+    val release = CompletableDeferred<Unit>()
+    var idleCalls = 0
+    val queue = ExportTaskQueue(this, { idleCalls++ }, StandardTestDispatcher(testScheduler))
+    queue.submit("first") {}
+    launch { queue.submit("next") { release.await() } }
+    runCurrent()
+
+    assertFalse(queue.isIdle)
+    assertEquals(0, idleCalls)
+    release.complete(Unit)
+    advanceUntilIdle()
+    assertEquals(1, idleCalls)
   }
 
   @Test

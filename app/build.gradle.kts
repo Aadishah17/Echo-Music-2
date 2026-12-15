@@ -275,7 +275,8 @@ dependencies {
   implementation(libs.concurrent.futures)
 
   implementation(libs.activity)
-  implementation(libs.hilt.navigation)
+  implementation(libs.hilt.viewmodel)
+  implementation(libs.androidx.navigation.compose)
   implementation(libs.datastore)
 
   implementation(libs.compose.runtime)
@@ -366,6 +367,7 @@ dependencies {
   implementation(libs.lottie.compose)
   implementation("androidx.compose.material:material-icons-extended:1.7.8")
   implementation(libs.work.runtime.ktx)
+  implementation(libs.androidx.core.remoteviews)
   implementation(libs.androidx.core.splashscreen)
   implementation(libs.ffmpeg.kit.audio)
   implementation("io.github.dokar3:quickjs-kt-android:1.0.14")

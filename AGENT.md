@@ -126,7 +126,9 @@ Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
 - **Architecture:** MVVM — ViewModels (`viewmodels/`, 30 files) + Compose
   screens (`ui/screens/`) + Repository-ish data layer under `data/`/`db/`.
   Hilt (`dagger.hilt`) is used throughout for DI (see `di/AppModule.kt`,
-  `di/NetworkModule.kt`).
+  `di/NetworkModule.kt`). Use `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel`.
+  Navigation Compose is a direct dependency. Preserve the parent back stack entry
+  when a screen shares its ViewModel with the surrounding graph.
 - **Persistence:** Room (`db/entities/`, `db/daos/`), DataStore Preferences
   (`utils/dataStore`).
 - **Playback:** Media3 / ExoPlayer (`media3`, `media3-session`, `media3-hls`,
@@ -211,6 +213,12 @@ widget/         Home-screen widget
 ```
 
 ## UI / design system notes
+
+- Render update notes with `BasicText` and `LinkAnnotation.Url`. Keep each destination's
+  `safeOpenUri` fallback and use mirrored volume icons in the audio device sheet.
+- The expanded queue widget sends up to 50 text rows via `RemoteViewsCompat`.
+  Use the playback index for each click, including in shuffle mode. Keep the
+  compatibility service's cached rows out of backups and device transfers.
 
 - **Queue reordering.** Only a new press on a queue handle can start a move. QueueDrag tracks the original queue and row. Cancel the preview when the queue, shuffle mode or edit access changes. Resolve Move up and Move down by row UID and apply the same playback order rules as a drag.
 - **Nothing OS 5.0 / Glassmorphism Aesthetic:**
@@ -321,7 +329,7 @@ Play Services Auth, Google Drive API) are effectively always active now;
 new Google-Play-Services-dependent code no longer needs flavor gating, but
 keep using `gmsImplementation` in `build.gradle.kts` for consistency and in
 case a FOSS flavor is reintroduced later.
-min/target/compile SDK: `minSdk 26`, `targetSdk 36`, `compileSdk 36`.
+min/target/compile SDK: `minSdk 26`, `targetSdk 36`, `compileSdk 37`.
 NDK `27.0.12077973`. JDK 21 (kotlin/java toolchain).
 
 ## Config & secrets

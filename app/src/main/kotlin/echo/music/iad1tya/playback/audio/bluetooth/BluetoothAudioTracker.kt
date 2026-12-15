@@ -3,15 +3,19 @@ package echo.music.iad1tya.playback.audio.bluetooth
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothCodecType
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Parcelable
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.IntentCompat
 import java.lang.reflect.Method
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,6 +79,9 @@ class BluetoothAudioTracker(private val context: Context) {
 
   private val _telemetry = MutableStateFlow(BluetoothTelemetry())
   val telemetry: StateFlow<BluetoothTelemetry> = _telemetry.asStateFlow()
+
+  private val adapter: BluetoothAdapter?
+    get() = context.getSystemService(BluetoothManager::class.java)?.adapter
 
   private var a2dpProfile: BluetoothA2dp? = null
   private var isReceiverRegistered: Boolean = false
@@ -164,7 +171,6 @@ class BluetoothAudioTracker(private val context: Context) {
     }
 
     try {
-      val adapter = BluetoothAdapter.getDefaultAdapter()
       adapter?.getProfileProxy(context, profileListener, BluetoothProfile.A2DP)
     } catch (e: Throwable) {
       Log.w(TAG, "Failed to bind A2DP profile proxy", e)
@@ -186,7 +192,7 @@ class BluetoothAudioTracker(private val context: Context) {
     val proxy = a2dpProfile
     if (proxy != null) {
       try {
-        BluetoothAdapter.getDefaultAdapter()?.closeProfileProxy(BluetoothProfile.A2DP, proxy)
+        adapter?.closeProfileProxy(BluetoothProfile.A2DP, proxy)
       } catch (_: Throwable) {}
       a2dpProfile = null
     }
@@ -280,11 +286,11 @@ class BluetoothAudioTracker(private val context: Context) {
     val deviceName =
       if (hasBluetoothConnectPermission()) {
         val device =
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-          } else {
-            @Suppress("DEPRECATION") intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-          }
+          IntentCompat.getParcelableExtra(
+            intent,
+            BluetoothDevice.EXTRA_DEVICE,
+            BluetoothDevice::class.java,
+          )
         try {
           @SuppressLint("MissingPermission")
           device?.name ?: device?.alias ?: _telemetry.value.deviceName ?: "Bluetooth Device"
@@ -305,13 +311,14 @@ class BluetoothAudioTracker(private val context: Context) {
 
     val codecStatus =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        intent.getParcelableExtra(
+        IntentCompat.getParcelableExtra(
+          intent,
           EXTRA_CODEC_STATUS,
           android.bluetooth.BluetoothCodecStatus::class.java,
         )
       } else {
-        @Suppress("DEPRECATION") intent.getParcelableExtra(EXTRA_CODEC_STATUS)
-      } ?: intent.extras?.get(EXTRA_CODEC_STATUS)
+        IntentCompat.getParcelableExtra(intent, EXTRA_CODEC_STATUS, Parcelable::class.java)
+      }
 
     if (codecStatus != null) {
       val parsed = parseCodecStatusObject(codecStatus, deviceName)
@@ -347,46 +354,24 @@ class BluetoothAudioTracker(private val context: Context) {
     codecConfig: android.bluetooth.BluetoothCodecConfig,
     deviceName: String,
   ): BluetoothTelemetry {
-    val codecType = codecConfig.codecType
-    val sampleRateMask = codecConfig.sampleRate
-    val bitsMask = codecConfig.bitsPerSample
-    val codecSpecific1 = codecConfig.codecSpecific1
-
-    val extendedName =
-      if (Build.VERSION.SDK_INT >= 35) {
-        runCatching { codecConfig.extendedCodecType?.codecName }
-          .getOrNull()
-          ?.takeIf { it.isNotBlank() }
-      } else {
-        null
-      }
-    val codecName: String =
-      extendedName
-        ?: try {
-          val nameMethod = codecConfig.javaClass.getMethod("getCodecName")
-          (nameMethod.invoke(codecConfig) as? String)?.takeIf { it.isNotBlank() }
-        } catch (_: Throwable) {
-          null
-        }
-        ?: mapCodecType(codecType)
-
-    val sampleRateHz = mapSampleRate(sampleRateMask)
-    val bitDepth = mapBitDepth(bitsMask)
-    val mode =
-      when (codecType) {
-        SOURCE_CODEC_TYPE_LDAC -> parseLdacQualityMode(codecSpecific1)
-        else -> null
-      }
-
+    // Before Android 15 only the legacy numeric codec identifier is available.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+      return parseCodecConfigReflective(codecConfig, deviceName)
+    }
+    val codec = codecConfig.extendedCodecType
     return BluetoothTelemetry(
       isConnected = true,
       deviceName = deviceName,
-      codecName = codecName,
-      sampleRateHz = sampleRateHz,
-      bitDepth = bitDepth,
-      bitrateLabel = "Not exposed by Android",
-      mode = mode,
-      isAuthoritative = true,
+      codecName = codec?.codecName?.takeIf { it.isNotBlank() } ?: "Unknown",
+      sampleRateHz = mapSampleRate(codecConfig.sampleRate),
+      bitDepth = mapBitDepth(codecConfig.bitsPerSample),
+      mode =
+        if (codec != null && isLdacCodec(codec.codecId)) {
+          parseLdacQualityMode(codecConfig.codecSpecific1)
+        } else {
+          null
+        },
+      isAuthoritative = codec != null,
       lastUpdatedMs = SystemClock.elapsedRealtime(),
     )
   }
@@ -505,6 +490,12 @@ class BluetoothAudioTracker(private val context: Context) {
         (mask and (1 shl 0)) != 0 -> 16
         else -> null
       }
+
+    internal fun isLdacCodec(codecId: Long): Boolean {
+      // Android 15 and 16 sign-extended the 32-bit LDAC identifier.
+      val ldac = BluetoothCodecType.CODEC_ID_SONY_LDAC
+      return codecId == ldac || codecId == ldac.toInt().toLong()
+    }
 
     /** Parses LDAC vendor-specific parameter 1 for the configured nominal quality mode. */
     fun parseLdacQualityMode(param1: Long): String? =

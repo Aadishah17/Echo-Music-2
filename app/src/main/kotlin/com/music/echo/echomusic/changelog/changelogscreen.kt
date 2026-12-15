@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
@@ -68,7 +68,6 @@ import coil3.compose.AsyncImage
 import echo.music.iad1tya.BuildConfig
 import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.component.parseMarkdown
-import echo.music.iad1tya.ui.utils.safeOpenUri
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -429,16 +428,8 @@ fun ChangelogScreen(
                               .size(6.dp)
                               .background(MaterialTheme.colorScheme.primary, CircleShape),
                         )
-                        ClickableText(
+                        BasicText(
                           text = annotatedText,
-                          onClick = { offset ->
-                            annotatedText
-                              .getStringAnnotations("URL", offset, offset)
-                              .firstOrNull()
-                              ?.let {
-                                context.safeOpenUri(it.item)
-                              }
-                          },
                           style =
                             MaterialTheme.typography.bodyLarge.copy(
                               color = MaterialTheme.colorScheme.onSurface,

@@ -272,7 +272,6 @@ class SpatialReverbAudioProcessor : AudioProcessor {
 
   override fun isEnded(): Boolean = inputEnded && outputBuffer === EMPTY_BUFFER
 
-  @Deprecated("Deprecated in Java")
   override fun flush() {
     outputBuffer = EMPTY_BUFFER
     inputEnded = false

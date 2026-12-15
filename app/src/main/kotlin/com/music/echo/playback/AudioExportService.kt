@@ -326,20 +326,23 @@ class AudioExportService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   private fun finishExports() {
-    serviceScope.launch(NonCancellable) {
+    serviceScope.launch {
       try {
-        dataStore.edit { preferences ->
-          if (exports.isIdle) {
-            preferences.remove(ExportingSongIdsKey)
-            preferences.remove(ExportProgressKey)
+        withContext(NonCancellable) {
+          dataStore.edit { preferences ->
+            if (exports.isIdle) {
+              preferences.remove(ExportingSongIdsKey)
+              preferences.remove(ExportProgressKey)
+            }
           }
         }
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
         Timber.e(e, "Unable to clear export state")
-      } finally {
-        withContext(Dispatchers.Main.immediate) {
-          if (exports.isIdle) stopSelf()
-        }
+      }
+      withContext(Dispatchers.Main.immediate) {
+        if (exports.isIdle) stopSelf()
       }
     }
   }

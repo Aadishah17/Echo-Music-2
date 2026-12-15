@@ -1048,7 +1048,7 @@ constructor(
     val playlist = extra(MEDIA_EXTRA_PLAYLIST)
     val kind =
       when (focus) {
-        MediaStore.Audio.Playlists.ENTRY_CONTENT_TYPE -> "playlist"
+        PLAYLIST_MEDIA_FOCUS -> "playlist"
         MediaStore.Audio.Albums.ENTRY_CONTENT_TYPE -> "album"
         MediaStore.Audio.Artists.ENTRY_CONTENT_TYPE -> "artist"
         MediaStore.Audio.Media.ENTRY_CONTENT_TYPE -> "song"
@@ -2829,6 +2829,8 @@ constructor(
     const val VOICE_SEARCH_RETRY_MS = 1_500L
     /** MediaStore.EXTRA_MEDIA_PLAYLIST, spelled out as it needs API 31. */
     const val MEDIA_EXTRA_PLAYLIST = "android.intent.extra.playlist"
+    /** Playlist MIME type used by Assistant independently of the old MediaStore playlist table. */
+    const val PLAYLIST_MEDIA_FOCUS = "vnd.android.cursor.item/playlist"
     /** Length of the text progress bar on episode rows. */
     const val PROGRESS_CELLS = 6
     /** Browse actions offered on every playable song. */

@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Process
 import android.util.Base64
 import android.util.LruCache
 import androidx.media3.common.MediaItem
@@ -139,7 +140,7 @@ object AutomotiveArtwork {
         fetchJpeg(context, url, PROVIDER_SIZE_PX, PROVIDER_JPEG_QUALITY, PROVIDER_LOAD_TIMEOUT_MS)
       } ?: return null
     // Write then rename, so a concurrent reader never sees a partial file.
-    val tmp = File(dir, "${file.name}.${Thread.currentThread().id}.tmp")
+    val tmp = File(dir, "${file.name}.${Process.myTid()}.tmp")
     try {
       tmp.writeBytes(data)
       if (!tmp.renameTo(file)) tmp.delete()
