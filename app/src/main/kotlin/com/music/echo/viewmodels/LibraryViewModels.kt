@@ -593,7 +593,7 @@ constructor(
   private val _isRefreshing = MutableStateFlow(false)
   val isRefreshing = _isRefreshing.asStateFlow()
 
-  val syncAllLibrary = { viewModelScope.launch(Dispatchers.IO) { syncUtils.tryAutoSync() } }
+  fun syncAllLibrary() = syncUtils.tryAutoSync()
 
   fun refresh() {
     viewModelScope.launch(Dispatchers.IO) {

@@ -117,7 +117,9 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     AppContextHolder.initialize(this)
     NewEpisodesWorker.schedule(this)
     echo.music.iad1tya.utils.cipher.CipherDeobfuscator.initialize(this)
-    echo.music.iad1tya.utils.YTPlayerUtils.initialize()
+    applicationScope.launch(Dispatchers.Main) {
+      echo.music.iad1tya.utils.YTPlayerUtils.initialize()
+    }
 
     if (BuildConfig.DEBUG) {
       Timber.plant(Timber.DebugTree())

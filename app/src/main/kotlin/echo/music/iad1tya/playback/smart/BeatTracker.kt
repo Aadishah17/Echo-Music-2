@@ -42,8 +42,7 @@ class BeatTracker(
         ?.let {
           return it
         }
-      runCatching { session?.close() }
-      session = null
+      closeSession()
       return runCatching {
         val file = File(modelPath())
         if (!file.exists()) return null
@@ -64,12 +63,15 @@ class BeatTracker(
     }
   }
 
+  private fun closeSession() {
+    runCatching { session?.close() }
+      .onFailure { Timber.tag(TAG).w(it, "Could not close beat tracker session") }
+    session = null
+    sessionThreads = 0
+  }
+
   fun release() {
-    synchronized(lock) {
-      runCatching { session?.close() }
-      session = null
-      sessionThreads = 0
-    }
+    synchronized(lock) { closeSession() }
   }
 
   companion object {

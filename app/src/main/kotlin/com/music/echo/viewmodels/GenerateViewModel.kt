@@ -100,12 +100,13 @@ constructor(
         generationStatus?.start(initialMsg)
 
         val result = localTasteEngine.generate()
-        result.fold(
-          onSuccess = { playlistId ->
+        result
+          .onSuccess { playlistId ->
             _uiState.value = GenerateUiState.Success(playlistId)
             generationStatus?.succeed(playlistId)
-          },
-          onFailure = { error ->
+          }
+          .onFailure { error ->
+            if (error is kotlinx.coroutines.CancellationException) throw error
             val message = error.message.orEmpty()
             if (message.contains("No listening history", ignoreCase = true)) {
               _uiState.value = GenerateUiState.EmptyHistory
@@ -116,8 +117,7 @@ constructor(
                 GenerateUiState.Error(message.ifBlank { "Failed to generate playlist" })
             }
             generationStatus?.fail(message)
-          },
-        )
+          }
       } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
       } catch (e: Exception) {

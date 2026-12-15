@@ -1,6 +1,7 @@
 package echo.music.iad1tya.discord
 
 import echo.music.iad1tya.BuildConfig
+import echo.music.iad1tya.extensions.optStringOrNull
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -199,7 +200,7 @@ object DiscordAssetRegistrar {
         .build()
 
     val response = client.newCall(request).execute()
-    val responseBody = response.body?.string() ?: return null
+    val responseBody = response.body.string()
 
     if (!response.isSuccessful) {
       Timber.tag(TAG).w("external-assets API error %d: %s", response.code, responseBody)
@@ -209,7 +210,7 @@ object DiscordAssetRegistrar {
     val arr = JSONArray(responseBody)
     if (arr.length() == 0) return null
     val obj = arr.getJSONObject(0)
-    return obj.optString("external_asset_path", null)
+    return obj.optStringOrNull("external_asset_path")
   }
 
   private suspend fun registerExternalBatch(
@@ -231,7 +232,7 @@ object DiscordAssetRegistrar {
 
       try {
         val response = client.newCall(request).execute()
-        val responseBody = response.body?.string() ?: return@withContext urls.map { null }
+        val responseBody = response.body.string()
 
         if (!response.isSuccessful) {
           Timber.tag(TAG).w("external-assets API error %d: %s", response.code, responseBody)
@@ -240,7 +241,7 @@ object DiscordAssetRegistrar {
 
         val arr = JSONArray(responseBody)
         return@withContext (0 until arr.length()).map { i ->
-          arr.getJSONObject(i).optString("external_asset_path", null)
+          arr.getJSONObject(i).optStringOrNull("external_asset_path")
         }
       } catch (e: Exception) {
         Timber.tag(TAG).w(e, "external-assets API call failed")

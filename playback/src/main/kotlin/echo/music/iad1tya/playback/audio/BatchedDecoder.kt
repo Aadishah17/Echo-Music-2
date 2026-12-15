@@ -82,7 +82,9 @@ internal object BatchedDecoder {
       // No callback may still be handing audio over once this returns.
       run.stopped = true
       runCatching { codec?.stop() }
+        .onFailure { log("Could not stop batched decoder: ${it.javaClass.simpleName}") }
       runCatching { codec?.release() }
+        .onFailure { log("Could not release batched decoder: ${it.javaClass.simpleName}") }
       if (thread.isAlive) {
         thread.quit()
         thread.join()

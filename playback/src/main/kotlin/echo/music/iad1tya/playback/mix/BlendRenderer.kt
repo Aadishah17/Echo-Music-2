@@ -1080,7 +1080,7 @@ object BlendRenderer {
       else -> 0
     }
     if (farTempos) voiceNote += "; tempos far apart: a clean crossfade on the phrase, no effect"
-    if (hasWord) voiceNote += "; last word ends %+.0f ms from the one".format(lastWordEnd!! - landOutMs)
+    if (hasWord) voiceNote += "; last word ends %+.0f ms from the one".format(lastWordEnd - landOutMs)
     return mix(
       src, plan, tl, start, lFrames, incOffset, curves, echoFrames,
       synced = false, stretch = 1.0, residuals = DoubleArray(0), beatMs = beatMs, report = "$why, ${fx.name.lowercase().replace('_', ' ')}, $lead beats of build$voiceNote",
@@ -1371,7 +1371,7 @@ object BlendRenderer {
     val rate = src.rate
     // The next song as far as it was decoded, at most the tail after the blend.
     val incLast = src.incStartFrame + src.incFrames + incOffset
-    val total = minOf((kT + lFrames + ms(TAIL_MS, rate)).toLong(), incLast).toInt()
+    val total = minOf(kT + lFrames + ms(TAIL_MS, rate), incLast).toInt()
     if (total <= kT + lFrames) return null
     val pcm = FloatArray(total * 2)
     System.arraycopy(tl, 0, pcm, 0, minOf(kT, tl.size / 2) * 2)

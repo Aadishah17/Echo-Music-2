@@ -89,8 +89,6 @@ import java.text.Collator
 import java.time.LocalDateTime
 import java.util.Locale
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @OptIn(
   ExperimentalFoundationApi::class,
@@ -241,7 +239,7 @@ fun LibraryMixScreen(
 
   LaunchedEffect(Unit) {
     if (ytmSync) {
-      withContext(Dispatchers.IO) { viewModel.syncAllLibrary() }
+      viewModel.syncAllLibrary()
     }
   }
 

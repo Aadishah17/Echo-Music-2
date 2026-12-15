@@ -492,7 +492,7 @@ constructor(
     val candidatePlaylists = java.util.Collections.synchronizedList(mutableListOf<PlaylistItem>())
 
     kotlinx.coroutines.coroutineScope {
-      artistSeeds.map { seed ->
+      artistSeeds.forEach { seed ->
         launch(Dispatchers.IO) {
           YouTube.artist(seed.id).onSuccess { page ->
             page.sections.forEach { section ->
@@ -513,7 +513,7 @@ constructor(
         }
       }
 
-      songSeeds.map { seed ->
+      songSeeds.forEach { seed ->
         launch(Dispatchers.IO) {
           val endpoint = YouTube.next(WatchEndpoint(videoId = seed.id)).getOrNull()?.relatedEndpoint
           if (endpoint != null) {

@@ -21,6 +21,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+private val autoEqJson = Json { ignoreUnknownKeys = true }
+
 @Serializable data class AutoEqItem(val name: String, val path: String)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +45,7 @@ fun AutoEqBottomSheet(
           context.resources.openRawResource(R.raw.autoeq_index).bufferedReader().use {
             it.readText()
           }
-        items = Json { ignoreUnknownKeys = true }.decodeFromString(jsonStr)
+        items = autoEqJson.decodeFromString(jsonStr)
       } catch (e: Exception) {
         e.printStackTrace()
       }

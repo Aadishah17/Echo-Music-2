@@ -451,7 +451,9 @@ internal class ScreenOffVolumeKeyController(
 
   fun release() {
     runCatching { inputManager?.unregisterInputDeviceListener(inputDeviceListener) }
+      .onFailure { Timber.tag(TAG).w(it, "Could not unregister input device listener") }
     runCatching { audioManager.unregisterAudioDeviceCallback(audioDeviceCallback) }
+      .onFailure { Timber.tag(TAG).w(it, "Could not unregister audio device callback") }
     enabled = false
     cancelPendingPress()
     cancelPendingPlayPauseToggle()

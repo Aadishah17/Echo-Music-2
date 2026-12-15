@@ -309,7 +309,15 @@ object InnerTubeXResolver {
     exclude(refused.videoId, refused.profileId)
     // A refused ciphered URL is the signal the remote cipher config may be stale; it has its own
     // cooldown.
-    scope.launch { runCatching { cipherService.refreshAfterStreamRejection() } }
+    scope.launch {
+      try {
+        cipherService.refreshAfterStreamRejection()
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Timber.tag(TAG).w("Config refresh failed: %s", e.javaClass.simpleName)
+      }
+    }
     return refused.videoId
   }
 

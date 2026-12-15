@@ -156,8 +156,8 @@ constructor(
         val request = Request.Builder().url(manifestUrl).build()
         val response = httpClient.newCall(request).execute()
         response.use { res ->
-          val body = res.body?.string()
-          if (res.isSuccessful && !body.isNullOrEmpty()) {
+          val body = res.body.string()
+          if (res.isSuccessful && body.isNotEmpty()) {
             val manifest = json.decodeFromString<AddonManifest>(body)
             if (manifest.name.isNotBlank()) return@withContext manifest.name
           }
@@ -251,9 +251,9 @@ constructor(
           val searchUrl = "${baseUrl.removeSuffix("/")}/search?q=${encodeQuery(query)}"
           val request = Request.Builder().url(searchUrl).build()
           val response = httpClient.newCall(request).execute()
-          val body = response.body?.string()
+          val body = response.body.string()
 
-          if (response.isSuccessful && !body.isNullOrEmpty()) {
+          if (response.isSuccessful && body.isNotEmpty()) {
             val addonResponse: AddonSearchResponse = json.decodeFromString(body)
             val addonResults = addonResponse.tracks
             results.addAll(
@@ -290,9 +290,9 @@ constructor(
           "${baseUrl.removeSuffix("/")}/stream/${Uri.encode(trackId)}?quality=LOSSLESS"
         val request = Request.Builder().url(streamUrlReq).build()
         val response = httpClient.newCall(request).execute()
-        val body = response.body?.string()
+        val body = response.body.string()
 
-        if (response.isSuccessful && !body.isNullOrEmpty()) {
+        if (response.isSuccessful && body.isNotEmpty()) {
           val streamRes: AddonStreamResponse = json.decodeFromString(body)
           return@withContext streamRes.url
         }
@@ -385,8 +385,8 @@ constructor(
             val currentMatch =
               try {
                 searchResponse.use { response ->
-                  val body = response.body?.string()
-                  if (!response.isSuccessful || body.isNullOrEmpty()) {
+                  val body = response.body.string()
+                  if (!response.isSuccessful || body.isEmpty()) {
                     android.util.Log.e(
                       "ExtensionManager",
                       "Search failed: ${response.code} from $searchBase",
@@ -436,8 +436,8 @@ constructor(
   private fun fetchStream(url: String): AddonStreamResponse? =
     try {
       httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
-        val body = response.body?.string()
-        if (response.isSuccessful && !body.isNullOrEmpty()) {
+        val body = response.body.string()
+        if (response.isSuccessful && body.isNotEmpty()) {
           json.decodeFromString<AddonStreamResponse>(body)
         } else {
           android.util.Log.e(

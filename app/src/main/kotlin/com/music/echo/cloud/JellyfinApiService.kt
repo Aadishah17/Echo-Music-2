@@ -65,7 +65,7 @@ class JellyfinApiService @Inject constructor() {
             )
           }
 
-          val responseBody = response.body?.string().orEmpty()
+          val responseBody = response.body.string()
           val json = JSONObject(responseBody)
           val accessToken = json.optString("AccessToken", "")
           val user = json.optJSONObject("User")
@@ -106,7 +106,7 @@ class JellyfinApiService @Inject constructor() {
 
         okHttpClient.newCall(request).execute().use { response ->
           if (response.isSuccessful) {
-            val json = JSONObject(response.body?.string().orEmpty())
+            val json = JSONObject(response.body.string())
             val serverName = json.optString("ServerName", "Jellyfin Server")
             val version = json.optString("Version", "")
             Result.success("$serverName (v$version)")
@@ -145,7 +145,7 @@ class JellyfinApiService @Inject constructor() {
               Exception("HTTP ${response.code}: ${response.message}"),
             )
           }
-          val json = JSONObject(response.body?.string().orEmpty())
+          val json = JSONObject(response.body.string())
           val items = json.optJSONArray("Items")
           val list = mutableListOf<JellyfinPlaylist>()
           if (items != null) {
@@ -197,7 +197,7 @@ class JellyfinApiService @Inject constructor() {
               Exception("HTTP ${response.code}: ${response.message}"),
             )
           }
-          val json = JSONObject(response.body?.string().orEmpty())
+          val json = JSONObject(response.body.string())
           val items = json.optJSONArray("Items")
           Result.success(parseSongs(items))
         }
@@ -239,7 +239,7 @@ class JellyfinApiService @Inject constructor() {
               Exception("HTTP ${response.code}: ${response.message}"),
             )
           }
-          val json = JSONObject(response.body?.string().orEmpty())
+          val json = JSONObject(response.body.string())
           val items = json.optJSONArray("Items")
           Result.success(parseSongs(items))
         }

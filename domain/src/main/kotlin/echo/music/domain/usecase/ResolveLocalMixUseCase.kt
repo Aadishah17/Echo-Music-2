@@ -15,7 +15,7 @@ class ResolveLocalMixUseCase(
    */
   suspend fun invoke(seedSongId: String, limit: Int = 25): List<Song> {
     val seedSong = songRepository.getSong(seedSongId).first() ?: return emptyList()
-    val seedArtistIds = seedSong.artists.mapNotNull { it.id }.toSet()
+    val seedArtistIds = seedSong.artists.map { it.id }.toSet()
     val seedArtistNames = seedSong.artists.map { it.name.trim().lowercase() }.toSet()
 
     val likedSongs = songRepository.getLikedSongs().first()
@@ -29,11 +29,7 @@ class ResolveLocalMixUseCase(
         // Bonus if candidate shares an artist with the seed song
         val sharesArtist =
           candidate.artists.any { artist ->
-            if (artist.id != null && seedArtistIds.contains(artist.id)) {
-              true
-            } else {
-              seedArtistNames.contains(artist.name.trim().lowercase())
-            }
+            artist.id in seedArtistIds || artist.name.trim().lowercase() in seedArtistNames
           }
         val artistBonus = if (sharesArtist) 100.0 else 0.0
         val likedBonus = if (candidate.liked) 30.0 else 0.0

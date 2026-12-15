@@ -2,10 +2,9 @@ package echo.music.iad1tya.utils.potoken
 
 import android.webkit.CookieManager
 import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -24,22 +23,22 @@ class PoTokenGenerator {
   private var webPoTokenStreamingPot: String? = null
   private var webPoTokenGenerator: PoTokenWebView? = null
 
-  fun initialize() {
+  suspend fun initialize() {
     if (!webViewSupported || webViewBadImpl) return
-    kotlinx.coroutines.GlobalScope.launch(Dispatchers.Main) {
-      try {
-        webPoTokenGenLock.withLock {
-          if (webPoTokenGenerator == null) {
-            Timber.tag(TAG).d("Pre-initializing PoTokenWebView in background...")
-            webPoTokenSessionId = "init-" + System.currentTimeMillis()
-            webPoTokenGenerator =
-              PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
-            webPoTokenStreamingPot = webPoTokenGenerator!!.generatePoToken(webPoTokenSessionId!!)
-          }
-        }
-      } catch (e: Exception) {
-        Timber.tag(TAG).e(e, "Failed to pre-initialize PoTokenWebView")
+    try {
+      webPoTokenGenLock.withLock {
+        if (webPoTokenGenerator != null) return
+        Timber.tag(TAG).d("Pre-initializing PoTokenWebView in background...")
+        val sessionId = "init-" + System.currentTimeMillis()
+        val generator = PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
+        webPoTokenSessionId = sessionId
+        webPoTokenGenerator = generator
+        webPoTokenStreamingPot = generator.generatePoToken(sessionId)
       }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Timber.tag(TAG).e(e, "Failed to pre-initialize PoTokenWebView")
     }
   }
 

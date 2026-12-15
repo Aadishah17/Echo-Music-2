@@ -55,6 +55,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
+import echo.music.iad1tya.extensions.optStringOrNull
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.utils.safeOpenUri
@@ -127,14 +128,9 @@ fun CommitScreen(navController: NavController, scrollBehavior: TopAppBarScrollBe
               rawDate
             }
 
-          val authorLogin =
-            if (!obj.isNull("author")) {
-              obj.getJSONObject("author").optString("login", null)
-            } else null
-          val authorAvatarUrl =
-            if (!obj.isNull("author")) {
-              obj.getJSONObject("author").optString("avatar_url", null)
-            } else null
+          val author = obj.optJSONObject("author")
+          val authorLogin = author?.optStringOrNull("login")
+          val authorAvatarUrl = author?.optStringOrNull("avatar_url")
 
           list.add(
             CommitData(

@@ -1,5 +1,6 @@
 package echo.music.iad1tya.discord
 
+import echo.music.iad1tya.extensions.optStringOrNull
 import org.json.JSONObject
 
 data class GatewaySessionState(
@@ -21,7 +22,7 @@ data class GatewayReadyEvent(
           GatewayReadyUser(
             id = userObj.getString("id"),
             username = userObj.getString("username"),
-            globalName = userObj.optString("global_name", null),
+            globalName = userObj.optStringOrNull("global_name"),
           ),
         sessionId = obj.getString("session_id"),
         resumeGatewayUrl = obj.getString("resume_gateway_url"),

@@ -1,8 +1,10 @@
 package echo.music.iad1tya.api
 
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -25,6 +27,7 @@ object DeepLService {
     apiKey: String,
     formality: String = "default",
     maxRetries: Int = 3,
+    callFactory: Call.Factory = client,
     onLog: ((String) -> Unit)? = null,
   ): Result<List<String>> =
     withContext(Dispatchers.IO) {
@@ -82,8 +85,8 @@ object DeepLService {
               .build()
 
           onLog?.invoke("Calling DeepL API (Attempt ${currentAttempt + 1})...")
-          val response = client.newCall(request).execute()
-          val responseBody = response.body?.string() ?: ""
+          val response = callFactory.newCall(request).execute()
+          val responseBody = response.body.string()
           if (!response.isSuccessful) {
 
             if (response.code >= 500) {
@@ -94,7 +97,7 @@ object DeepLService {
 
             val errorMsg =
               try {
-                JSONObject(responseBody ?: "").optString("message")
+                JSONObject(responseBody).optString("message")
                   ?: "HTTP ${response.code}: ${response.message}"
               } catch (e: Exception) {
                 "HTTP ${response.code}: ${response.message}"
@@ -102,10 +105,7 @@ object DeepLService {
             return@withContext Result.failure(Exception("Translation failed: $errorMsg"))
           }
 
-          if (responseBody == null) {
-            currentAttempt++
-            continue
-          }
+          check(responseBody.isNotBlank()) { "Empty translation response" }
 
           val jsonResponse = JSONObject(responseBody)
           val translations = jsonResponse.optJSONArray("translations")
@@ -128,6 +128,8 @@ object DeepLService {
               return@withContext Result.success(paddedLines)
             }
           }
+        } catch (e: CancellationException) {
+          throw e
         } catch (e: Exception) {
           if (currentAttempt == maxRetries - 1) {
             return@withContext Result.failure(e)

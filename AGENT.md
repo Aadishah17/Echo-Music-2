@@ -129,8 +129,12 @@ Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
   `di/NetworkModule.kt`). Use `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel`.
   Navigation Compose is a direct dependency. Preserve the parent back stack entry
   when a screen shares its ViewModel with the surrounding graph.
+  Launch WebView warmup on the main dispatcher in the injected application scope.
+  Library sync already schedules its own I/O in `SyncUtils.tryAutoSync()`.
 - **Persistence:** Room (`db/entities/`, `db/daos/`), DataStore Preferences
-  (`utils/dataStore`).
+  (`utils/dataStore`). Before replacing the library, check the backup header,
+  page boundaries and SQLite user version. Resolve the active database file before
+  closing Room or touching the WAL.
 - **Playback:** Media3 / ExoPlayer (`media3`, `media3-session`, `media3-hls`,
   `media3-ui`, `media3-okhttp`) — core logic in `playback/` (`MusicService.kt`,
   `PlayerConnection.kt`, `ExoDownloadService.kt`, `ChunkingDataSource.kt`,
@@ -214,6 +218,8 @@ widget/         Home-screen widget
 
 ## UI / design system notes
 
+- Wrapped extracts the cover palette on the I/O dispatcher and updates the
+  per-cover color cache on the UI thread. Keep the default slide palette if extraction fails.
 - Render update notes with `BasicText` and `LinkAnnotation.Url`. Keep each destination's
   `safeOpenUri` fallback and use mirrored volume icons in the audio device sheet.
 - The expanded queue widget sends up to 50 text rows via `RemoteViewsCompat`.

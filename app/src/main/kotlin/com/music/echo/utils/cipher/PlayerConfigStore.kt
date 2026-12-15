@@ -312,8 +312,8 @@ object PlayerConfigStore {
           return false
         }
 
-        val body = response.body?.string()
-        if (body.isNullOrEmpty()) {
+        val body = response.body.string()
+        if (body.isEmpty()) {
           Timber.tag(TAG).w("Remote config fetch returned empty body — keeping previous configs")
           return false
         }

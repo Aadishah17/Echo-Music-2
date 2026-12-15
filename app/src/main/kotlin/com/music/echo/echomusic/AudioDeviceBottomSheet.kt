@@ -941,7 +941,6 @@ fun DownloadQualitySelector() {
     val selectedIndex =
       when (downloadQuality) {
         echo.music.iad1tya.constants.DownloadQuality.YOUTUBE -> 0
-        else -> 0
       }
 
     androidx.compose.foundation.layout.FlowRow(

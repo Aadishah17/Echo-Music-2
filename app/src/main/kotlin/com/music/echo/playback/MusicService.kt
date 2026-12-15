@@ -207,6 +207,7 @@ import echo.music.iad1tya.widget.resolveWidgetTrackDisplay
 import echo.music.usbaudio.UsbAudioDriver
 import echo.music.usbaudio.UsbDacAudioSink
 import echo.music.usbaudio.UsbDacManager
+import java.io.File
 import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.net.Inet4Address
@@ -740,6 +741,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     if (::mediaSession.isInitialized && !isSessionReleased) {
       isSessionReleased = true
       runCatching { mediaSession.release() }
+        .onFailure { Timber.tag(TAG).w(it, "Could not release the media session") }
     }
   }
 
@@ -1034,6 +1036,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     if (paced) lastAddonRateLimitAtMs = System.currentTimeMillis()
     songUrlCache.keys.filter { it.startsWith("${mediaId}_") }.forEach { songUrlCache.remove(it) }
     runCatching { playerCache.removeResource(mediaId) }
+      .onFailure { Timber.tag(TAG).w(it, "Could not evict the failed stream") }
     retryJob?.cancel()
     retryJob = scope.launch {
       if (!playerInitialized.value) return@launch
@@ -1994,7 +1997,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             }
               .onFailure { error ->
                 Timber.tag(TAG).w(error, "Failed to read persisted queue, deleting corrupted file")
-                runCatching { queueFile.delete() }
+                deletePersistedFile(queueFile)
               }
               .getOrNull()
           } else null
@@ -2008,7 +2011,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             }
               .onFailure { error ->
                 Timber.tag(TAG).w(error, "Failed to read automix queue, deleting corrupted file")
-                runCatching { automixFile.delete() }
+                deletePersistedFile(automixFile)
               }
               .getOrNull()
           } else null
@@ -2022,7 +2025,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             }
               .onFailure { error ->
                 Timber.tag(TAG).w(error, "Failed to read player state, deleting corrupted file")
-                runCatching { playerStateFile.delete() }
+                deletePersistedFile(playerStateFile)
               }
               .getOrNull()
           } else null
@@ -2032,6 +2035,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
           if (persistAutomix != null) {
             runCatching { automixItems.value = persistAutomix.items.map { it.toMediaItem() } }
+              .onFailure { Timber.tag(TAG).w(it, "Could not restore the saved automix queue") }
           }
 
           if (persistPlayerState != null) {
@@ -2624,25 +2628,26 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     }
   }
 
+  private fun deletePersistedFile(file: File): Boolean {
+    val deleted =
+      try {
+        !file.exists() || file.delete()
+      } catch (_: SecurityException) {
+        false
+      }
+    if (!deleted) Timber.tag(TAG).w("Could not remove %s", file.name)
+    return deleted
+  }
+
   fun clearPersistedQueueFiles(): Boolean {
-    val queueDeleted = runCatching {
-      val file = filesDir.resolve(PERSISTENT_QUEUE_FILE)
-      if (!file.exists()) true else file.delete()
-    }
-      .getOrDefault(false)
-
-    runCatching {
-      val file = filesDir.resolve(PERSISTENT_AUTOMIX_FILE)
-      if (file.exists()) file.delete()
-    }
-
-    runCatching {
-      val file = filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE)
-      if (file.exists()) file.delete()
-    }
+    val queueFile = filesDir.resolve(PERSISTENT_QUEUE_FILE)
+    val queueDeleted = deletePersistedFile(queueFile)
+    deletePersistedFile(filesDir.resolve(PERSISTENT_AUTOMIX_FILE))
+    deletePersistedFile(filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE))
 
     if (!queueDeleted) {
-      runCatching { filesDir.resolve(PERSISTENT_QUEUE_FILE).writeBytes(byteArrayOf()) }
+      runCatching { queueFile.writeBytes(byteArrayOf()) }
+        .onFailure { Timber.tag(TAG).w(it, "Could not truncate the saved queue") }
     }
 
     return queueDeleted
@@ -6173,10 +6178,13 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       // Whether this queue plays mixed: an interruption (the app closed by the system, the car
       // turned off) restored the queue but not the Mix, and it went on with plain crossfades.
       runCatching {
-        filesDir.resolve(PERSISTENT_MIX_FILE).writeText(
-          if (mixOn.value) "on ${if (mixPickBest.value) "best" else "order"}" else "off"
-        )
+        filesDir
+          .resolve(PERSISTENT_MIX_FILE)
+          .writeText(
+            if (mixOn.value) "on ${if (mixPickBest.value) "best" else "order"}" else "off",
+          )
       }
+        .onFailure { Timber.tag(TAG).w(it, "Could not save mix settings") }
 
       runCatching {
         filesDir.resolve(PERSISTENT_PLAYER_STATE_FILE).outputStream().use { fos ->
@@ -6213,6 +6221,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
     audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
     runCatching { unregisterReceiver(diagReceiver) }
+      .onFailure { Timber.tag(TAG).d(it, "Could not unregister the diagnostic receiver") }
     diagLog("service", "destroyed")
     usbDacManager.unregister()
     castConnectionHandler?.release()
@@ -6857,11 +6866,11 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val previous = blendRender
     val reused = previous != null && previous.key == renderKey && !previous.job.isCancelled
     if (!reused) previous?.job?.cancel()
-    val renderStartedAt = if (reused) previous!!.startedAt else android.os.SystemClock.elapsedRealtime()
+    val renderStartedAt = if (reused) previous.startedAt else android.os.SystemClock.elapsedRealtime()
     val finishBy = android.os.SystemClock.elapsedRealtime() + budget - MIX_RENDER_FINISH_MS
     if (reused) automixLog("mix: the render of this transition is already under way, picked up")
     val rendering =
-      if (reused) previous!!.job else scope.async(analysisDispatcher) {
+      if (reused) previous.job else scope.async(analysisDispatcher) {
         runCatching {
             val cancelled = { !isActive }
             val outFrom = (t.triggerMs - echo.music.iad1tya.playback.mix.BlendRenderer.preMs(t)).coerceAtLeast(0)
@@ -6982,7 +6991,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         state != echo.music.iad1tya.playback.mix.MixEngine.State.WAITING &&
           state != echo.music.iad1tya.playback.mix.MixEngine.State.IDLE
       val current = mixStatus.value ?: return
-      val p = progress.toFloat().coerceIn(0f, 1f)
+      val p = progress.coerceIn(0f, 1f)
       if (current.blending != blending || kotlin.math.abs(current.progress - p) >= 0.02f) {
         mixStatus.value = current.copy(blending = blending, progress = if (blending) p else 0f)
       }
@@ -7661,7 +7670,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val lengthAgrees =
       !tail || durationMs <= 0 || probe == null || kotlin.math.abs(probe.durationMs - durationMs) <= 3_000
     if (!lengthAgrees) {
-      automixLog("lossless $mediaId: file says ${probe?.durationMs} ms long, player $durationMs ms: not used")
+      automixLog(
+        "lossless $mediaId: file says ${probe.durationMs} ms long, player $durationMs ms: not used",
+      )
     }
     if (probe != null && anchor != null && lengthAgrees) {
       automixLog("lossless $mediaId: ${if (tail) "end" else "start"} measured from cache, bar at $anchor ms; ${probe.phaseNote}")
@@ -8833,6 +8844,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         }
       } finally {
         runCatching { source.close() }
+          .onFailure { Timber.tag(TAG).w("Could not close prefetch source: %s", it.javaClass.simpleName) }
       }
       Timber.tag(TAG).d("Prefetched the first $maxBytes bytes of $mediaId")
       return true
@@ -9173,7 +9185,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               Timber.tag(TAG).d("Preloading lyrics for $mediaId")
               val dbSong = database.song(mediaId).firstOrNull()
               if (dbSong != null) {
-                kotlin.runCatching {
+                try {
                   val metadata =
                     echo.music.iad1tya.models.MediaMetadata(
                       id = dbSong.song.id,
@@ -9195,6 +9207,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                     )
                   }
                   Timber.tag(TAG).d("Preloaded lyrics for $mediaId")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                  throw e
+                } catch (e: Exception) {
+                  Timber.tag(TAG).w("Could not preload lyrics: %s", e.javaClass.simpleName)
                 }
               }
             }

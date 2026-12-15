@@ -23,6 +23,7 @@ import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.source.ForwardingTimeline
 import echo.music.iad1tya.R
 import echo.music.iad1tya.utils.AutomotiveArtwork.withAutomotiveArtworkUri
+import timber.log.Timber
 
 /**
  * The player exposed through the [androidx.media3.session.MediaSession].
@@ -70,7 +71,10 @@ class SessionArtworkPlayer(
   private val mixDisplayListener = {
     android.os.Handler(android.os.Looper.getMainLooper()).post {
       val metadata = getMediaMetadata()
-      listeners.keys.forEach { runCatching { it.onMediaMetadataChanged(metadata) } }
+      listeners.keys.forEach { listener ->
+        runCatching { listener.onMediaMetadataChanged(metadata) }
+          .onFailure { Timber.w(it, "Media metadata listener failed") }
+      }
     }
     Unit
   }

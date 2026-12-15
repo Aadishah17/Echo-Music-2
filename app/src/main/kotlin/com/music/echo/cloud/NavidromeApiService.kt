@@ -205,7 +205,7 @@ class NavidromeApiService @Inject constructor() {
         if (!response.isSuccessful) {
           return Result.failure(Exception("HTTP ${response.code}: ${response.message}"))
         }
-        val bodyString = response.body?.string().orEmpty()
+        val bodyString = response.body.string()
         val json = JSONObject(bodyString)
         val subsonicResponse = json.optJSONObject("subsonic-response")
         val status = subsonicResponse?.optString("status")

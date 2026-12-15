@@ -59,7 +59,7 @@ object QuickJsExecutor {
           }
         }
       }
-    evicted.forEach { runCatching { it.close() } }
+    evicted.forEach(::closeEngine)
 
     Timber.tag(TAG)
       .d(
@@ -222,9 +222,16 @@ object QuickJsExecutor {
       }
   }
 
+  private fun closeEngine(engine: QuickJs) {
+    runCatching { engine.close() }
+      .onFailure {
+        Timber.tag(TAG).w("Could not close QuickJS engine: %s", it.javaClass.simpleName)
+      }
+  }
+
   fun unload(moduleId: String) {
     val closing = synchronized(engineLock) { pools.remove(moduleId) }?.made.orEmpty()
-    closing.forEach { runCatching { it.close() } }
+    closing.forEach(::closeEngine)
     Timber.tag(TAG).d("QuickJsExecutor.unload(%s)", moduleId)
   }
 
@@ -235,7 +242,7 @@ object QuickJsExecutor {
         pools.clear()
         values
       }
-    all.forEach { runCatching { it.close() } }
+    all.forEach(::closeEngine)
     Timber.tag(TAG).d("QuickJsExecutor.unloadAll()")
   }
 
@@ -446,7 +453,7 @@ object QuickJsExecutor {
     }
 
     syncHttpClient.newCall(builder.build()).execute().use { response ->
-      val responseBody = response.body?.string() ?: ""
+      val responseBody = response.body.string()
       return response.code to responseBody
     }
   }

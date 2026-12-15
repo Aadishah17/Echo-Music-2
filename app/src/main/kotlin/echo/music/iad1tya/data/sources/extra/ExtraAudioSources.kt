@@ -145,7 +145,7 @@ object ExtraAudioSources {
             .build()
         val body =
           httpClient.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) null else resp.body?.string()
+            if (!resp.isSuccessful) null else resp.body.string()
           } ?: continue
 
         val candidates = parseMonochromeCandidates(body)
@@ -236,7 +236,7 @@ object ExtraAudioSources {
             .build()
         val body =
           httpClient.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) null else resp.body?.string()
+            if (!resp.isSuccessful) null else resp.body.string()
           } ?: continue
 
         val root = json.parseToJsonElement(body) as? JsonObject ?: continue

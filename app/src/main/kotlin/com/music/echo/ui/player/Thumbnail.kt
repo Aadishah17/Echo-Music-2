@@ -221,13 +221,7 @@ object CanvasArtworkPlaybackCache {
     if (limit <= 0) return
     if (mediaId.isBlank()) return
     map[mediaId] = artwork
-    while (map.size > limit) {
-      val it = map.entries.iterator()
-      if (it.hasNext()) {
-        it.next()
-        it.remove()
-      }
-    }
+    trimToSize(limit)
   }
 
   @Synchronized
@@ -238,18 +232,12 @@ object CanvasArtworkPlaybackCache {
   @Synchronized
   fun setMaxSize(value: Int) {
     maxSize = value.coerceAtLeast(0)
-    if (maxSize == 0) {
-      map.clear()
-      return
-    }
-    while (map.size > maxSize) {
-      val it = map.entries.iterator()
-      if (it.hasNext()) {
-        it.next()
-        it.remove()
-      } else {
-        break
-      }
+    trimToSize(maxSize)
+  }
+
+  private fun trimToSize(limit: Int) {
+    while (map.size > limit) {
+      map.remove(map.keys.first())
     }
   }
 }

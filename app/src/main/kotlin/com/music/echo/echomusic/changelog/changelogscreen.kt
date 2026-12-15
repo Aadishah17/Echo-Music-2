@@ -67,6 +67,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import echo.music.iad1tya.BuildConfig
 import echo.music.iad1tya.R
+import echo.music.iad1tya.extensions.optStringOrNull
 import echo.music.iad1tya.ui.component.parseMarkdown
 import java.io.File
 import java.net.HttpURLConnection
@@ -139,9 +140,9 @@ fun ChangelogScreen(
             val changelogJson = connection.inputStream.bufferedReader().use { it.readText() }
             val changelogData = JSONObject(changelogJson)
 
-            val desc = changelogData.optString("description", null)
-            val imageUrl = changelogData.optString("image", null)
-            val warning = changelogData.optString("warning", null)
+            val desc = changelogData.optStringOrNull("description")
+            val imageUrl = changelogData.optStringOrNull("image")
+            val warning = changelogData.optStringOrNull("warning")
             val changelogArray = changelogData.optJSONArray("changelog")
 
             val sections = mutableListOf<ChangelogSection>()
@@ -578,9 +579,9 @@ private fun loadChangelogFromCache(context: Context, versionTag: String): Cached
 
     CachedChangelogData(
       sections = sections,
-      image = cacheData.optString("image", null).takeIf { !it.isNullOrBlank() },
-      description = cacheData.optString("description", null).takeIf { !it.isNullOrBlank() },
-      warning = cacheData.optString("warning", null).takeIf { !it.isNullOrBlank() },
+      image = cacheData.optStringOrNull("image").takeIf { !it.isNullOrBlank() },
+      description = cacheData.optStringOrNull("description").takeIf { !it.isNullOrBlank() },
+      warning = cacheData.optStringOrNull("warning").takeIf { !it.isNullOrBlank() },
     )
   } catch (e: Exception) {
     null

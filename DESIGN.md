@@ -11,6 +11,7 @@ This document is the definitive guide for designing and implementing UI in the E
 We use a dynamic color system, but apply it in a custom way to achieve a unique look.
 
 ### Dynamic Color & Seed
+*   In Wrapped, keep the default slide palette while a cover loads or if its palette is unavailable. Cache the extracted color by cover URL.
 *   **Dynamic First:** Colors must come from `MaterialTheme.colorScheme`. For devices running Android 12+, dynamic system colors are extracted. On older devices, the default theme seed `0xFFED5564` is used to generate the palette using `materialKolor`.
 *   **Translucency:** A core part of the Echo Music look is translucent surfaces. For example, cards often use `surfaceVariant.copy(alpha = 0.3f)` rather than solid M3 container colors.
 

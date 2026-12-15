@@ -20,14 +20,39 @@ import echo.music.iad1tya.extensions.zipOutputStream
 import echo.music.iad1tya.playback.MusicService
 import echo.music.iad1tya.playback.MusicService.Companion.PERSISTENT_QUEUE_FILE
 import echo.music.iad1tya.utils.reportException
+import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.util.zip.ZipEntry
 import javax.inject.Inject
 import kotlin.system.exitProcess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+
+/** Resolve the active database before closing it or touching its WAL. */
+internal fun requireDatabaseFile(path: String?): File {
+  check(!path.isNullOrBlank()) { "Missing database path" }
+  return File(path).also { check(it.isAbsolute && it.isFile) { "Missing database file" } }
+}
+
+internal fun readBackupVersion(backup: File): Int =
+  RandomAccessFile(backup, "r").use { input ->
+    // SQLite's first page contains the header and the big-endian user_version at byte 60.
+    val magic = "SQLite format 3\u0000".toByteArray()
+    val header = ByteArray(magic.size)
+    input.readFully(header)
+    check(header.contentEquals(magic)) { "Invalid SQLite backup" }
+    val pageSize = input.readUnsignedShort().let { if (it == 1) 65536 else it }
+    check(
+      pageSize in 512..65536 && pageSize.countOneBits() == 1 && input.length() % pageSize == 0L,
+    ) {
+      "Invalid or truncated SQLite page"
+    }
+    input.seek(60)
+    input.readInt()
+  }
 
 data class CsvImportState(
   val previewRows: List<List<String>> = emptyList(),
@@ -60,7 +85,8 @@ constructor(
               inputStream.copyTo(outputStream)
             }
             database.checkpoint()
-            FileInputStream(database.openHelper.writableDatabase.path).use { inputStream ->
+            FileInputStream(requireDatabaseFile(database.openHelper.writableDatabase.path)).use {
+              inputStream ->
               outputStream.putNextEntry(ZipEntry(InternalDatabase.DB_NAME))
               inputStream.copyTo(outputStream)
             }
@@ -109,13 +135,13 @@ constructor(
                     inputStream.copyTo(outputStream)
                   }
 
-                  var backupVersion = 0
-                  runCatching {
-                    java.io.RandomAccessFile(tempFile, "r").use { raf ->
-                      raf.seek(60)
-                      backupVersion = raf.readInt()
+                  val backupVersion =
+                    try {
+                      readBackupVersion(tempFile)
+                    } catch (e: Exception) {
+                      tempFile.delete()
+                      throw e
                     }
-                  }
 
                   val currentVersion = database.openHelper.writableDatabase.version
                   if (backupVersion > currentVersion) {
@@ -135,14 +161,13 @@ constructor(
                   }
 
                   try {
-                    val dbPath = database.openHelper.writableDatabase.path
+                    val dbFile = requireDatabaseFile(database.openHelper.writableDatabase.path)
                     database.checkpoint()
                     database.close()
-                    Timber.tag("RESTORE").i("Overwriting DB at path: $dbPath")
+                    Timber.tag("RESTORE").i("Overwriting DB at path: $dbFile")
 
-                    val dbFile = java.io.File(dbPath)
-                    val walFile = java.io.File(dbPath + "-wal")
-                    val shmFile = java.io.File(dbPath + "-shm")
+                    val walFile = File("$dbFile-wal")
+                    val shmFile = File("$dbFile-shm")
 
                     if (walFile.exists()) {
                       walFile.delete()
@@ -406,6 +431,10 @@ constructor(
           }
         }
       }
+        .onFailure {
+          if (it is kotlinx.coroutines.CancellationException) throw it
+          Timber.w("Could not read M3U playlist: %s", it.javaClass.simpleName)
+        }
 
       withContext(Dispatchers.Main) {
         if (songs.isEmpty()) {

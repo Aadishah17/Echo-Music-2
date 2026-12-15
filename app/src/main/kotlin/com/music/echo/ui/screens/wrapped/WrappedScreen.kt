@@ -99,6 +99,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 private val SLIDES = WrappedSlideKind.entries
 private val SLIDE_COUNT = SLIDES.size
@@ -247,19 +248,25 @@ private fun WrappedStory(
   LaunchedEffect(heroImageUrl) {
     val url = heroImageUrl ?: return@LaunchedEffect
     if (extractedColors.containsKey(url)) return@LaunchedEffect
-    withContext(Dispatchers.IO) {
-      runCatching {
-        val loader = ImageLoader(context)
-        val req = ImageRequest.Builder(context).data(url).allowHardware(false).build()
-        val result = loader.execute(req) as? SuccessResult ?: return@runCatching
-        val bmp: Bitmap = result.image.toBitmap()
-        val p = Palette.from(bmp).generate()
-        val pickedInt = p.vibrantSwatch?.rgb ?: p.lightVibrantSwatch?.rgb ?: p.dominantSwatch?.rgb
-        if (pickedInt != null) {
-          extractedColors[url] = Color(pickedInt)
+    val pickedColor =
+      withContext(Dispatchers.IO) {
+        try {
+          val loader = ImageLoader(context)
+          val req = ImageRequest.Builder(context).data(url).allowHardware(false).build()
+          val result = loader.execute(req) as? SuccessResult ?: return@withContext null
+          val bmp: Bitmap = result.image.toBitmap()
+          val palette = Palette.from(bmp).generate()
+          palette.vibrantSwatch?.rgb
+            ?: palette.lightVibrantSwatch?.rgb
+            ?: palette.dominantSwatch?.rgb
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          Timber.d("Could not extract cover color: %s", e.javaClass.simpleName)
+          null
         }
       }
-    }
+    if (pickedColor != null) extractedColors[url] = Color(pickedColor)
   }
 
   // Audio playback synchronization per slide unless muted or sampling a specific genre

@@ -1251,11 +1251,7 @@ fun LocalPlaylistHeader(
     Spacer(modifier = Modifier.height(12.dp))
 
     val songCount =
-      if (playlist.songCount == 0 && (playlist.playlist.remoteSongCount ?: 0) != null) {
-        (playlist.playlist.remoteSongCount ?: 0)
-      } else {
-        playlist.songCount
-      }
+      if (playlist.songCount == 0) playlist.playlist.remoteSongCount ?: 0 else playlist.songCount
     val statsText = buildString {
       append(pluralStringResource(R.plurals.n_song, songCount, songCount))
       if (playlistLength > 0) {

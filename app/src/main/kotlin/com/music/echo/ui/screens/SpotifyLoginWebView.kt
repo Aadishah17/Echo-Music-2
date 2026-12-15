@@ -35,15 +35,14 @@ internal fun createSpotifyLoginWebView(
   val cookieManager = CookieManager.getInstance()
   cookieManager.setAcceptCookie(true)
 
-  fun captureCookies(url: String?): Boolean {
-    if (captured) return true
+  fun captureCookies(url: String?) {
+    if (captured) return
     val cookies = readSpotifyCookies(cookieManager, url)
     val spDc = cookies["sp_dc"].orEmpty()
-    if (spDc.isBlank()) return false
+    if (spDc.isBlank()) return
     captured = true
     cookieManager.flush()
     onCookiesCaptured(spDc, cookies["sp_key"].orEmpty())
-    return true
   }
 
   return WebView(container.context).apply {
@@ -105,7 +104,7 @@ private fun WebSettings.hideRequestedWithHeader() {
 }
 
 private class SpotifyLoginClient(
-  private val captureCookies: (String?) -> Boolean,
+  private val captureCookies: (String?) -> Unit,
 ) : WebViewClient() {
   override fun shouldOverrideUrlLoading(
     view: WebView,
@@ -143,7 +142,7 @@ private class SpotifyLoginClient(
 internal class SpotifyLoginWebChromeClient(
   private val container: FrameLayout,
   private val parentWebView: WebView,
-  private val captureCookies: (String?) -> Boolean,
+  private val captureCookies: (String?) -> Unit,
   private val onActiveWebViewChanged: (WebView) -> Unit,
 ) : WebChromeClient() {
   override fun onCreateWindow(
@@ -198,7 +197,7 @@ internal class SpotifyLoginWebChromeClient(
 internal fun shouldOverrideSpotifyLoginUrl(
   view: WebView,
   url: String?,
-  captureCookies: (String?) -> Boolean,
+  captureCookies: (String?) -> Unit,
 ): Boolean {
   captureCookies(url)
 

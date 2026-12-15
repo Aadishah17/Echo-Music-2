@@ -179,7 +179,7 @@ class BlendBench {
         if (!r.synced) {
           fallback++
           val recipe =
-            if (plan.crossmix != null) " [stile ${plan.crossmix!!.label}]"
+            if (plan.crossmix != null) " [stile ${plan.crossmix.label}]"
             else if (plan.club) " [filtro ${plan.sweep}, scambio ${(plan.swapBeats * 2).toInt()} battiti, ${if (plan.midSwap) "medi, " else ""}fx ${plan.fx.name.lowercase()}]"
             else ""
           log("$tag: ${plan.style}$recipe '${plan.reason}' -> ${r.report}")
@@ -374,7 +374,7 @@ class BlendBench {
     val frames = x.size / 2
     val v = silero.vocals(MonoPcm(FloatArray(frames) { (x[it * 2] + x[it * 2 + 1]) / 2 }, rate)).filter { it.last - it.first >= 1_500 }
     fun cover(from: Long, to: Long) =
-      100.0 * v.sumOf { maxOf(0L, minOf(it.last.toLong(), to) - maxOf(it.first.toLong(), from)) } / maxOf(1L, to - from)
+      100.0 * v.sumOf { maxOf(0L, minOf(it.last, to) - maxOf(it.first, from)) } / maxOf(1L, to - from)
     return "voice cover whole %.0f %%, head %.0f %%, tail %.0f %%".format(
       cover(0, durMs), cover(0, minOf(durMs, 20_000)), cover(maxOf(0, durMs - 30_000), durMs))
   }

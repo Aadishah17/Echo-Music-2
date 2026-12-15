@@ -1213,13 +1213,11 @@ fun BottomSheetPlayer(
       state.expandSoft()
       menuState.show {
         PlayerMenu(
-          mediaMetadata = mediaMetadata!!,
+          mediaMetadata = mediaMetadata,
           navController = navController,
           playerBottomSheetState = state,
           onShowDetailsDialog = {
-            mediaMetadata?.id?.let { id ->
-              bottomSheetPageState.show { ShowMediaInfo(id) }
-            }
+            bottomSheetPageState.show { ShowMediaInfo(mediaMetadata.id) }
           },
           onDismiss = menuState::dismiss,
         )
@@ -2164,32 +2162,30 @@ fun BottomSheetPlayer(
               } else {
                 FilledIconButton(
                   onClick = {
-                    mediaMetadata?.let { meta ->
-                      when (download?.state) {
-                        Download.STATE_COMPLETED,
-                        Download.STATE_QUEUED,
-                        Download.STATE_DOWNLOADING -> {
-                          DownloadService.sendRemoveDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            meta.id,
-                            false,
-                          )
-                        }
-                        else -> {
-                          database.transaction { insert(meta) }
-                          val downloadRequest =
-                            DownloadRequest.Builder(meta.id, meta.id.toUri())
-                              .setCustomCacheKey(meta.id)
-                              .setData(meta.title.toByteArray())
-                              .build()
-                          DownloadService.sendAddDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            downloadRequest,
-                            false,
-                          )
-                        }
+                    when (download?.state) {
+                      Download.STATE_COMPLETED,
+                      Download.STATE_QUEUED,
+                      Download.STATE_DOWNLOADING -> {
+                        DownloadService.sendRemoveDownload(
+                          context,
+                          ExoDownloadService::class.java,
+                          mediaMetadata.id,
+                          false,
+                        )
+                      }
+                      else -> {
+                        database.transaction { insert(mediaMetadata) }
+                        val downloadRequest =
+                          DownloadRequest.Builder(mediaMetadata.id, mediaMetadata.id.toUri())
+                            .setCustomCacheKey(mediaMetadata.id)
+                            .setData(mediaMetadata.title.toByteArray())
+                            .build()
+                        DownloadService.sendAddDownload(
+                          context,
+                          ExoDownloadService::class.java,
+                          downloadRequest,
+                          false,
+                        )
                       }
                     }
                   },
@@ -2516,7 +2512,7 @@ fun BottomSheetPlayer(
 
       echo.music.iad1tya.ui.component.MixNextLine(
         status = mixStatus,
-        currentId = mediaMetadata?.id,
+        currentId = mediaMetadata.id,
         positionMs = sliderPosition ?: effectivePosition,
         contentColor = TextBackgroundColor,
         modifier = Modifier.padding(horizontal = PlayerHorizontalPadding + 4.dp),
@@ -2862,7 +2858,7 @@ fun BottomSheetPlayer(
           echo.music.iad1tya.ui.component.MixStatusPill(
             mixOn = mixOn,
             status = mixStatus,
-            currentId = mediaMetadata?.id,
+            currentId = mediaMetadata.id,
             positionMs = sliderPosition ?: effectivePosition,
             contentColor = TextBackgroundColor,
           )

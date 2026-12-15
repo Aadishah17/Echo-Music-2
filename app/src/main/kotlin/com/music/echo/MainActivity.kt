@@ -2003,7 +2003,7 @@ class MainActivity : ComponentActivity() {
                   )
                   if (!pairReq.error.isNullOrBlank()) {
                     Text(
-                      text = pairReq.error!!,
+                      text = pairReq.error,
                       color = MaterialTheme.colorScheme.error,
                       style = MaterialTheme.typography.bodySmall,
                     )

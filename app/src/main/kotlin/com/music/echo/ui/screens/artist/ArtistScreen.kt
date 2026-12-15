@@ -507,8 +507,8 @@ fun ArtistScreen(
                 }
 
                 if (!showLocal && showArtistDescription && artistPage != null) {
-                  val description = artistPage?.description
-                  val descriptionRuns = artistPage?.descriptionRuns
+                  val description = artistPage.description
+                  val descriptionRuns = artistPage.descriptionRuns
 
                   if (!description.isNullOrEmpty() || !descriptionRuns.isNullOrEmpty()) {
                     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {

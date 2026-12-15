@@ -80,7 +80,7 @@ object ListenTogetherServers {
         Timber.tag(TAG).w("Unexpected HTTP %d fetching Listen Together server list", response.code)
         return null
       }
-      val jsonString = response.body?.string() ?: return null
+      val jsonString = response.body.string()
       parseServer(jsonString)
     }
   }

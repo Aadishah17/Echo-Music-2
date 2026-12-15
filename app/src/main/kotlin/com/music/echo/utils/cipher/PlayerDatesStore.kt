@@ -72,7 +72,8 @@ object PlayerDatesStore {
         val remote = parse(body)
         if (remote.isNotEmpty()) {
           dates = remote // the remote file is the single source of truth
-          runCatching { cache.writeText(body) } // persist for the next launch / offline
+          runCatching { cache.writeText(body) }
+            .onFailure { Timber.tag(TAG).w(it, "Could not persist player dates for offline use") }
         }
       }
         .onFailure { Timber.tag(TAG).d("dates refresh skipped: ${it.message}") }

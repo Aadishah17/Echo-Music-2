@@ -1701,7 +1701,7 @@ object AutomixPlanner {
     // How far their grids are apart decides how long that can hold: past a few percent the kick of
     // one walks over the kick of the other within a bar or two, so the fade gets shorter instead of
     // becoming sixteen seconds of the two drum kits fighting.
-    val apart = if (bothBeat) abs(unstretched(foldRatio(out.bpm / incoming!!.bpm)) - 1f) else 0f
+    val apart = if (bothBeat) abs(unstretched(foldRatio(out.bpm / incoming.bpm)) - 1f) else 0f
     val filtered =
       when {
         apart <= 0.10f -> FILTERED_BLEND_MS

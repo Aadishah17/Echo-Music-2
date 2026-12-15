@@ -7,6 +7,7 @@ import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.YTItem
 import com.music.innertube.pages.HomePage
+import echo.music.iad1tya.extensions.optStringOrNull
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -164,9 +165,6 @@ class AutoHomeSnapshotStore(context: Context) {
 
   private fun readArtist(json: JSONObject): Artist =
     Artist(name = json.getString("name"), id = json.optStringOrNull("id"))
-
-  private fun JSONObject.optStringOrNull(name: String): String? =
-    if (has(name) && !isNull(name)) getString(name) else null
 
   private companion object {
     const val TAG = "AutoHomeSnapshot"

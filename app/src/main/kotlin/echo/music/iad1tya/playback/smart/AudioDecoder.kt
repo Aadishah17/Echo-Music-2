@@ -208,9 +208,10 @@ object AudioDecoder {
       Log.w(TAG, "Region decode failed", error)
       return null
     } finally {
-      runCatching { codec?.stop() }
-      runCatching { codec?.release() }
+      runCatching { codec?.stop() }.onFailure { Log.w(TAG, "Could not stop decoder", it) }
+      runCatching { codec?.release() }.onFailure { Log.w(TAG, "Could not release decoder", it) }
       runCatching { extractor.release() }
+        .onFailure { Log.w(TAG, "Could not release extractor", it) }
     }
   }
 

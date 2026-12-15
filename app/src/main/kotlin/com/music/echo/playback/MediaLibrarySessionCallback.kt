@@ -91,6 +91,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import timber.log.Timber
 
 @androidx.annotation.OptIn(UnstableApi::class)
 class MediaLibrarySessionCallback
@@ -174,6 +175,7 @@ constructor(
     val session = librarySession ?: return
     scope.launch(Dispatchers.Main) {
       runCatching { session.notifyChildrenChanged(parentId, Int.MAX_VALUE, null) }
+        .onFailure { Timber.w(it, "Could not notify the media browser about changed children") }
     }
   }
 
@@ -912,7 +914,13 @@ constructor(
     val songs = results.filterIsInstance<SongItem>()
     songs.forEach { searchSongs[it.id] = it }
     // Like and Play next act on database rows.
-    runCatching { database.query { songs.forEach { insert(it.toMediaMetadata()) } } }
+    try {
+      database.query { songs.forEach { insert(it.toMediaMetadata()) } }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      Timber.w(e, "Could not persist media search results")
+    }
   }
 
   /** The song id inside a search result's media id: search/<encoded query>/<song id>. */
@@ -2074,6 +2082,7 @@ constructor(
           )
         }
       }
+        .onFailure { Timber.w(it, "Could not notify the media browser about home updates") }
     }
   }
 

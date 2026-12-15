@@ -1091,7 +1091,7 @@ private fun LocalSongScanSheet(
       hasSummary ->
         stringResource(
           R.string.local_songs_scan_summary,
-          lastSummary!!.scannedSongs,
+          lastSummary.scannedSongs,
           lastSummary.removedSongs,
         )
       else -> stringResource(R.string.local_songs_ready_desc)

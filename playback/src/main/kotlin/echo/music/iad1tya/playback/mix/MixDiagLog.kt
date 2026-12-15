@@ -2,6 +2,7 @@ package echo.music.iad1tya.playback.mix
 
 import java.io.File
 import java.io.FileWriter
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -100,7 +101,11 @@ object MixDiagLog {
           }
         }
       } catch (_: Exception) {
-        runCatching { writer?.close() }
+        try {
+          writer?.close()
+        } catch (_: IOException) {
+          // The writer has already failed. Reopen it for the next diagnostic.
+        }
         writer = null
       }
     }

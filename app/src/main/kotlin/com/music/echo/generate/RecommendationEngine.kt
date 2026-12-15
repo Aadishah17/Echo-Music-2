@@ -94,8 +94,12 @@ constructor(
         val userTopGenres = mutableSetOf<String>()
         tasteProfile?.topGenres?.forEach { userTopGenres.add(it.lowercase()) }
         genresRepository?.let { repo ->
-          runCatching {
+          try {
             repo.topGenres(15).forEach { userTopGenres.add(it.genre.lowercase()) }
+          } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+          } catch (e: Exception) {
+            Timber.w(e, "Could not supplement the cached genres")
           }
         }
 

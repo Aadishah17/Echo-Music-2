@@ -57,7 +57,7 @@ object YTPlayerUtils {
 
   private val poTokenGenerator = PoTokenGenerator()
 
-  fun initialize() {
+  suspend fun initialize() {
     poTokenGenerator.initialize()
   }
 

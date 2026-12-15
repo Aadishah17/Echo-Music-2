@@ -215,7 +215,7 @@ class CastConnectionHandler(
         Timber.d("Cast queue status updated")
         val status = remoteMediaClient?.mediaStatus
         if (status != null) {
-          _queueItems.value = status.queueItems?.toList() ?: emptyList()
+          _queueItems.value = status.queueItems.toList()
         }
         pendingSyncOperation?.complete(Unit)
       }

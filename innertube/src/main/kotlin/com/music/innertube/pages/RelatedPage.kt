@@ -138,9 +138,8 @@ data class RelatedPage(
                 id = null,
               ),
             songCountText =
-              renderer.subtitle
-                ?.runs
-                ?.findLast {
+              renderer.subtitle.runs
+                .findLast {
                   it.text.any { c -> c.isDigit() } && !it.text.contains("view", ignoreCase = true)
                 }
                 ?.text,

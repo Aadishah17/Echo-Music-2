@@ -6,6 +6,8 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.os.Build
 import java.nio.ByteOrder
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import timber.log.Timber
 
 /**
@@ -71,7 +73,8 @@ class IncomingDecoder(
     private const val WINDOW_TIMEOUT_MS = 30_000L
   }
 
-  private val lock = Object()
+  private val lock = ReentrantLock()
+  private val spaceAvailable = lock.newCondition()
   private val ring = FloatArray(outRate * 2 * bufferSeconds)
   private var readPos = 0L
   private var writePos = 0L
@@ -84,7 +87,7 @@ class IncomingDecoder(
 
   /** Frames decoded and waiting. */
   val available: Int
-    get() = synchronized(lock) { (writePos - readPos).toInt() }
+    get() = lock.withLock { (writePos - readPos).toInt() }
 
   private val thread = Thread({ run() }, "MixIncomingDecoder").apply { isDaemon = true }
 
@@ -95,29 +98,29 @@ class IncomingDecoder(
 
   fun stop() {
     stopped = true
-    synchronized(lock) { lock.notifyAll() }
+    lock.withLock { spaceAvailable.signalAll() }
   }
 
-  override fun read(dst: FloatArray, maxFrames: Int): Int =
-    synchronized(lock) {
-      val n = minOf(maxFrames.toLong(), writePos - readPos).toInt()
-      val cap = ring.size / 2
-      for (i in 0 until n) {
-        val r = ((readPos + i) % cap).toInt()
-        dst[i * 2] = ring[r * 2]
-        dst[i * 2 + 1] = ring[r * 2 + 1]
-      }
-      readPos += n
-      if (n > 0) lock.notifyAll()
-      n
+  override fun read(dst: FloatArray, maxFrames: Int): Int = lock.withLock {
+    val n = minOf(maxFrames.toLong(), writePos - readPos).toInt()
+    val cap = ring.size / 2
+    for (i in 0 until n) {
+      val r = ((readPos + i) % cap).toInt()
+      dst[i * 2] = ring[r * 2]
+      dst[i * 2 + 1] = ring[r * 2 + 1]
     }
+    readPos += n
+    if (n > 0) spaceAvailable.signalAll()
+    n
+  }
 
   private fun push(x: FloatArray, frames: Int) {
     var off = 0
     val cap = ring.size / 2
     while (off < frames && !stopped) {
-      synchronized(lock) {
-        while (!stopped && writePos - readPos >= cap) lock.wait(50)
+      lock.withLock {
+        while (!stopped && writePos - readPos >= cap) spaceAvailable.await()
+        if (stopped) return
         val room = (cap - (writePos - readPos)).toInt()
         val n = minOf(room, frames - off)
         for (i in 0 until n) {
@@ -273,9 +276,13 @@ class IncomingDecoder(
       MixDiagLog.log("codec", "mix decode failed: ${MixDiagLog.codecText(e)}")
     } finally {
       runCatching { codec?.stop() }
+        .onFailure { Timber.tag("Automix").w(it, "Could not stop incoming decoder") }
       runCatching { codec?.release() }
+        .onFailure { Timber.tag("Automix").w(it, "Could not release incoming decoder") }
       runCatching { extractor.release() }
+        .onFailure { Timber.tag("Automix").w(it, "Could not release extractor") }
       runCatching { source?.close() }
+        .onFailure { Timber.tag("Automix").w(it, "Could not close incoming source") }
     }
   }
 }
