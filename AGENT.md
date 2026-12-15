@@ -141,8 +141,11 @@ Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
   (**GMS flavor only**), Google Drive API (GMS flavor, for backup/sync),
   Play Services Cast (GMS flavor).
 - **Build system:** Gradle version catalog at `gradle/libs.versions.toml`
-  (always add new deps here, not inline). AGP `9.0.0`, Kotlin `2.3.10`,
-  KSP for annotation processing (Room, Hilt).
+  (always add new deps here, not inline). AGP `9.4.1` bundles D8/R8 `9.4.24`
+  for Kotlin `2.5.0`. KSP processes Room and Hilt annotations. After a Kotlin
+  or AGP upgrade, run `./gradlew clean :app:assembleUniversalGmsDebug --no-build-cache`
+  and check for Kotlin metadata parsing or rewriting warnings. D8 can finish
+  successfully even when metadata still references types changed by desugaring.
 
 ## Module map (multi-module Gradle project)
 
