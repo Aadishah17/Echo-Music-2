@@ -140,12 +140,13 @@ Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
   coroutines-guava, WorkManager, Firebase Analytics/Crashlytics
   (**GMS flavor only**), Google Drive API (GMS flavor, for backup/sync),
   Play Services Cast (GMS flavor).
-- **Build system:** Gradle version catalog at `gradle/libs.versions.toml`
-  (always add new deps here, not inline). AGP `9.4.1` bundles D8/R8 `9.4.24`
-  for Kotlin `2.5.0`. KSP processes Room and Hilt annotations. After a Kotlin
-  or AGP upgrade, run `./gradlew clean :app:assembleUniversalGmsDebug --no-build-cache`
-  and check for Kotlin metadata parsing or rewriting warnings. D8 can finish
-  successfully even when metadata still references types changed by desugaring.
+- Add dependencies to the **Gradle version catalog** at `gradle/libs.versions.toml`.
+  AGP `9.5.3` uses the public Android DSL and bundles D8/R8 `9.5.29` for Kotlin `2.5.0`.
+  The Protobuf Gradle plugin is `0.10.1`. KSP processes Room and Hilt annotations.
+  After toolchain upgrades, run
+  `./gradlew clean :app:assembleUniversalGmsDebug --no-build-cache --warning-mode fail`
+  to catch Gradle deprecations. Also check the log for Kotlin metadata warnings.
+  D8 can succeed even when metadata still references types changed by desugaring.
 
 ## Module map (multi-module Gradle project)
 
