@@ -6,11 +6,11 @@ import android.media.MediaDataSource
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
-import android.util.Log
 import java.io.FileDescriptor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.max
+import timber.log.Timber
 
 /** Decodes a region of an audio track to mono/stereo float PCM using the platform MediaCodec. */
 object AudioDecoder {
@@ -138,7 +138,7 @@ object AudioDecoder {
 
       codec =
         runCatching { MediaCodec.createDecoderByType(mime) }
-          .onFailure { Log.w(TAG, "No decoder for $mime", it) }
+          .onFailure { Timber.tag(TAG).w(it, "No decoder for %s", mime) }
           .getOrNull() ?: return null
       codec.configure(format, null, null, 0)
       codec.start()
@@ -205,13 +205,14 @@ object AudioDecoder {
       if (!sawFirstSample || outputRate <= 0) return null
       return outputRate.toDouble() to actualStartSeconds
     } catch (error: Exception) {
-      Log.w(TAG, "Region decode failed", error)
+      Timber.tag(TAG).w(error, "Region decode failed")
       return null
     } finally {
-      runCatching { codec?.stop() }.onFailure { Log.w(TAG, "Could not stop decoder", it) }
-      runCatching { codec?.release() }.onFailure { Log.w(TAG, "Could not release decoder", it) }
+      runCatching { codec?.stop() }.onFailure { Timber.tag(TAG).w(it, "Could not stop decoder") }
+      runCatching { codec?.release() }
+        .onFailure { Timber.tag(TAG).w(it, "Could not release decoder") }
       runCatching { extractor.release() }
-        .onFailure { Log.w(TAG, "Could not release extractor", it) }
+        .onFailure { Timber.tag(TAG).w(it, "Could not release extractor") }
     }
   }
 

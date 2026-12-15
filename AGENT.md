@@ -149,6 +149,8 @@ Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
 - Add dependencies to the **Gradle version catalog** at `gradle/libs.versions.toml`.
   AGP `9.5.3` uses the public Android DSL and bundles D8/R8 `9.5.29` for Kotlin `2.5.0`.
   The Protobuf Gradle plugin is `0.10.1`. KSP processes Room and Hilt annotations.
+  Keep `protobuf-java` on the host's `androidLintTool` classpath. Lint needs
+  `ProtocolMessageEnum`, while the app uses only the Lite runtime.
   After toolchain upgrades, run
   `./gradlew clean :app:assembleUniversalGmsDebug --no-build-cache --warning-mode fail`
   to catch Gradle deprecations. Also check the log for Kotlin metadata warnings.

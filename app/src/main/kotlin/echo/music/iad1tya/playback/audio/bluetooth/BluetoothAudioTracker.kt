@@ -3,7 +3,6 @@ package echo.music.iad1tya.playback.audio.bluetooth
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothCodecType
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
@@ -491,11 +490,12 @@ class BluetoothAudioTracker(private val context: Context) {
         else -> null
       }
 
-    internal fun isLdacCodec(codecId: Long): Boolean {
-      // Android 15 and 16 sign-extended the 32-bit LDAC identifier.
-      val ldac = BluetoothCodecType.CODEC_ID_SONY_LDAC
-      return codecId == ldac || codecId == ldac.toInt().toLong()
-    }
+    // BluetoothCodecType.CODEC_ID_SONY_LDAC was added in API 37. Android 15 and 16
+    // sign-extended the same 32-bit ID. Keep all vendor bits when comparing incoming IDs.
+    private const val SONY_LDAC_ID = 0xAA012DFFL
+
+    internal fun isLdacCodec(codecId: Long): Boolean =
+      codecId == SONY_LDAC_ID || codecId == SONY_LDAC_ID.toInt().toLong()
 
     /** Parses LDAC vendor-specific parameter 1 for the configured nominal quality mode. */
     fun parseLdacQualityMode(param1: Long): String? =
