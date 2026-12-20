@@ -379,6 +379,14 @@ Run tests with:
 - `.github/workflows/android-build.yml` — runs `:core:testDebugUnitTest :app:testUniversalGmsDebugUnitTest` unit tests before assembling APK artifacts.
 - `.github/workflows/codeql.yml` — static analysis / security scanning.
 
+## Playback and Sync
+
+- `MusicService` owns the `PlayerConnection` used by Echo Connect and the activity. The activity clears its UI reference when destroyed. The service disposes the connection and stops Echo Connect before releasing the player.
+- Echo Connect discovers secure peers using `_echoconnect._tcp.` and requires mutual TLS over Wi-Fi and USB. Settings exchanges full certificate fingerprints via reciprocal pairing cards, and ignores legacy pairing tokens. All LAN application routes require the saved peer certificate. Pairing revocation takes effect immediately, and TLS connection cleanup runs on the I/O dispatcher. Sync bundles contain playlist and podcast data, and sign-in stays local to each device.
+- Echo Connect uses a shorter read timeout during TLS handshakes. Cancelling an outgoing handoff cancels the HTTP call and prevents an unsent request from reaching the peer.
+- Library sync exchanges paged snapshots over authenticated `POST /v1/sync/page`. Each snapshot can contain up to 32 MiB of JSON and is split into 2 MiB pages before Base64 encoding. The 4 MiB per-message limit still applies. A complete snapshot is validated before merge, and changing the pairing discards staged pages. Imported local playlists are bookmarked so they appear in Library and can be matched on subsequent syncs. Older secure peers can use the single-request endpoint for small libraries.
+- The Echo Connect settings page shows the local pairing code and a peer code field in a rounded panel, including when discovery finds no devices. The panel offers Retry when the local code cannot load, and Settings search matches the Echo Connect description. The output picker links to settings until it has authenticated peer state. The source pauses before sending a playback handoff. The controller switches output after the peer acknowledges the handoff. A connection failure before delivery can restore playback if the attempt still owns the source pause. A lost reply leaves the source paused. Move here uses the queue and playhead from the pause reply. The **Sync Details** card describes the data exchanged by sync.
+
 ## Local Taste Engine
 
 The Local Taste Engine (`echo.music.iad1tya.generate`) provides offline, account-free algorithmic recommendation and smart mix generation:
