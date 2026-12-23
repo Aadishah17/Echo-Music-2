@@ -152,7 +152,7 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
 
           onLog?.invoke("Calling Mistral API (Attempt ${currentAttempt + 1})...")
           val response = callFactory.newCall(request).execute()
-          val responseBody = response.body.string()
+          val responseBody = response.use { it.body.string() }
 
           if (!response.isSuccessful) {
             if (response.code >= 500) {

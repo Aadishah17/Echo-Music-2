@@ -1,19 +1,27 @@
 package echo.music.iad1tya.utils.potoken
 
+import android.os.Looper
 import android.webkit.CookieManager
 import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 class PoTokenGenerator {
   private val TAG = "PoTokenGenerator"
+
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
   private val webViewSupported by lazy { runCatching { CookieManager.getInstance() }.isSuccess }
   private var webViewBadImpl = false // whether the system has a bad WebView implementation
@@ -42,12 +50,20 @@ class PoTokenGenerator {
     }
   }
 
+  fun close() {
+    scope.cancel()
+  }
+
   fun getWebClientPoToken(videoId: String, sessionId: String): PoTokenResult? {
     Timber.tag(TAG).d("getWebClientPoToken called: videoId=$videoId, sessionId=$sessionId")
     Timber.tag(TAG).d("WebView state: supported=$webViewSupported, badImpl=$webViewBadImpl")
     if (!webViewSupported || webViewBadImpl) {
       Timber.tag(TAG)
         .d("WebView not available: supported=$webViewSupported, badImpl=$webViewBadImpl")
+      return null
+    }
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+      Timber.tag(TAG).w("getWebClientPoToken called on main thread; skipping to avoid deadlock")
       return null
     }
 
@@ -67,15 +83,26 @@ class PoTokenGenerator {
       Timber.tag(TAG)
         .w("poToken generation timed out after ${POTOKEN_TIMEOUT_MS}ms; proceeding without PoToken")
       runBlocking {
-        webPoTokenGenLock.withLock {
-          try {
-            withContext(Dispatchers.Main) { webPoTokenGenerator?.close() }
-          } catch (closeEx: Exception) {
-            Timber.tag(TAG).e(closeEx, "Exception closing PoTokenWebView during timeout cleanup")
+        val generatorToClose =
+          withTimeoutOrNull(1_000L) {
+            webPoTokenGenLock.withLock {
+              val current = webPoTokenGenerator
+              webPoTokenGenerator = null
+              webPoTokenStreamingPot = null
+              webPoTokenSessionId = null
+              current
+            }
           }
-          webPoTokenGenerator = null
-          webPoTokenStreamingPot = null
-          webPoTokenSessionId = null
+        if (generatorToClose != null) {
+          val closeJob =
+            scope.launch(Dispatchers.Main) {
+              try {
+                generatorToClose.close()
+              } catch (closeEx: Exception) {
+                Timber.tag(TAG).e(closeEx, "Exception closing PoTokenWebView during timeout cleanup")
+              }
+            }
+          withTimeoutOrNull(1_000L) { closeJob.join() }
         }
       }
       null

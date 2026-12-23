@@ -199,18 +199,19 @@ object DiscordAssetRegistrar {
         .post(body)
         .build()
 
-    val response = client.newCall(request).execute()
-    val responseBody = response.body.string()
+    return client.newCall(request).execute().use { response ->
+      val responseBody = response.body.string()
 
-    if (!response.isSuccessful) {
-      Timber.tag(TAG).w("external-assets API error %d: %s", response.code, responseBody)
-      return null
+      if (!response.isSuccessful) {
+        Timber.tag(TAG).w("external-assets API error %d: %s", response.code, responseBody)
+        return@use null
+      }
+
+      val arr = JSONArray(responseBody)
+      if (arr.length() == 0) return@use null
+      val obj = arr.getJSONObject(0)
+      obj.optStringOrNull("external_asset_path")
     }
-
-    val arr = JSONArray(responseBody)
-    if (arr.length() == 0) return null
-    val obj = arr.getJSONObject(0)
-    return obj.optStringOrNull("external_asset_path")
   }
 
   private suspend fun registerExternalBatch(
@@ -231,17 +232,18 @@ object DiscordAssetRegistrar {
           .build()
 
       try {
-        val response = client.newCall(request).execute()
-        val responseBody = response.body.string()
+        return@withContext client.newCall(request).execute().use { response ->
+          val responseBody = response.body.string()
 
-        if (!response.isSuccessful) {
-          Timber.tag(TAG).w("external-assets API error %d: %s", response.code, responseBody)
-          return@withContext urls.map { null }
-        }
+          if (!response.isSuccessful) {
+            Timber.tag(TAG).w("external-assets API error %d: %s", response.code, responseBody)
+            return@use urls.map { null }
+          }
 
-        val arr = JSONArray(responseBody)
-        return@withContext (0 until arr.length()).map { i ->
-          arr.getJSONObject(i).optStringOrNull("external_asset_path")
+          val arr = JSONArray(responseBody)
+          (0 until arr.length()).map { i ->
+            arr.getJSONObject(i).optStringOrNull("external_asset_path")
+          }
         }
       } catch (e: Exception) {
         Timber.tag(TAG).w(e, "external-assets API call failed")
