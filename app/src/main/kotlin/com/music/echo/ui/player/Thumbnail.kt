@@ -58,6 +58,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -551,16 +552,21 @@ private fun ThumbnailItem(
   playerConnection: echo.music.iad1tya.playback.PlayerConnection,
   context: android.content.Context,
   lazyGridState: androidx.compose.foundation.lazy.grid.LazyGridState,
+  modifier: Modifier = Modifier,
   isLandscape: Boolean = false,
   isListenTogetherGuest: Boolean = false,
   currentMediaId: String? = null,
   currentMediaThumbnail: String? = null,
   playerBackground: PlayerBackgroundStyle = PlayerBackgroundStyle.DEFAULT,
-  modifier: Modifier = Modifier,
 ) {
   val rotatingThumbnail by rememberPreference(RotatingThumbnailKey, defaultValue = false)
   val isPlaying by playerConnection.isPlaying.collectAsState()
   val isCurrentItem = item.mediaId == currentMediaId
+  val skipSeconds = 10
+  val skipAmount = skipSeconds * 1000L
+  val interval = pluralStringResource(R.plurals.seconds, skipSeconds, skipSeconds)
+  val seekBackward = stringResource(R.string.seek_backward_dynamic, interval)
+  val seekForward = stringResource(R.string.seek_forward_dynamic, interval)
 
   val infiniteTransition = rememberInfiniteTransition(label = "ThumbnailRotation")
   val rotation by
@@ -607,15 +613,13 @@ private fun ThumbnailItem(
             alpha = androidx.compose.ui.util.lerp(1f, 0.3f, fraction)
           }
         }
-        .pointerInput(Unit) {
+        .pointerInput(seekBackward, seekForward, isListenTogetherGuest) {
           detectTapGestures(
             onDoubleTap = { offset ->
               if (isListenTogetherGuest) return@detectTapGestures
 
               val currentPosition = playerConnection.player.currentPosition
               val duration = playerConnection.player.duration
-              val skipAmount = 10000
-
               val leftBound = size.width * 0.33f
               val rightBound = size.width * 0.66f
 
@@ -628,12 +632,12 @@ private fun ThumbnailItem(
 
               if (isLeftSide) {
                 playerConnection.player.seekTo((currentPosition - skipAmount).coerceAtLeast(0))
-                onSeek(context.getString(R.string.seek_backward_dynamic, skipAmount / 1000), true)
+                onSeek(seekBackward, true)
               } else if (isRightSide) {
                 playerConnection.player.seekTo(
                   (currentPosition + skipAmount).coerceAtMost(duration),
                 )
-                onSeek(context.getString(R.string.seek_forward_dynamic, skipAmount / 1000), true)
+                onSeek(seekForward, true)
               } else {
                 if (playerConnection.player.playWhenReady) {
                   playerConnection.player.pause()

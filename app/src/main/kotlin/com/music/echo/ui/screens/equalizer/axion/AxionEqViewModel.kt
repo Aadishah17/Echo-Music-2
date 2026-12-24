@@ -1,6 +1,7 @@
 package echo.music.iad1tya.ui.screens.equalizer.axion
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -57,7 +58,7 @@ constructor(
 
   fun setEnabled(enabled: Boolean) {
     _enabled.value = enabled
-    prefs.edit().putBoolean("enabled", enabled).apply()
+    prefs.edit { putBoolean("enabled", enabled) }
     if (enabled) {
       applyToService()
     } else {
@@ -68,7 +69,7 @@ constructor(
 
   fun setMode(mode: Int) {
     _mode.value = mode
-    prefs.edit().putInt("mode", mode).apply()
+    prefs.edit { putInt("mode", mode) }
     _isDirty.value = false
   }
 
@@ -76,7 +77,7 @@ constructor(
     val newGains = _bandGains.value.copyOf()
     newGains[index] = gain
     _bandGains.value = newGains
-    prefs.edit().putFloat("band_$index", gain).apply()
+    prefs.edit { putFloat("band_$index", gain) }
     _isDirty.value = true
     if (_enabled.value) {
       applyToService()
@@ -85,9 +86,9 @@ constructor(
 
   fun setBandsGains(gains: FloatArray, fromUser: Boolean = false) {
     _bandGains.value = gains
-    val editor = prefs.edit()
-    gains.forEachIndexed { index, f -> editor.putFloat("band_$index", f) }
-    editor.apply()
+    prefs.edit {
+      gains.forEachIndexed { index, gain -> putFloat("band_$index", gain) }
+    }
     _isDirty.value = fromUser
     if (_enabled.value) {
       applyToService()
@@ -95,7 +96,7 @@ constructor(
   }
 
   fun reset() {
-    val flat = FloatArray(10) { 0f }
+    val flat = FloatArray(10)
     setBandsGains(flat)
   }
 

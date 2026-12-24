@@ -1,7 +1,6 @@
 package echo.music.iad1tya.ui.screens
 
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
@@ -408,7 +408,7 @@ private fun formatMessageWithLinks(text: String): AnnotatedString {
           linkInteractionListener = {
             try {
               val intent =
-                Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { `package` = context.packageName }
+                Intent(Intent.ACTION_VIEW, url.toUri()).apply { `package` = context.packageName }
               context.startActivity(intent)
               Toast.makeText(context, "Playing now", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {

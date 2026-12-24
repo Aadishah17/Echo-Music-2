@@ -13,7 +13,7 @@
 
 ## 1. Pairing Devices
 
-1. Open **Settings → Echo Connect** on both devices.
+1. Open **Settings → Echo Connect** on both devices. On Android 17 or later, tap **Allow local network access** to use Wi-Fi discovery and sync. If you previously denied access, tap **Open app settings** to grant it.
 2. Copy the pairing card from the Android settings screen. Transfer it using a channel you trust and paste it into the peer card field on Desktop.
 3. On Android, paste the Desktop card into **Other device's code** and select **Pair device**. Confirm each full card came from the device you intend to connect.
 4. Once both cards are saved, try **Force Sync** or select the other device in the audio output picker.

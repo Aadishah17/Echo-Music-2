@@ -392,7 +392,6 @@ constructor(
 
   override fun onCleared() {
     detach()
-    super.onCleared()
   }
 
   private companion object {

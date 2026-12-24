@@ -34,6 +34,7 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.component.EchoSwitch
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
@@ -620,9 +621,8 @@ private fun EqBandSlider(
       contentAlignment = Alignment.Center,
     ) {
       Slider(
-        value = value,
+        state = rememberControlledSliderState(value, -600f..600f),
         onValueChange = onValueChange,
-        valueRange = -600f..600f,
         enabled = enabled,
         modifier =
           Modifier.width(200.dp)

@@ -34,7 +34,6 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +56,7 @@ import com.music.innertube.YouTube
 import com.music.innertube.models.comment.CommentRenderer
 import com.music.innertube.models.comment.CommentThreadRenderer
 import echo.music.iad1tya.R
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import kotlinx.coroutines.launch
 
 @OptIn(
@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CommentSheet(videoId: String, onDismiss: () -> Unit) {
   val scope = rememberCoroutineScope()
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
 
   var comments by remember { mutableStateOf<List<CommentThreadRenderer>>(emptyList()) }
   var nextToken by remember { mutableStateOf<String?>(null) }

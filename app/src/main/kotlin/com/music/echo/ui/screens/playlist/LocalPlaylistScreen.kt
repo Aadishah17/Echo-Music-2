@@ -87,9 +87,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -1065,7 +1065,7 @@ fun LocalPlaylistHeader(
       Box(
         modifier =
           Modifier.then(
-              if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
+              if (LocalWindowInfo.current.containerDpSize.width > 600.dp) Modifier.size(300.dp)
               else Modifier.fillMaxWidth().padding(horizontal = 48.dp).aspectRatio(1f),
             )
             .clip(coverShape)
@@ -1461,11 +1461,10 @@ fun LocalPlaylistHeader(
 
     Spacer(Modifier.height(24.dp))
 
+    val name = playlist.playlist.name
+    val trackCountText = pluralStringResource(R.plurals.n_song, songCount, songCount)
     val staticDescription =
-      remember(songCount, playlistLength) {
-        val name = playlist.playlist.name
-        val trackCountText =
-          context.resources.getQuantityString(R.plurals.n_song, songCount, songCount)
+      remember(name, trackCountText, playlistLength) {
         "$name is a custom playlist featuring $trackCountText.${
                 if (playlistLength > 0) " Combined duration is ${makeTimeString(playlistLength * 1000L)}." else ""
             }"

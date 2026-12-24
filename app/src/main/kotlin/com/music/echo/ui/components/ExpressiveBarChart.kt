@@ -37,10 +37,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun ExpressiveBarChart(
   days: List<DayUsageData>,
+  modifier: Modifier = Modifier,
   goalMs: Long = 2 * 60 * 60 * 1000L,
   todayIndex: Int,
   onDayClick: (Long) -> Unit = {},
-  modifier: Modifier = Modifier,
   chartHeight: Dp = 200.dp,
 ) {
   val primaryColor = MaterialTheme.colorScheme.primary

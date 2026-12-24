@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -94,9 +95,10 @@ fun RingtoneTrimmerDialog(
         min(30f, totalDurationSec)
     }
 
-    var rangeSec by remember(songId, totalDurationSec) {
-        mutableStateOf(0f..maxPresetLimit)
+    val trimRange = remember(songId, totalDurationSec) {
+        RangeSliderState(0f, maxPresetLimit, trackRange = 0f..totalDurationSec)
     }
+    val rangeSec = trimRange.startValue..trimRange.endValue
     var isLoading by remember(songId) { mutableStateOf(true) }
     var loadError by remember(songId) { mutableStateOf<String?>(null) }
     var isPlaying by remember(songId) { mutableStateOf(false) }
@@ -384,18 +386,18 @@ fun RingtoneTrimmerDialog(
 
                             // Range Slider
                             RangeSlider(
-                                value = rangeSec,
+                                state = trimRange,
                                 onValueChange = { newRange ->
                                     val clampedStart = newRange.start.coerceIn(0f, max(0f, totalDurationSec - 1f))
                                     val clampedEnd = newRange.endInclusive.coerceIn(clampedStart + 1f, totalDurationSec)
-                                    rangeSec = clampedStart..clampedEnd
+                                    trimRange.startValue = clampedStart
+                                    trimRange.endValue = clampedEnd
                                 },
                                 onValueChangeFinished = {
-                                    val newStartMs = (rangeSec.start * 1000f).toLong()
+                                    val newStartMs = (trimRange.startValue * 1000f).toLong()
                                     exoPlayer.seekTo(newStartMs)
                                     playbackPosMs = newStartMs
                                 },
-                                valueRange = 0f..totalDurationSec,
                                 colors = SliderDefaults.colors(
                                     thumbColor = MaterialTheme.colorScheme.primary,
                                     activeTrackColor = MaterialTheme.colorScheme.primary,
@@ -454,7 +456,8 @@ fun RingtoneTrimmerDialog(
                                         } else {
                                             max(0f, totalDurationSec - presetSec)..totalDurationSec
                                         }
-                                        rangeSec = updatedRange
+                                        trimRange.startValue = updatedRange.start
+                                        trimRange.endValue = updatedRange.endInclusive
                                         val seekMs = (updatedRange.start * 1000f).toLong()
                                         exoPlayer.seekTo(seekMs)
                                         playbackPosMs = seekMs

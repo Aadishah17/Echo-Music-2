@@ -514,7 +514,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           if (since != 0L) {
             val lasted = System.currentTimeMillis() - since
             if (lasted in 0..TRACKER_CRASH_WINDOW_MS) crashes++
-            guard.edit().putLong("runningSince", 0L).putInt("crashes", crashes).commit()
+            if (!guard.edit().putLong("runningSince", 0L).putInt("crashes", crashes).commit()) {
+              automixLog("Could not reset the beat tracker crash guard")
+              return@launch
+            }
           }
           if (crashes >= MAX_TRACKER_CRASHES) {
             beatTrackerDisabledByCrashes = true
@@ -538,7 +541,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                         pcm: echo.music.iad1tya.playback.audio.MonoPcm,
                         shouldCancel: () -> Boolean,
                       ): echo.music.iad1tya.playback.audio.TrackedBeats? {
-                        guard.edit().putLong("runningSince", System.currentTimeMillis()).commit()
+                        // The marker must survive a native crash before invoking the model.
+                        val marked = guard.edit().putLong("runningSince", System.currentTimeMillis()).commit()
+                        if (!marked) return null
                         return try {
                           model.track(pcm, shouldCancel)
                         } catch (e: Throwable) {
@@ -688,7 +693,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
    * builds): what each song's analysis found and why each transition went the way it did.
    */
   private fun automixLog(message: String) {
-    android.util.Log.i("Automix", message)
+    Timber.tag("Automix").i(message)
     echo.music.iad1tya.playback.mix.MixDiagLog.log("mix", message)
   }
 
@@ -936,12 +941,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   }
 
   fun setPreferredAudioDevice(deviceId: Int?) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-      val deviceInfo = devices.find { it.id == deviceId }
-      player.setPreferredAudioDevice(deviceInfo)
-      preferredDeviceId = deviceId
-    }
+    val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+    val deviceInfo = devices.find { it.id == deviceId }
+    player.setPreferredAudioDevice(deviceInfo)
+    preferredDeviceId = deviceId
   }
 
   lateinit var sleepTimer: SleepTimer
@@ -968,6 +971,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     if (::mediaSession.isInitialized && !isSessionReleased) {
       isSessionReleased = true
       runCatching { ((mediaSession as MediaSession).player as? SessionArtworkPlayer)?.detachMixDisplay() }
+        .onFailure { Timber.tag(TAG).w(it, "Could not detach the mix display") }
       runCatching { mediaSession.release() }
         .onFailure { Timber.tag(TAG).w(it, "Could not release the media session") }
     }
@@ -1287,10 +1291,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   @Volatile private var reloadingMediaId: String? = null
 
   private fun fallBackToYouTube(mediaId: String, paced: Boolean) {
-    android.util.Log.i(
-      "ExtensionManager",
-      "Addon stream of $mediaId failed (paced=$paced): playing it from YouTube",
-    )
+    Timber.tag("ExtensionManager")
+      .i(
+        "Addon stream of $mediaId failed (paced=$paced): playing it from YouTube",
+      )
     addonFallbackUntil[mediaId] = System.currentTimeMillis() + ADDON_FALLBACK_MS
     if (paced) lastAddonRateLimitAtMs = System.currentTimeMillis()
     songUrlCache.keys.filter { it.startsWith("${mediaId}_") }.forEach { songUrlCache.remove(it) }
@@ -1595,7 +1599,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
     setMediaNotificationProvider(
       EchoNotificationProvider(this, { NOTIFICATION_ID }, CHANNEL_ID, R.string.music_player).apply {
-        setSmallIcon(R.drawable.ic_launcher_nobg)
+        setSmallIcon(R.drawable.ic_stat_echo)
       },
     )
     player = createExoPlayer()
@@ -1657,6 +1661,11 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         audioManager = audioManager,
         isPlaybackRequested = { player.playWhenReady },
         onPlayRequested = { player.play() },
+        onPlayFromSearchRequested = { query, extras ->
+          // Delegate to the primary Media3 session so voice search uses the same queue resolver.
+          android.media.session.MediaController(this, mediaSession.platformToken)
+            .transportControls.playFromSearch(query.orEmpty(), extras)
+        },
         onPauseRequested = { player.pause() },
         onNextTrack = { player.seekToNext() },
         onPreviousTrack = { player.seekToPrevious() },
@@ -1705,7 +1714,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     lanSyncManager.attachPlayerConnection(playerConnection)
     scope.launch {
       dataStore.data
-        .map { it[echo.music.iad1tya.constants.LanSyncEnabledKey] ?: true }
+        .combine(lanSyncManager.localNetworkAccess) { prefs, allowed ->
+          allowed && (prefs[echo.music.iad1tya.constants.LanSyncEnabledKey] ?: true)
+        }
         .distinctUntilChanged()
         .collect { enabled ->
           if (enabled) lanSyncManager.start() else lanSyncManager.stop()
@@ -5169,7 +5180,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         runCatching { downloadCache.getCachedSpans(mediaId).isNotEmpty() }.getOrDefault(false)
     ) {
       brokenDownloads += mediaId
-      android.util.Log.i("Automix", "playback: the download of $mediaId could not be read (${error.message}), streaming it instead")
+      Timber.tag("Automix").i("playback: the download of $mediaId could not be read (${error.message}), streaming it instead")
       invalidateSongUrls(mediaId)
       retryJob?.cancel()
       retryJob = scope.launch {
@@ -5774,7 +5785,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       val resolutionGeneration = preferredAddonGeneration.get()
       val urlGeneration = songUrlGeneration(mediaId)
       if (mediaId.isLocalMediaId()) {
-        val localUri = android.net.Uri.parse(mediaId)
+        val localUri = mediaId.toUri()
         try {
           contentResolver.openFileDescriptor(localUri, "r")?.close()
         } catch (e: java.io.FileNotFoundException) {
@@ -5851,7 +5862,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               "throughput ${bandwidthMeter.bitrateEstimate / 1000} kbit/s below lossless " +
                 "(quality $lockedQuality)"
           }
-        android.util.Log.i("ExtensionManager", "Not using the addon for $mediaId: $reason")
+        Timber.tag("ExtensionManager").i("Not using the addon for $mediaId: $reason")
       }
 
       val cachedStream =
@@ -5862,10 +5873,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       if (!shouldBypassCache) {
         if (isFullyDownloaded) {
           if (hasEnabledAddons) {
-            android.util.Log.i(
-              "ExtensionManager",
-              "Not using the addon for $mediaId: it is downloaded",
-            )
+            Timber.tag("ExtensionManager").i("Not using the addon for $mediaId: it is downloaded")
           }
           scope.launch(Dispatchers.IO) { recoverSong(mediaId, isOfflinePlayback = true) }
           return@Factory dataSpec
@@ -6043,10 +6051,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               // The add-on host answered "too many requests": this song plays from YouTube now,
               // and skips the addon for a while, instead of failing its playback.
               markAddonFailed(mediaId, paced = true)
-              android.util.Log.i(
-                "ExtensionManager",
-                "Add-on lookup for $mediaId hit host pacing: playing it from YouTube",
-              )
+              Timber.tag("ExtensionManager").i("Add-on lookup for $mediaId hit host pacing: playing it from YouTube")
             }
             Timber.tag("MusicService")
               .e(
@@ -6990,10 +6995,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val fromAddon =
       songUrlCache.entries.any { it.key.startsWith("${mediaId}_") && it.value.isFromExtension }
     if (!fromAddon) return
-    android.util.Log.i(
-      "ExtensionManager",
-      "Lossless stream stalled on $mediaId: next songs from YouTube for a while",
-    )
+    Timber.tag("ExtensionManager")
+      .i(
+        "Lossless stream stalled on $mediaId: next songs from YouTube for a while",
+      )
     lastAddonStallAtMs = System.currentTimeMillis()
   }
 
@@ -8342,12 +8347,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val pm = getSystemService(android.os.PowerManager::class.java)
     val powerSave = pm?.isPowerSaveMode == true
     val thermalStatus =
-      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-        runCatching { pm?.currentThermalStatus ?: android.os.PowerManager.THERMAL_STATUS_NONE }
-          .getOrDefault(android.os.PowerManager.THERMAL_STATUS_NONE)
-      } else {
-        android.os.PowerManager.THERMAL_STATUS_NONE
-      }
+      if (MixAnalysisPolicy.supportsThermalStatus()) {
+        runCatching { pm?.currentThermalStatus }.getOrNull()
+      } else null
     val cm = getSystemService(android.net.ConnectivityManager::class.java)
     val metered = runCatching { cm?.isActiveNetworkMetered == true }.getOrDefault(false)
     return MixAnalysisPolicy.limits(
@@ -8579,7 +8581,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       result =
         BeatAnalyzer.analyzeUri(
           this@MusicService,
-          android.net.Uri.parse(mediaId),
+          mediaId.toUri(),
           shouldCancel = ::timedOutOrCancelled,
         )
       dataComplete = true
@@ -9540,9 +9542,12 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           DataSpec.Builder().setUri(stream.url.toUri()).setHttpRequestHeaders(stream.headers).setKey(mediaId).setPosition(from).build(),
         )
         val buffer = ByteArray(64 * 1024)
-        while (source.read(buffer, 0, buffer.size) != C.RESULT_END_OF_INPUT) Unit
+        while (source.read(buffer, 0, buffer.size) != C.RESULT_END_OF_INPUT) {
+          // Reading the tail populates the cache as a side effect.
+        }
       } finally {
         runCatching { source.close() }
+          .onFailure { Timber.tag(TAG).w("Could not close prefetch source: %s", it.javaClass.simpleName) }
       }
     } catch (e: Exception) {
       automixLog("mix: fetching the end of $mediaId failed (${e.javaClass.simpleName}: ${e.message})")

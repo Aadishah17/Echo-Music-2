@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -85,6 +86,7 @@ fun BackupAndRestore(
   var pendingCsvUri by remember { mutableStateOf<android.net.Uri?>(null) }
 
   val context = LocalContext.current
+  val resources = LocalResources.current
   val coroutineScope = rememberCoroutineScope()
 
   val backupLauncher =
@@ -160,7 +162,7 @@ fun BackupAndRestore(
                   onClick = {
                     val formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
                     backupLauncher.launchSafely(
-                      "${context.getString(R.string.app_name)}_${
+                      "${resources.getString(R.string.app_name)}_${
                                             LocalDateTime.now().format(formatter)
                                         }.backup",
                       context,

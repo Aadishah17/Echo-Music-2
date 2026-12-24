@@ -10,9 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.R
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import java.net.URL
 import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import timber.log.Timber
 
 private val autoEqJson = Json { ignoreUnknownKeys = true }
 
@@ -31,7 +33,7 @@ fun AutoEqBottomSheet(
   onDismissRequest: () -> Unit,
   onApplyEq: (FloatArray) -> Unit,
 ) {
-  val context = LocalContext.current
+  val resources = LocalResources.current
   var query by remember { mutableStateOf("") }
   var items by remember { mutableStateOf<List<AutoEqItem>>(emptyList()) }
   var isLoading by remember { mutableStateOf(false) }
@@ -42,7 +44,7 @@ fun AutoEqBottomSheet(
     withContext(Dispatchers.IO) {
       try {
         val jsonStr =
-          context.resources.openRawResource(R.raw.autoeq_index).bufferedReader().use {
+          resources.openRawResource(R.raw.autoeq_index).bufferedReader().use {
             it.readText()
           }
         items = autoEqJson.decodeFromString(jsonStr)
@@ -58,7 +60,7 @@ fun AutoEqBottomSheet(
       else items.filter { it.name.contains(query, ignoreCase = true) }.take(100)
     }
 
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
 
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
@@ -95,7 +97,7 @@ fun AutoEqBottomSheet(
         LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
           items(filteredItems) { item ->
             ListItem(
-              headlineContent = { Text(item.name) },
+              content = { Text(item.name) },
               supportingContent = { Text(item.path.split("/").firstOrNull() ?: "") },
               modifier =
                 Modifier.clickable {
@@ -107,10 +109,7 @@ fun AutoEqBottomSheet(
                       val url =
                         "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/${item.path}/${nameEncoded}%20GraphicEQ.txt"
                       val response = URL(url).readText()
-                      android.util.Log.d(
-                        "AutoEq",
-                        "Fetched ${response.length} bytes for ${item.name}",
-                      )
+                      Timber.tag("AutoEq").d("Fetched ${response.length} bytes for ${item.name}")
                       // Parse graphic eq string: "GraphicEQ: 20 -0.3; 21 -0.2; ..."
                       val values = response.replace("GraphicEQ: ", "").split(";")
                       val parsedBands = values.mapNotNull {
@@ -121,7 +120,7 @@ fun AutoEqBottomSheet(
                           if (freq != null && gain != null) freq to gain else null
                         } else null
                       }
-                      android.util.Log.d("AutoEq", "Parsed ${parsedBands.size} bands")
+                      Timber.tag("AutoEq").d("Parsed ${parsedBands.size} bands")
 
                       // Map to our 10 bands
                       val targetFrequencies =
@@ -134,16 +133,13 @@ fun AutoEqBottomSheet(
                         }
                         resultGains[i] = closest?.second ?: 0f
                       }
-                      android.util.Log.d(
-                        "AutoEq",
-                        "Mapped to 10 bands: ${resultGains.joinToString()}",
-                      )
+                      Timber.tag("AutoEq").d("Mapped to 10 bands: ${resultGains.joinToString()}")
                       withContext(Dispatchers.Main) {
                         onApplyEq(resultGains)
                         onDismissRequest()
                       }
                     } catch (e: Exception) {
-                      android.util.Log.e("AutoEq", "Error applying EQ", e)
+                      Timber.tag("AutoEq").e(e, "Error applying EQ")
                       withContext(Dispatchers.Main) { applyLoading = false }
                     }
                   }

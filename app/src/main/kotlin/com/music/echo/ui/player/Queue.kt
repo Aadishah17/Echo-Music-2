@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
@@ -97,6 +96,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -107,12 +110,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -146,6 +147,7 @@ import echo.music.iad1tya.ui.component.MediaMetadataListItem
 import echo.music.iad1tya.ui.component.NothingDottedDivider
 import echo.music.iad1tya.ui.component.NothingPillButton
 import echo.music.iad1tya.ui.component.NothingSectionHeader
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.menu.PlayerMenu
 import echo.music.iad1tya.ui.menu.QueueMenu
 import echo.music.iad1tya.ui.menu.SelectionMediaMetadataMenu
@@ -192,6 +194,7 @@ fun Queue(
   onToggleLyrics: () -> Unit = {},
 ) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val haptic = LocalHapticFeedback.current
   val clipboardManager = LocalClipboard.current
   val menuState = LocalMenuState.current
@@ -210,21 +213,19 @@ fun Queue(
         }
 
       val callback =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-          object : android.media.AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(
-              addedDevices: Array<out android.media.AudioDeviceInfo>?,
-            ) {
-              value = isBluetoothHeadphoneConnected(context)
-            }
-
-            override fun onAudioDevicesRemoved(
-              removedDevices: Array<out android.media.AudioDeviceInfo>?,
-            ) {
-              value = isBluetoothHeadphoneConnected(context)
-            }
+        object : android.media.AudioDeviceCallback() {
+          override fun onAudioDevicesAdded(
+            addedDevices: Array<out android.media.AudioDeviceInfo>?,
+          ) {
+            value = isBluetoothHeadphoneConnected(context)
           }
-        } else null
+
+          override fun onAudioDevicesRemoved(
+            removedDevices: Array<out android.media.AudioDeviceInfo>?,
+          ) {
+            value = isBluetoothHeadphoneConnected(context)
+          }
+        }
 
       val filter =
         IntentFilter().apply {
@@ -236,15 +237,11 @@ fun Queue(
         }
 
       context.registerReceiver(receiver, filter)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && callback != null) {
-        audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
-      }
+      audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
 
       awaitDispose {
         context.unregisterReceiver(receiver)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && callback != null) {
-          audioManager.unregisterAudioDeviceCallback(callback)
-        }
+        audioManager.unregisterAudioDeviceCallback(callback)
       }
     }
 
@@ -392,6 +389,7 @@ fun Queue(
             }
 
           PlayerQueueButton(
+            label = stringResource(R.string.queue),
             icon = R.drawable.queue_music,
             onClick = { state.expandSoft() },
             isActive = false,
@@ -405,6 +403,7 @@ fun Queue(
           )
 
           PlayerQueueButton(
+            label = stringResource(R.string.sleep_timer),
             icon = R.drawable.bedtime,
             onClick = {
               if (sleepTimerEnabled) {
@@ -427,6 +426,7 @@ fun Queue(
 
           if (!isEpisode) {
             PlayerQueueButton(
+              label = stringResource(R.string.lyrics),
               icon = R.drawable.lyrics,
               onClick = { onToggleLyrics() },
               isActive = showInlineLyrics,
@@ -442,6 +442,7 @@ fun Queue(
 
           if (showCommentButton) {
             PlayerQueueButton(
+              label = stringResource(R.string.comments),
               icon = R.drawable.chat_msg,
               onClick = { showCommentSheet = true },
               isActive = showCommentSheet,
@@ -457,6 +458,7 @@ fun Queue(
 
           val shuffleModeEnabledInside by playerConnection.shuffleModeEnabled.collectAsState()
           PlayerQueueButton(
+            label = stringResource(R.string.shuffle),
             icon = R.drawable.shuffle,
             onClick = { playerConnection.player.shuffleModeEnabled = !shuffleModeEnabledInside },
             isActive = shuffleModeEnabledInside,
@@ -471,6 +473,11 @@ fun Queue(
           )
 
           PlayerQueueButton(
+            label = stringResource(when (repeatMode) {
+              Player.REPEAT_MODE_ONE -> R.string.repeat_mode_one
+              Player.REPEAT_MODE_ALL -> R.string.repeat_mode_all
+              else -> R.string.repeat_mode_off
+            }),
             icon =
               when (repeatMode) {
                 Player.REPEAT_MODE_ALL -> R.drawable.repeat
@@ -564,7 +571,7 @@ fun Queue(
               shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
               modifier = Modifier.height(56.dp).weight(1f),
               colors =
-                ToggleButtonDefaults.toggleButtonColors(
+                ToggleButtonDefaults.colors(
                   containerColor = TextBackgroundColor.copy(alpha = 0.2f),
                   contentColor = TextBackgroundColor,
                   checkedContainerColor = TextBackgroundColor.copy(alpha = 0.4f),
@@ -596,7 +603,7 @@ fun Queue(
               shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
               modifier = Modifier.height(56.dp).weight(1f),
               colors =
-                ToggleButtonDefaults.toggleButtonColors(
+                ToggleButtonDefaults.colors(
                   containerColor = TextBackgroundColor.copy(alpha = 0.2f),
                   contentColor = TextBackgroundColor,
                   checkedContainerColor = TextBackgroundColor.copy(alpha = 0.4f),
@@ -682,10 +689,13 @@ fun Queue(
               Spacer(Modifier.height(16.dp))
 
               Slider(
-                value = sleepTimerValue,
+                state =
+                  rememberControlledSliderState(
+                    sleepTimerValue,
+                    5f..120f,
+                    steps = (120 - 5) / 5 - 1,
+                  ),
                 onValueChange = { sleepTimerValue = it },
-                valueRange = 5f..120f,
-                steps = (120 - 5) / 5 - 1,
                 modifier = Modifier.fillMaxWidth(),
               )
 
@@ -984,7 +994,7 @@ fun Queue(
               onClick = {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.starting_radio),
+                    resources.getString(R.string.starting_radio),
                     Toast.LENGTH_SHORT,
                   )
                   .show()
@@ -1009,7 +1019,7 @@ fun Queue(
               enabled = !isListenTogetherGuest,
               shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
               colors =
-                ToggleButtonDefaults.toggleButtonColors(
+                ToggleButtonDefaults.colors(
                   containerColor = MaterialTheme.colorScheme.secondaryContainer,
                   contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                   checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1037,7 +1047,7 @@ fun Queue(
               enabled = !isListenTogetherGuest,
               shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
               colors =
-                ToggleButtonDefaults.toggleButtonColors(
+                ToggleButtonDefaults.colors(
                   containerColor = MaterialTheme.colorScheme.secondaryContainer,
                   contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                   checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1071,7 +1081,7 @@ fun Queue(
               onCheckedChange = {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.starting_radio),
+                    resources.getString(R.string.starting_radio),
                     Toast.LENGTH_SHORT,
                   )
                   .show()
@@ -1080,7 +1090,7 @@ fun Queue(
               enabled = !isListenTogetherGuest,
               shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
               colors =
-                ToggleButtonDefaults.toggleButtonColors(
+                ToggleButtonDefaults.colors(
                   containerColor = MaterialTheme.colorScheme.secondaryContainer,
                   contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                   checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -1331,8 +1341,8 @@ fun Queue(
                   dismissJob = coroutineScope.launch {
                     val snackbarResult =
                       snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.removed_from_queue),
-                        actionLabel = context.getString(R.string.undo),
+                        message = resources.getString(R.string.removed_from_queue),
+                        actionLabel = resources.getString(R.string.undo),
                         duration = SnackbarDuration.Short,
                       )
                     if (snackbarResult == SnackbarResult.ActionPerformed) {
@@ -1640,8 +1650,8 @@ fun Queue(
               dismissJob = coroutineScope.launch {
                 val snackbarResult =
                   snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.queue_cleared),
-                    actionLabel = context.getString(R.string.undo),
+                    message = resources.getString(R.string.queue_cleared),
+                    actionLabel = resources.getString(R.string.undo),
                     duration = SnackbarDuration.Short,
                   )
                 if (snackbarResult == SnackbarResult.ActionPerformed) {
@@ -1665,12 +1675,13 @@ fun Queue(
 
 @Composable
 private fun PlayerQueueButton(
+  label: String,
   icon: Int,
   onClick: () -> Unit,
   isActive: Boolean,
+  modifier: Modifier = Modifier,
   enabled: Boolean = true,
   shape: androidx.compose.ui.graphics.Shape,
-  modifier: Modifier = Modifier,
   text: String? = null,
   textButtonColor: Color,
   iconButtonColor: Color,
@@ -1680,7 +1691,7 @@ private fun PlayerQueueButton(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val buttonModifier = Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick)
+  val buttonModifier = Modifier.clip(shape).semantics { contentDescription = label }.clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
 
   val alphaFactor = if (enabled) 1f else 0.35f
 

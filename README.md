@@ -412,6 +412,7 @@ Echo Music stands on the shoulders of several excellent open-source projects. Si
 | **[Metrolist](https://github.com/MetrolistGroup/Metrolist)**                                                                | Foundational inspiration and architecture reference |
 | **[Vivi Music](https://github.com/vivizzz007/vivi-music)**                                                                | Spotify authentication architecture, nuance recovery mechanism, and token implementation |
 | **[ArchiveTune](https://github.com/koiverse/ArchiveTune)**                                                                | Material You UI inspiration                         |
+| **[FFmpegKit](https://github.com/arthenica/ffmpeg-kit)** and **[16 KB builds](https://github.com/maxrave-dev/ffmpeg-kit-16KB)** | Audio export and support for devices with 16 KiB memory pages |
 | **[Better Lyrics](https://better-lyrics.boidu.dev/)**                                                                     | Lyrics enhancement and synchronization              |
 | **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)**                                                                 | Lyrics implementation reference                     |
 | **[Music Recognizer](https://github.com/aleksey-saenko/MusicRecognizer)**                                                 | Audio recognition (Echo Find)                       |

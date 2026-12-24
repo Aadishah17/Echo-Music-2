@@ -52,7 +52,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -77,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -370,7 +370,7 @@ private fun ToolbarItemsContainer(
       if (targetWidth > 0.dp) {
         Box(
           modifier =
-            Modifier.offset(x = slidingPillOffset)
+            Modifier.offset { IntOffset(slidingPillOffset.roundToPx(), 0) }
               .width(slidingPillWidth)
               .fillMaxHeight()
               .background(
@@ -445,7 +445,7 @@ fun FloatingToolbarOverflowMenuButton(
   onWrappedClick: (() -> Unit)? = null,
 ) {
   var showSheet by rememberSaveable { mutableStateOf(false) }
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
   val scope = rememberCoroutineScope()
 
   Box {
@@ -581,8 +581,8 @@ private fun FloatingNavigationToolbarItem(
   showSelectedLabel: Boolean,
   pureBlack: Boolean,
   onClick: () -> Unit,
-  onLongClick: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
+  onLongClick: (() -> Unit)? = null,
 ) {
   val shape = RoundedCornerShape(24.dp)
   val showLabel = selected && showSelectedLabel

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">وارد کردن کلید API الزامی است</string>
+    <string name="ai_error_no_lyrics">متنی برای ترجمه وجود ندارد</string>
+    <string name="ai_error_lyrics_empty">متن آهنگ خالی است</string>
+    <string name="ai_error_language_required">انتخاب زبان مقصد الزامی است</string>
+    <string name="ai_error_unexpected">نتیجه ترجمه غیرمنتظره بود</string>
+    <string name="ai_error_unknown">خطای ناشناخته رخ داده است</string>
+    <string name="ai_error_translation_failed">ترجمه با شکست مواجه شد</string>
+</resources>

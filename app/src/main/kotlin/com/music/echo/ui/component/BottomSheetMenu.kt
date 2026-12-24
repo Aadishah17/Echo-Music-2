@@ -18,8 +18,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.contentColorFor
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -41,6 +42,14 @@ import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 
 val LocalMenuState = compositionLocalOf { MenuState() }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun rememberExpandedSheetState(): SheetState =
+  rememberBottomSheetState(
+    initialValue = SheetValue.Hidden,
+    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+  )
 
 @Stable
 class MenuState(
@@ -66,7 +75,7 @@ fun AnimatedBottomSheet(
   isVisible: Boolean,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
-  sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false),
+  sheetState: SheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
   sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
   shape: Shape = BottomSheetDefaults.ExpandedShape,
   containerColor: Color = BottomSheetDefaults.ContainerColor,
@@ -123,7 +132,7 @@ fun BottomSheetMenu(
   background: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
   val focusManager = LocalFocusManager.current
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+  val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing

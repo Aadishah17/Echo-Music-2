@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SwitchDefaults
@@ -32,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,8 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
@@ -65,6 +66,7 @@ import echo.music.iad1tya.ui.component.EchoSwitch
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.lastfm.LastFM
 import echo.music.iad1tya.utils.makeTimeString
@@ -117,7 +119,8 @@ fun LastFMSettingsScreen(navController: NavController) {
 
   if (showLoginDialog) {
     var tempUsername by rememberSaveable { mutableStateOf("") }
-    var tempPassword by rememberSaveable { mutableStateOf("") }
+    val tempPassword = remember { TextFieldState() }
+    LaunchedEffect(tempPassword.text) { loginError = null }
 
     AlertDialog(
       properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -143,16 +146,10 @@ fun LastFMSettingsScreen(navController: NavController) {
             singleLine = true,
             enabled = !isLoggingIn,
           )
-          OutlinedTextField(
-            value = tempPassword,
-            onValueChange = {
-              tempPassword = it
-              loginError = null
-            },
+          OutlinedSecureTextField(
+            state = tempPassword,
             label = { Text(stringResource(R.string.password)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            textObfuscationMode = TextObfuscationMode.Hidden,
             enabled = !isLoggingIn,
           )
 
@@ -186,7 +183,7 @@ fun LastFMSettingsScreen(navController: NavController) {
       confirmButton = {
         TextButton(
           onClick = {
-            if (tempUsername.isBlank() || tempPassword.isBlank()) {
+            if (tempUsername.isBlank() || tempPassword.text.isBlank()) {
               loginError = "Please enter both username and password"
               return@TextButton
             }
@@ -196,7 +193,7 @@ fun LastFMSettingsScreen(navController: NavController) {
 
             coroutineScope.launch(Dispatchers.IO) {
               try {
-                LastFM.getMobileSession(tempUsername, tempPassword)
+                LastFM.getMobileSession(tempUsername, tempPassword.text.toString())
                   .onSuccess { auth ->
                     lastfmUsername = auth.session.name
                     lastfmSession = auth.session.key
@@ -473,9 +470,8 @@ fun LastFMSettingsScreen(navController: NavController) {
             )
 
             Slider(
-              value = tempMinTrackDuration.toFloat(),
+              state = rememberControlledSliderState(tempMinTrackDuration.toFloat(), 10f..60f),
               onValueChange = { tempMinTrackDuration = it.toInt() },
-              valueRange = 10f..60f,
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -540,9 +536,8 @@ fun LastFMSettingsScreen(navController: NavController) {
             )
 
             Slider(
-              value = tempScrobbleDelayPercent,
+              state = rememberControlledSliderState(tempScrobbleDelayPercent, 0.3f..0.95f),
               onValueChange = { tempScrobbleDelayPercent = it },
-              valueRange = 0.3f..0.95f,
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -603,9 +598,8 @@ fun LastFMSettingsScreen(navController: NavController) {
             )
 
             Slider(
-              value = tempScrobbleDelaySeconds.toFloat(),
+              state = rememberControlledSliderState(tempScrobbleDelaySeconds.toFloat(), 30f..360f),
               onValueChange = { tempScrobbleDelaySeconds = it.toInt() },
-              valueRange = 30f..360f,
               modifier = Modifier.fillMaxWidth(),
             )
           }

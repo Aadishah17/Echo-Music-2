@@ -93,6 +93,22 @@ class MixAnalysisPolicyTest {
   }
 
   @Test
+  fun unavailableThermalReadingDoesNotPauseLookahead() {
+    val limits =
+      MixAnalysisPolicy.limits(
+        batteryLevel = 90,
+        batteryScale = 100,
+        plugged = true,
+        powerSave = false,
+        metered = false,
+        thermalStatus = null,
+        sdkInt = Build.VERSION_CODES.Q,
+      )
+    assertFalse(limits.thermalThrottled)
+    assertEquals(Int.MAX_VALUE, limits.ahead)
+  }
+
+  @Test
   fun shouldYieldLookaheadRespectsInPlacePromotion() {
     assertTrue(MixAnalysisPolicy.shouldYieldLookahead("c", targetIsImmediate = false, listOf("a")))
     assertFalse(

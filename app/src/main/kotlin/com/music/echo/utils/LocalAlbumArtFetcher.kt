@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Size
+import androidx.annotation.RequiresApi
 import coil3.ImageLoader
 import coil3.Uri
 import coil3.asImage
@@ -14,6 +15,7 @@ import coil3.fetch.ImageFetchResult
 import coil3.request.Options
 import coil3.toAndroidUri
 
+@RequiresApi(Build.VERSION_CODES.Q)
 class LocalAlbumArtFetcher(
   private val albumId: Long,
   private val options: Options,
@@ -34,7 +36,6 @@ class LocalAlbumArtFetcher(
 
   class Factory : Fetcher.Factory<Uri> {
     override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
       val uri = data.toAndroidUri()
       if (uri.scheme != "content" || uri.authority != MediaStore.AUTHORITY) return null
       val segments = uri.pathSegments

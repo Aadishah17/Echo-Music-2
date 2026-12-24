@@ -3,6 +3,7 @@ package echo.music.iad1tya
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -32,6 +33,7 @@ import echo.music.iad1tya.utils.CrashHandler
 import echo.music.iad1tya.utils.LocalAlbumArtFetcher
 import echo.music.iad1tya.utils.NewEpisodesWorker
 import echo.music.iad1tya.utils.YouTubeThumbnailFallbackInterceptor
+import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.reportException
 import java.net.Authenticator
@@ -54,6 +56,7 @@ import timber.log.Timber
 class App : Application(), SingletonImageLoader.Factory, Configuration.Provider {
 
   @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
+  internal val cipherDeobfuscator = CipherDeobfuscator(this)
 
   override val workManagerConfiguration: Configuration
     get() =
@@ -116,7 +119,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
 
     AppContextHolder.initialize(this)
     NewEpisodesWorker.schedule(this)
-    echo.music.iad1tya.utils.cipher.CipherDeobfuscator.initialize(this)
+    cipherDeobfuscator.initialize()
     applicationScope.launch(Dispatchers.Main) {
       echo.music.iad1tya.utils.YTPlayerUtils.initialize()
     }
@@ -386,7 +389,9 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
         allowHardware(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
         components {
           add(YouTubeThumbnailFallbackInterceptor())
-          add(LocalAlbumArtFetcher.Factory())
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            add(LocalAlbumArtFetcher.Factory())
+          }
         }
 
         memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.25).build() }
@@ -408,11 +413,14 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
   override fun onTrimMemory(level: Int) {
     super.onTrimMemory(level)
     if (!isMainProcess()) return
+    if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+      applicationScope.launch { cipherDeobfuscator.releaseRenderer() }
+    }
     try {
       val cache = imageLoaderRef?.get()?.memoryCache ?: return
       if (echo.music.iad1tya.playback.MixAnalysisPolicy.isLowMemoryTrimLevel(level)) {
         cache.clear()
-      } else if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+      } else if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
         cache.trimToSize(cache.maxSize / 4)
       }
     } catch (_: Throwable) {}

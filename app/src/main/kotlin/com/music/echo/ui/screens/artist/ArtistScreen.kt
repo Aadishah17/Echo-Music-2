@@ -69,10 +69,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -283,11 +283,11 @@ fun ArtistScreen(
           }
 
           Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            val configuration = LocalConfiguration.current
+            val windowWidth = LocalWindowInfo.current.containerDpSize.width
             val isNothing = MaterialTheme.isNothingTheme
             val nothingTokens = MaterialTheme.nothing
-            val isTablet = configuration.screenWidthDp > 600
-            val artHeightDp = if (isTablet) 400.dp else configuration.screenWidthDp.dp
+            val isTablet = windowWidth > 600.dp
+            val artHeightDp = if (isTablet) 400.dp else windowWidth
             val artHeightPx = with(density) { artHeightDp.toPx() }
 
             // The artist's own background video, or else the video of a top song: shown over
@@ -563,8 +563,7 @@ fun ArtistScreen(
                   val context = LocalContext.current
                   val coroutineScope = rememberCoroutineScope()
                   val blockedArtists by
-                    context.dataStore.data
-                      .map { it[BlockedArtistsKey] ?: emptySet() }
+                    remember(context) { context.dataStore.data.map { it[BlockedArtistsKey] ?: emptySet() } }
                       .collectAsState(initial = emptySet())
                   val blockedEntry = blockedArtists.find {
                     it.startsWith("${viewModel.artistId}||")

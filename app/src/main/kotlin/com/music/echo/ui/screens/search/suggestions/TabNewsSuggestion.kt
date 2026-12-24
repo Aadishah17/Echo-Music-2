@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +51,7 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.SuggestionRegionKey
 import echo.music.iad1tya.constants.SuggestionRegionSlugToName
 import echo.music.iad1tya.utils.rememberPreference
+import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
@@ -393,8 +395,8 @@ fun TrendingAppleMusicSection(
                   val playCount =
                     remember(track.rank) {
                       val base = 2_500_000 / (track.rank + 2)
-                      if (base >= 1_000_000) String.format("%.1fM plays", base / 1_000_000f)
-                      else String.format("%dk plays", base / 1_000)
+                      if (base >= 1_000_000) String.format(Locale.getDefault(), "%.1fM plays", base / 1_000_000f)
+                      else String.format(Locale.getDefault(), "%dk plays", base / 1_000)
                     }
                   Text(
                     "• $playCount",
@@ -507,8 +509,8 @@ fun TopArtistsSection(artists: List<SuggestionArtist>, onArtistClick: (Suggestio
           val playCount =
             remember(artist.rank) {
               val base = 15_000_000 / (artist.rank + 8)
-              if (base >= 1_000_000) String.format("%.1fM plays", base / 1_000_000f)
-              else String.format("%dk plays", base / 1_000)
+              if (base >= 1_000_000) String.format(Locale.getDefault(), "%.1fM plays", base / 1_000_000f)
+              else String.format(Locale.getDefault(), "%dk plays", base / 1_000)
             }
           Text(
             playCount,
@@ -642,7 +644,7 @@ fun TrendingVideosSection(
   if (videos.isEmpty()) return
 
   val carouselState = rememberCarouselState(itemCount = { videos.size })
-  val context = LocalContext.current
+  val windowInfo = LocalWindowInfo.current
 
   Column(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
     Row(
@@ -682,7 +684,7 @@ fun TrendingVideosSection(
             .clip(RoundedCornerShape(16.dp))
             .onGloballyPositioned { coordinates ->
               val cardCenter = coordinates.boundsInRoot().center.x
-              val screenWidth = context.resources.displayMetrics.widthPixels
+              val screenWidth = windowInfo.containerSize.width
               val screenCenter = screenWidth / 2f
               isCardFocused = abs(cardCenter - screenCenter) < 150
             }

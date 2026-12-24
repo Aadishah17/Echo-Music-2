@@ -25,8 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
@@ -61,7 +61,7 @@ fun ArtistSongsScreen(
   scrollBehavior: TopAppBarScrollBehavior,
   viewModel: ArtistSongsViewModel = hiltViewModel(),
 ) {
-  val context = LocalContext.current
+  val resources = LocalResources.current
   val menuState = LocalMenuState.current
   val haptic = LocalHapticFeedback.current
   val playerConnection = LocalPlayerConnection.current ?: return
@@ -153,7 +153,7 @@ fun ArtistSongsScreen(
                   } else {
                     playerConnection.playQueue(
                       ListQueue(
-                        title = context.getString(R.string.queue_all_songs),
+                        title = resources.getString(R.string.queue_all_songs),
                         items = songs.map { it.toMediaItem() },
                         startIndex = index,
                       ),

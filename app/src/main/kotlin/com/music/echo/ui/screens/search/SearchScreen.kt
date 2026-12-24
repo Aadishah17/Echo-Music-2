@@ -32,8 +32,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,7 +71,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -124,8 +126,7 @@ fun SearchScreen(
   val categoryArtwork by moodAndGenresViewModel.artwork.collectAsState()
 
   var searchSource by rememberEnumPreference(SearchSourceKey, SearchSource.ONLINE)
-  var query by
-    rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+  val query = rememberTextFieldState()
   val pauseSearchHistory by rememberPreference(PauseSearchHistoryKey, defaultValue = false)
 
   var searchActive by rememberSaveable { mutableStateOf(false) }
@@ -139,7 +140,7 @@ fun SearchScreen(
         val spokenText =
           result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!spokenText.isNullOrBlank()) {
-          query = TextFieldValue(spokenText)
+          query.setTextAndPlaceCursorAtEnd(spokenText)
           if (spokenText.isNotEmpty()) {
             focusManager.clearFocus()
             navController.navigate("search/${URLEncoder.encode(spokenText, "UTF-8")}")
@@ -165,7 +166,7 @@ fun SearchScreen(
 
   BackHandler(enabled = searchActive) {
     searchActive = false
-    query = TextFieldValue("")
+    query.clearText()
     focusManager.clearFocus()
     keyboardController?.hide()
   }
@@ -286,7 +287,7 @@ fun SearchScreen(
               onClick = {
                 if (searchActive) {
                   searchActive = false
-                  query = TextFieldValue("")
+                  query.clearText()
                   focusManager.clearFocus()
                   keyboardController?.hide()
                 } else {
@@ -333,23 +334,19 @@ fun SearchScreen(
                 )
               }
               BasicTextField(
-                value = query,
-                onValueChange = { query = it },
+                state = query,
                 modifier =
                   Modifier.fillMaxWidth().focusRequester(focusRequester).onFocusChanged {
                     if (it.isFocused) searchActive = true
                   },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions =
-                  KeyboardActions(
-                    onSearch = {
-                      focusManager.clearFocus(force = true)
-                      keyboardController?.hide()
-                      searchActive = false
-                      onSearch(query.text)
-                    },
-                  ),
+                onKeyboardAction = {
+                  focusManager.clearFocus(force = true)
+                  keyboardController?.hide()
+                  searchActive = false
+                  onSearch(query.text.toString())
+                },
                 textStyle =
                   TextStyle(
                     color =
@@ -368,7 +365,7 @@ fun SearchScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
               if (query.text.isNotEmpty()) {
                 IconButton(
-                  onClick = { query = TextFieldValue("") },
+                  onClick = { query.clearText() },
                   modifier = Modifier.size(36.dp),
                 ) {
                   Icon(
@@ -446,7 +443,7 @@ fun SearchScreen(
         when (searchSource) {
           SearchSource.LOCAL ->
             LocalSearchScreen(
-              query = query.text,
+              query = query.text.toString(),
               navController = navController,
               onDismiss = {
                 searchActive = false
@@ -457,8 +454,8 @@ fun SearchScreen(
             )
           SearchSource.ONLINE ->
             OnlineSearchScreen(
-              query = query.text,
-              onQueryChange = { query = it },
+              query = query.text.toString(),
+              onQueryChange = { query.setTextAndPlaceCursorAtEnd(it.text) },
               navController = navController,
               onSearch = {
                 searchActive = false

@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Process
 import android.util.Base64
 import android.util.LruCache
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import coil3.imageLoader
@@ -163,7 +165,7 @@ object AutomotiveArtwork {
       try {
         val request =
           ImageRequest.Builder(context)
-            .data(Uri.parse(url))
+            .data(url.toUri())
             .size(sizePx, sizePx)
             .allowHardware(false)
             .build()
@@ -225,10 +227,9 @@ object AutomotiveArtwork {
             prefs.getString(PREF_SECRET, null)?.let { Base64.decode(it, Base64.NO_WRAP) }
               ?: ByteArray(32).also {
                 SecureRandom().nextBytes(it)
-                prefs
-                  .edit()
-                  .putString(PREF_SECRET, Base64.encodeToString(it, Base64.NO_WRAP))
-                  .commit()
+                prefs.edit(commit = true) {
+                  putString(PREF_SECRET, Base64.encodeToString(it, Base64.NO_WRAP))
+                }
               }
           }
             .also { secret = it }

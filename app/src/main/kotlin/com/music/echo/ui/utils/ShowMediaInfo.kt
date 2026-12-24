@@ -54,6 +54,7 @@ import echo.music.iad1tya.db.entities.Song
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.shimmer.ShimmerHost
 import echo.music.iad1tya.ui.component.shimmer.TextPlaceholder
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -380,7 +381,7 @@ fun InfoItem(label: String, value: String, modifier: Modifier = Modifier) {
 fun shortNumberFormatter(count: Int): String {
   return when {
     count < 1000 -> count.toString()
-    count < 1_000_000 -> String.format("%.1fk", count / 1000.0)
-    else -> String.format("%.1fM", count / 1_000_000.0)
+    count < 1_000_000 -> String.format(Locale.getDefault(), "%.1fk", count / 1000.0)
+    else -> String.format(Locale.getDefault(), "%.1fM", count / 1_000_000.0)
   }
 }

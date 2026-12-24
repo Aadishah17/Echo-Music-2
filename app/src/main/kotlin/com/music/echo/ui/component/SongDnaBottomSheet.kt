@@ -30,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +52,7 @@ import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import echo.music.iad1tya.R
 import echo.music.iad1tya.models.MediaMetadata
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import echo.music.iad1tya.utils.Wikipedia
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -85,7 +85,7 @@ fun SongDnaBottomSheet(
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
   val scope = rememberCoroutineScope()
 
   var dnaState by

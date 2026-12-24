@@ -85,6 +85,7 @@ import echo.music.iad1tya.ui.component.CyberpunkSectionHeader
 import echo.music.iad1tya.ui.component.NothingDottedDivider
 import echo.music.iad1tya.ui.component.NothingSectionHeader
 import echo.music.iad1tya.ui.component.NothingSwitch
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.theme.CyberCyan
 import echo.music.iad1tya.ui.theme.CyberMagenta
 import echo.music.iad1tya.ui.theme.CyberYellow
@@ -927,10 +928,9 @@ fun CustomColorSlider(
       contentAlignment = Alignment.CenterStart,
     ) {
       Slider(
-        value = value,
+        state = rememberControlledSliderState(value, valueRange),
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
-        valueRange = valueRange,
         colors =
           SliderDefaults.colors(
             thumbColor = Color.White,

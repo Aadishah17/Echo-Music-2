@@ -12,7 +12,6 @@ package echo.music.iad1tya.ui.screens
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.net.Uri
 import android.os.Message
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -22,8 +21,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewFeature
+import androidx.core.net.toUri
 import echo.music.iad1tya.spotify.SpotifyAuth
 
 internal fun createSpotifyLoginWebView(
@@ -92,14 +90,6 @@ internal fun WebView.configureSpotifyLoginWebView() {
     val defaultUa = userAgentString ?: WebSettings.getDefaultUserAgent(context)
     userAgentString =
       defaultUa.replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+\\s*"), "")
-    hideRequestedWithHeader()
-  }
-}
-
-@Suppress("DEPRECATION")
-private fun WebSettings.hideRequestedWithHeader() {
-  if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-    WebSettingsCompat.setRequestedWithHeaderOriginAllowList(this, emptySet())
   }
 }
 
@@ -212,7 +202,7 @@ internal fun shouldOverrideSpotifyLoginUrl(
 }
 
 internal fun String.isWebViewLoadableUrl(): Boolean {
-  val scheme = runCatching { Uri.parse(this).scheme?.lowercase() }.getOrNull()
+  val scheme = runCatching { this.toUri().scheme?.lowercase() }.getOrNull()
   return scheme == "https" || scheme == "http"
 }
 
@@ -255,7 +245,7 @@ internal fun readSpotifyCookies(
 }
 
 internal fun String.toSpotifyCookieOrigin(): String? {
-  val uri = runCatching { Uri.parse(this) }.getOrNull() ?: return null
+  val uri = runCatching { this.toUri() }.getOrNull() ?: return null
   val host = uri.host?.lowercase() ?: return null
   if (host != "spotify.com" && !host.endsWith(".spotify.com")) return null
   val scheme =

@@ -1,12 +1,12 @@
 package echo.music.iad1tya.utils.sabr
 
+import android.app.Application
 import android.content.Context
 import android.net.Uri
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
 import echo.music.iad1tya.utils.cipher.PlayerJsFetcher
 import java.io.File
 import kotlin.coroutines.Continuation
@@ -15,6 +15,8 @@ import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -24,8 +26,12 @@ import timber.log.Timber
  * Uses the same AST-based approach as yt-dlp's EJS solver (meriyah + astring + yt.solver.core.js)
  * to reliably extract and execute the n-transform function from the YouTube player JS.
  */
-object EjsNTransformSolver {
-  private const val TAG = "Metrolist_EjsNSolver"
+class EjsNTransformSolver(private val application: Application) {
+  private companion object {
+    const val TAG = "Metrolist_EjsNSolver"
+  }
+
+  private val solverMutex = Mutex()
 
   private var solverWebView: SolverWebView? = null
 
@@ -42,15 +48,15 @@ object EjsNTransformSolver {
     val nValue = Uri.decode(nMatch.groupValues[1])
     Timber.tag(TAG).d("SABR n-param: $nValue")
 
-    return withContext(NonCancellable) {
+    return solverMutex.withLock {
       val solver = getOrCreateSolver()
       if (solver == null) {
-        return@withContext url
+        return@withLock url
       }
 
       if (!solver.nFunctionAvailable) {
         Timber.tag(TAG).e("EJS n-solver not available")
-        return@withContext url
+        return@withLock url
       }
 
       try {
@@ -69,33 +75,32 @@ object EjsNTransformSolver {
       return it
     }
 
-    return withContext(NonCancellable) {
-      solverWebView?.let {
-        return@withContext it
-      }
+    val result = PlayerJsFetcher.getPlayerJs(forceRefresh = false)
+    if (result == null) {
+      Timber.tag(TAG).e("Failed to get player JS for EJS solver")
+      return null
+    }
+    val (playerJs, hash) = result
+    Timber.tag(TAG).d("Creating EJS n-solver (player hash=$hash, ${playerJs.length} chars)")
 
-      val result = PlayerJsFetcher.getPlayerJs(forceRefresh = false)
-      if (result == null) {
-        Timber.tag(TAG).e("Failed to get player JS for EJS solver")
-        return@withContext null
-      }
-      val (playerJs, hash) = result
-      Timber.tag(TAG).d("Creating EJS n-solver (player hash=$hash, ${playerJs.length} chars)")
-
-      try {
-        val sv = SolverWebView.create(CipherDeobfuscator.appContext, playerJs)
-        solverWebView = sv
-        sv
-      } catch (e: Exception) {
-        Timber.tag(TAG).e(e, "Failed to create EJS solver: ${e.message}")
-        null
-      }
+    return try {
+      val sv = SolverWebView.create(application, playerJs)
+      solverWebView = sv
+      sv
+    } catch (e: Exception) {
+      Timber.tag(TAG).e(e, "Failed to create EJS solver: ${e.message}")
+      null
     }
   }
 
   suspend fun close() {
-    withContext(Dispatchers.Main) { solverWebView?.close() }
-    solverWebView = null
+    solverMutex.withLock {
+      withContext(Dispatchers.Main.immediate + NonCancellable) {
+        val current = solverWebView
+        solverWebView = null
+        current?.close()
+      }
+    }
   }
 
   class SolverWebView

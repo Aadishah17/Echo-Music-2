@@ -32,7 +32,7 @@ fun LocalSongPickerDialog(playlist: Playlist, onDismiss: () -> Unit) {
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    sheetState = rememberExpandedSheetState(),
     modifier = Modifier.fillMaxHeight(0.9f),
   ) {
     Column(modifier = Modifier.fillMaxSize()) {

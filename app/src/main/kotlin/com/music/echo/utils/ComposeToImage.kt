@@ -17,9 +17,13 @@ import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.graphics.scale
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import androidx.palette.graphics.Palette
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -99,7 +103,7 @@ object ComposeToImage {
             try {
 
               val scaledBitmap =
-                Bitmap.createScaledBitmap(coverArtBitmap, imageWidth / 10, imageHeight / 10, true)
+                coverArtBitmap.scale(imageWidth / 10, imageHeight / 10, true)
               val blurredBitmap = fastBlur(scaledBitmap, 1f, 20)
 
               if (blurredBitmap != null) {
@@ -184,10 +188,9 @@ object ComposeToImage {
               isAntiAlias = true
             }
 
-          canvas.save()
-          canvas.clipPath(path)
-          canvas.drawBitmap(it, null, rect, null)
-          canvas.restore()
+          canvas.withClip(path) {
+            drawBitmap(it, null, rect, null)
+          }
           canvas.drawRoundRect(rect, coverCornerRadius, coverCornerRadius, coverBorderPaint)
         }
       }
@@ -241,12 +244,11 @@ object ComposeToImage {
       val headerCenterY = padding + coverArtSize / 2f
       val titleY = headerCenterY - headerTextHeight / 2f
 
-      canvas.save()
-      canvas.translate(textStartX, titleY)
-      titleLayout.draw(canvas)
-      canvas.translate(0f, titleLayout.height.toFloat() + (2f * scale))
-      artistLayout.draw(canvas)
-      canvas.restore()
+      canvas.withTranslation(textStartX, titleY) {
+        titleLayout.draw(this)
+        translate(0f, titleLayout.height.toFloat() + (2f * scale))
+        artistLayout.draw(this)
+      }
 
       val logoBoxSize = 22f * scale
       val logoIconSize = 16f * scale
@@ -262,7 +264,7 @@ object ComposeToImage {
 
         canvas.drawOval(logoBoxRect, logoBgPaint)
 
-        val rawLogo = context.getDrawable(R.mipmap.ic_launcher)?.toBitmap()
+        val rawLogo = AppCompatResources.getDrawable(context, R.mipmap.ic_launcher)?.toBitmap()
         rawLogo?.let {
           val logoPaint = Paint().apply { isAntiAlias = true }
 
@@ -349,10 +351,9 @@ object ComposeToImage {
           lyricsTop
         }
 
-      canvas.save()
-      canvas.translate(padding, lyricsY)
-      lyricsLayout.draw(canvas)
-      canvas.restore()
+      canvas.withTranslation(padding, lyricsY) {
+        lyricsLayout.draw(this)
+      }
 
       return@withContext bitmap
     }
@@ -363,7 +364,7 @@ object ComposeToImage {
 
     if (width <= 0 || height <= 0) return null
 
-    val bitmap = Bitmap.createScaledBitmap(sentBitmap, width, height, false)
+    val bitmap = sentBitmap.scale(width, height, false)
     val w = bitmap.width
     val h = bitmap.height
     val pix = IntArray(w * h)

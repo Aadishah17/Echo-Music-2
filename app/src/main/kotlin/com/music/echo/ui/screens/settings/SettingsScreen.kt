@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
 import com.music.innertube.utils.parseCookieString
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
@@ -373,7 +375,7 @@ fun SettingsScreen(
               val intent =
                 Intent(
                   Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
-                  Uri.parse("package:${context.packageName}"),
+                  "package:${context.packageName}".toUri(),
                 )
               intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
               context.startActivity(intent)
@@ -409,6 +411,7 @@ fun SettingsScreen(
     accountItems + searchOnlyItems + audioItems + personalizeItems + libraryItems + systemItems
 
   val scrollState = rememberScrollState()
+  val showScrollToTop by remember(scrollState) { derivedStateOf { scrollState.value > 100 } }
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
   val isCyberpunk = MaterialTheme.isCyberpunkTheme
@@ -710,7 +713,7 @@ fun SettingsScreen(
   TopAppBar(
     title = {
       androidx.compose.animation.AnimatedVisibility(
-        visible = scrollState.value > 100,
+        visible = showScrollToTop,
         enter = androidx.compose.animation.fadeIn(),
         exit = androidx.compose.animation.fadeOut(),
       ) {

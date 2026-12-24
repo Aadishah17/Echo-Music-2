@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">Ein API-Schlüssel ist erforderlich.</string>
+    <string name="ai_error_no_lyrics">Keine Songtexte zum Übersetzen</string>
+    <string name="ai_error_lyrics_empty">Die Songtexte sind leer</string>
+    <string name="ai_error_language_required">Die Zielsprache wird benötigt</string>
+    <string name="ai_error_unexpected">Unerwartetes Übersetzungsergebnis</string>
+    <string name="ai_error_unknown">Es ist ein unbekannter Fehler aufgetreten.</string>
+    <string name="ai_error_translation_failed">Übersetzung fehlgeschlagen</string>
+</resources>

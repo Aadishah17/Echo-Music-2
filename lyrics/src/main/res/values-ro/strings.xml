@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">Cheia pentru API este necesară</string>
+    <string name="ai_error_no_lyrics">Niciun vers de tradus</string>
+    <string name="ai_error_lyrics_empty">Versurile sunt goale</string>
+    <string name="ai_error_language_required">Limba țintă este necesară</string>
+    <string name="ai_error_unexpected">Rezultat neașteptat al traducerii</string>
+    <string name="ai_error_unknown">A apărut o eroare necunoscută</string>
+    <string name="ai_error_translation_failed">Traducere eșuată</string>
+</resources>

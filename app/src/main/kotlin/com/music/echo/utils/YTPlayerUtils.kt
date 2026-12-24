@@ -2,7 +2,7 @@
 package echo.music.iad1tya.utils
 
 import android.net.ConnectivityManager
-import android.net.Uri
+import androidx.core.net.toUri
 import com.music.innertube.NewPipeExtractor
 import com.music.innertube.YouTube
 import com.music.innertube.models.YouTubeClient
@@ -16,11 +16,11 @@ import com.music.innertube.models.YouTubeClient.Companion.VISIONOS
 import com.music.innertube.models.YouTubeClient.Companion.WEB_CREATOR
 import com.music.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.music.innertube.models.response.PlayerResponse
+import echo.music.iad1tya.App
 import echo.music.iad1tya.constants.AudioQuality
 import echo.music.iad1tya.utils.YTPlayerUtils.MAIN_CLIENT
 import echo.music.iad1tya.utils.YTPlayerUtils.STREAM_FALLBACK_CLIENTS
 import echo.music.iad1tya.utils.YTPlayerUtils.validateStatus
-import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
 import echo.music.iad1tya.utils.potoken.PoTokenGenerator
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
@@ -82,7 +82,7 @@ object YTPlayerUtils {
    */
   private fun describeStreamUrl(url: String): String =
     try {
-      val uri = Uri.parse(url)
+      val uri = url.toUri()
       val expire = uri.getQueryParameter("expire")?.toLongOrNull()
       val nowSec = System.currentTimeMillis() / 1000
       buildString {
@@ -743,7 +743,8 @@ object YTPlayerUtils {
           .d("Format has signatureCipher, using custom deobfuscation (engine=$engine)")
         try {
           val customDeobfuscatedUrl =
-            CipherDeobfuscator.deobfuscateStreamUrl(signatureCipher, videoId)
+            (AppContextHolder.appContext as? App)?.cipherDeobfuscator
+              ?.deobfuscateStreamUrl(signatureCipher, videoId)
           if (customDeobfuscatedUrl != null) {
             Timber.tag(logTag).d("Stream URL obtained via custom cipher deobfuscation")
             return customDeobfuscatedUrl to null

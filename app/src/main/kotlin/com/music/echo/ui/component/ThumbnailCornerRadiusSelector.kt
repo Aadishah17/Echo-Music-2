@@ -197,13 +197,12 @@ fun ThumbnailCornerRadiusModal(
               )
 
               Slider(
-                value = thumbnailCornerRadius,
+                state = rememberControlledSliderState(thumbnailCornerRadius, 0f..45f),
                 onValueChange = { newValue ->
                   thumbnailCornerRadius = newValue
                   customValue = newValue.roundToInt().toString()
                   isCustomSelected = !presetValues.contains(newValue)
                 },
-                valueRange = 0f..45f,
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 colors =
                   SliderDefaults.colors(

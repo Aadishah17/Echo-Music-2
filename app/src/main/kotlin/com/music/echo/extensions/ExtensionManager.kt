@@ -21,6 +21,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import timber.log.Timber
 
 @Serializable
 data class AddonEndpoint(
@@ -119,7 +120,7 @@ constructor(
     @androidx.annotation.VisibleForTesting
     internal fun noteRateLimit(code: Int, now: Long = System.currentTimeMillis()) {
         lastRateLimitAtMs = now
-        android.util.Log.i("ExtensionManager", "Add-on host is pacing requests (HTTP $code)")
+        Timber.tag("ExtensionManager").i("Add-on host is pacing requests (HTTP $code)")
     }
 
     private fun isPacingStatus(code: Int): Boolean = code == 429 || code == 503
@@ -163,10 +164,7 @@ constructor(
           }
         }
       } catch (e: Exception) {
-        android.util.Log.w(
-          "ExtensionManager",
-          "Could not fetch manifest for $baseUrl: ${e.message}",
-        )
+        Timber.tag("ExtensionManager").w(e, "Could not fetch add-on manifest")
       }
       null
     }
@@ -360,25 +358,17 @@ constructor(
         for (searchBase in searchBases) {
           var match: AddonTrack? = null
           for ((query, wantTitle, wantArtist) in candidates) {
-            android.util.Log.d("ExtensionManager", "Searching add-on $searchBase for $query")
+            Timber.tag("ExtensionManager").d("Searching add-on catalogue")
             val searchUrl = "${searchBase.removeSuffix("/")}/search?q=${encodeQuery(query)}"
             val searchResponse =
               try {
                 httpClient.newCall(Request.Builder().url(searchUrl).build()).execute()
               } catch (e: Exception) {
                 if (isHostUnreachable(e)) {
-                  android.util.Log.e(
-                    "ExtensionManager",
-                    "Add-on connection failed for $searchBase",
-                    e,
-                  )
+                  Timber.tag("ExtensionManager").e(e, "Add-on connection failed")
                   break
                 }
-                android.util.Log.e(
-                  "ExtensionManager",
-                  "Add-on search request failed for $searchBase",
-                  e,
-                )
+                Timber.tag("ExtensionManager").e(e, "Add-on search request failed")
                 continue
               }
 
@@ -387,10 +377,7 @@ constructor(
                 searchResponse.use { response ->
                   val body = response.body.string()
                   if (!response.isSuccessful || body.isEmpty()) {
-                    android.util.Log.e(
-                      "ExtensionManager",
-                      "Search failed: ${response.code} from $searchBase",
-                    )
+                    Timber.tag("ExtensionManager").e("Add-on search failed (HTTP ${response.code})")
                     null
                   } else {
                     selectBestMatch(
@@ -402,7 +389,7 @@ constructor(
                   }
                 }
               } catch (e: Exception) {
-                android.util.Log.e("ExtensionManager", "Add-on response failed for $searchBase", e)
+                Timber.tag("ExtensionManager").e(e, "Add-on response failed")
                 null
               }
 
@@ -414,16 +401,10 @@ constructor(
 
           val matchedTrack = match
           if (matchedTrack == null) {
-            android.util.Log.e(
-              "ExtensionManager",
-              "No reliable add-on match for $title - $artist on $searchBase",
-            )
+            Timber.tag("ExtensionManager").e("No reliable add-on match")
             continue
           }
-          android.util.Log.d(
-            "ExtensionManager",
-            "Matched track: ${matchedTrack.title} by ${matchedTrack.artist}. Fetching stream...",
-          )
+          Timber.tag("ExtensionManager").d("Fetching matched add-on stream")
           val streamUrlReq =
             "${searchBase.removeSuffix("/")}/stream/${Uri.encode(matchedTrack.id)}?quality=LOSSLESS"
           val streamData = fetchStream(streamUrlReq)
@@ -440,15 +421,12 @@ constructor(
         if (response.isSuccessful && body.isNotEmpty()) {
           json.decodeFromString<AddonStreamResponse>(body)
         } else {
-          android.util.Log.e(
-            "ExtensionManager",
-            "Stream request failed: ${response.code} ${response.message}",
-          )
+          Timber.tag("ExtensionManager").e("Stream request failed: ${response.code} ${response.message}")
           null
         }
       }
     } catch (e: Exception) {
-      android.util.Log.e("ExtensionManager", "Add-on stream request failed", e)
+      Timber.tag("ExtensionManager").e(e, "Add-on stream request failed")
       null
     }
 

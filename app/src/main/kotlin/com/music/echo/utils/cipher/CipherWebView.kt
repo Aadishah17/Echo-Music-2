@@ -138,7 +138,6 @@ private constructor(
         // API 26+ callback (never fires below 26; the withTimeout nets in create()/
         // deobfuscateSignature()/transformN() carry recovery on providers that don't
         // deliver it, e.g. Chromium-61-era WebViews).
-        @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.O)
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
           Timber.tag(TAG)
             .e(

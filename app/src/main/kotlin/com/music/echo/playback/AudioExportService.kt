@@ -7,11 +7,11 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
-import android.net.Uri
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.edit
 import androidx.documentfile.provider.DocumentFile
 import com.arthenica.ffmpegkit.FFmpegKit
@@ -276,7 +276,7 @@ class AudioExportService : Service() {
     targetDirectoryUri: String,
     sourceFile: File,
   ) {
-    val uri = Uri.parse(targetDirectoryUri)
+    val uri = targetDirectoryUri.toUri()
     if (uri.scheme == "file") {
       val folder = File(uri.path ?: error("Invalid export directory"))
       if (!folder.exists() && !folder.mkdirs()) error("Unable to create export directory")

@@ -55,9 +55,8 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
                 icon = painterResource(R.drawable.image),
                 trailingContent = {
                   Slider(
-                    value = artScale,
+                    state = rememberControlledSliderState(artScale, 0.3f..1.0f),
                     onValueChange = { artScale = it },
-                    valueRange = 0.3f..1.0f,
                     modifier = Modifier.width(120.dp),
                   )
                 },
@@ -72,9 +71,8 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               icon = painterResource(R.drawable.image),
               trailingContent = {
                 Slider(
-                  value = spacing,
+                  state = rememberControlledSliderState(spacing, 0f..100f),
                   onValueChange = { spacing = it },
-                  valueRange = 0f..100f,
                   modifier = Modifier.width(120.dp),
                 )
               },

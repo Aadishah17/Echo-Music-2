@@ -2,7 +2,7 @@ package echo.music.iad1tya.utils.potoken
 
 import android.os.Looper
 import android.webkit.CookieManager
-import echo.music.iad1tya.utils.cipher.CipherDeobfuscator
+import echo.music.iad1tya.utils.AppContextHolder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +38,7 @@ class PoTokenGenerator {
         if (webPoTokenGenerator != null) return
         Timber.tag(TAG).d("Pre-initializing PoTokenWebView in background...")
         val sessionId = "init-" + System.currentTimeMillis()
-        val generator = PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
+        val generator = PoTokenWebView.getNewPoTokenGenerator(AppContextHolder.appContext)
         webPoTokenSessionId = sessionId
         webPoTokenGenerator = generator
         webPoTokenStreamingPot = generator.generatePoToken(sessionId)
@@ -153,7 +153,7 @@ class PoTokenGenerator {
           withContext(Dispatchers.Main) { webPoTokenGenerator?.close() }
 
           // create a new webPoTokenGenerator
-          webPoTokenGenerator = PoTokenWebView.getNewPoTokenGenerator(CipherDeobfuscator.appContext)
+          webPoTokenGenerator = PoTokenWebView.getNewPoTokenGenerator(AppContextHolder.appContext)
 
           // The streaming poToken needs to be generated exactly once before generating
           // any other (player) tokens.

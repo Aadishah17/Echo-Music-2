@@ -9,16 +9,16 @@
     android:padding="12dp">
 
     <!-- Top Section: Album Art + Info & Progress -->
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_weight="1">
 
         <!-- Album Art -->
         <ImageView
             android:id="@+id/widget_album_art"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:scaleType="centerCrop"
@@ -27,15 +27,17 @@
 
         <!-- Info Column -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_toEndOf="@id/widget_album_art"
+            android:layout_centerVertical="true"
             android:layout_marginStart="12dp"
             android:orientation="vertical"
             android:gravity="center_vertical">
 
             <!-- Title & Cast Icon Row -->
             <LinearLayout
+                android:baselineAligned="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -93,6 +95,7 @@
                 android:layout_marginTop="6dp">
 
                 <ImageView
+                    android:contentDescription="@null"
                     android:id="@+id/widget_progress_track"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -100,6 +103,7 @@
                     android:scaleType="fitXY" />
 
                 <ImageView
+                    android:contentDescription="@null"
                     android:id="@+id/widget_progress_fill"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -119,24 +123,25 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="0:00"
-                    android:textSize="10sp"
+                    android:text="@string/widget_time_zero"
+                    android:textSize="12sp"
                     android:textColor="@color/widget_text_subtitle" />
 
                 <TextView
                     android:id="@+id/widget_time_duration"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0:00"
-                    android:textSize="10sp"
+                    android:text="@string/widget_time_zero"
+                    android:textSize="12sp"
                     android:textColor="@color/widget_text_subtitle" />
             </LinearLayout>
 
         </LinearLayout>
-    </LinearLayout>
+    </RelativeLayout>
 
     <!-- Bottom Section: Playback Controls Row -->
     <LinearLayout
+        android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -146,54 +151,53 @@
         <!-- Heart / Like -->
         <FrameLayout
             android:id="@+id/widget_like_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/widget_circle_button_bg">
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="46dp">
 
             <ImageView
                 android:id="@+id/widget_like_icon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_gravity="center"
+                android:background="@drawable/widget_circle_button_bg"
+                android:padding="10dp"
                 android:src="@drawable/ic_widget_heart_clean"
                 android:contentDescription="@string/like" />
         </FrameLayout>
 
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
 
         <!-- Previous -->
         <FrameLayout
             android:id="@+id/widget_prev_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/widget_circle_button_bg">
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="46dp">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_gravity="center"
+                android:background="@drawable/widget_circle_button_bg"
+                android:padding="10dp"
                 android:src="@drawable/ic_widget_skip_prev_white"
                 android:contentDescription="@string/previous" />
         </FrameLayout>
 
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
 
         <!-- Play / Pause Button -->
         <FrameLayout
             android:id="@+id/widget_play_pause_container"
-            android:layout_width="46dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="46dp">
 
             <ImageView
+                android:contentDescription="@null"
                 android:id="@+id/widget_play_bg"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_gravity="center"
                 android:src="@drawable/widget_circle_play_accent_bg" />
 
             <ImageView
@@ -205,42 +209,38 @@
                 android:contentDescription="@string/play_pause" />
         </FrameLayout>
 
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
 
         <!-- Next -->
         <FrameLayout
             android:id="@+id/widget_next_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/widget_circle_button_bg">
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="46dp">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_gravity="center"
+                android:background="@drawable/widget_circle_button_bg"
+                android:padding="10dp"
                 android:src="@drawable/ic_widget_skip_next_white"
                 android:contentDescription="@string/next" />
         </FrameLayout>
 
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
 
         <!-- Queue / Library -->
         <FrameLayout
             android:id="@+id/widget_queue_button"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/widget_circle_button_bg">
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="46dp">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_gravity="center"
+                android:background="@drawable/widget_circle_button_bg"
+                android:padding="10dp"
                 android:src="@drawable/ic_widget_queue_library"
                 android:contentDescription="@string/widget_queue" />
         </FrameLayout>

@@ -122,6 +122,7 @@ fun MetroLyricsLine(
   entry: LyricsEntry,
   nextEntryTime: Long?,
   effectivePlaybackPosition: Long,
+  modifier: Modifier = Modifier,
   lyricsOffset: Long = 0L,
   isSynced: Boolean,
   isActive: Boolean,
@@ -139,7 +140,6 @@ fun MetroLyricsLine(
   lyricsTextSize: Float = 34f,
   lyricsLineSpacing: Float = 1.21f,
   animationStyle: LyricsAnimationStyle = LyricsAnimationStyle.METRO_LYRICS,
-  modifier: Modifier = Modifier,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
@@ -548,7 +548,7 @@ private fun WordLevelCanvasLyrics(
   val charToWordData =
     remember(mainText, effectiveWords, isBackground) {
       val wordIdxMap = IntArray(mainText.length) { -1 }
-      val charInWordMap = IntArray(mainText.length) { 0 }
+      val charInWordMap = IntArray(mainText.length)
       val wordLenMap = IntArray(mainText.length) { 1 }
       var currentPos = 0
       effectiveWords.forEachIndexed { wordIdx, word ->

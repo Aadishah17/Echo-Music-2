@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">Необходим API-ключ</string>
+    <string name="ai_error_no_lyrics">Нет текста для перевода</string>
+    <string name="ai_error_lyrics_empty">Текст песни пуст</string>
+    <string name="ai_error_language_required">Не выбран язык перевода</string>
+    <string name="ai_error_unexpected">Неожиданный результат перевода</string>
+    <string name="ai_error_unknown">Произошла неизвестная ошибка</string>
+    <string name="ai_error_translation_failed">Ошибка перевода</string>
+</resources>

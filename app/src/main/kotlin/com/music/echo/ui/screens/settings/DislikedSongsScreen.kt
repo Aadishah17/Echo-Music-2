@@ -138,7 +138,7 @@ fun DislikedSongsScreen(navController: NavController) {
                   )
                 }
               },
-              headlineContent = {
+              content = {
                 Text(
                   text = title,
                   style = MaterialTheme.typography.titleMedium,

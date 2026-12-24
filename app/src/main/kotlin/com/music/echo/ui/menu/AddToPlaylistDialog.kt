@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +69,7 @@ fun AddToPlaylistDialog(
 ) {
   val database = LocalDatabase.current
   val context = LocalContext.current
+  val resources = LocalResources.current
   val coroutineScope = rememberCoroutineScope()
   val (sortType, onSortTypeChange) =
     rememberEnumPreference(AddToPlaylistSortTypeKey, PlaylistSortType.NAME)
@@ -221,7 +223,7 @@ fun AddToPlaylistDialog(
                   }
                   Toast.makeText(
                       context,
-                      context.getString(R.string.added_to_playlist, playlist.playlist.name),
+                      resources.getString(R.string.added_to_playlist, playlist.playlist.name),
                       Toast.LENGTH_SHORT,
                     )
                     .show()
@@ -272,7 +274,7 @@ fun AddToPlaylistDialog(
               withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
-                    context.getString(
+                    resources.getString(
                       R.string.removed_song_from_playlist,
                       targetPlaylist.playlist.name,
                     ),
@@ -307,7 +309,7 @@ fun AddToPlaylistDialog(
               withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.added_to_playlist, targetPlaylist.playlist.name),
+                    resources.getString(R.string.added_to_playlist, targetPlaylist.playlist.name),
                     Toast.LENGTH_SHORT,
                   )
                   .show()
@@ -332,7 +334,7 @@ fun AddToPlaylistDialog(
               withContext(Dispatchers.Main) {
                 Toast.makeText(
                     context,
-                    context.getString(R.string.added_to_playlist, targetPlaylist.playlist.name),
+                    resources.getString(R.string.added_to_playlist, targetPlaylist.playlist.name),
                     Toast.LENGTH_SHORT,
                   )
                   .show()

@@ -72,9 +72,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -131,6 +132,7 @@ fun SpotifyPlaylistDetailScreen(
   val snackbarHostState = remember { SnackbarHostState() }
   val lazyListState = rememberLazyListState()
   val context = LocalContext.current
+  val resources = LocalResources.current
 
   var isSearching by rememberSaveable { mutableStateOf(false) }
   var query by
@@ -517,7 +519,7 @@ fun SpotifyPlaylistDetailScreen(
                 val success = viewModel.refreshAndAwait()
                 Toast.makeText(
                     context,
-                    context.getString(
+                    resources.getString(
                       if (success) R.string.spotify_sync_success else R.string.spotify_sync_failed,
                     ),
                     Toast.LENGTH_SHORT,
@@ -597,7 +599,7 @@ private fun SpotifyPlaylistHeader(
           contentDescription = title,
           modifier =
             Modifier.then(
-                if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
+                if (LocalWindowInfo.current.containerDpSize.width > 600.dp) Modifier.size(300.dp)
                 else Modifier.fillMaxWidth().aspectRatio(1f),
               )
               .clip(coverShape)

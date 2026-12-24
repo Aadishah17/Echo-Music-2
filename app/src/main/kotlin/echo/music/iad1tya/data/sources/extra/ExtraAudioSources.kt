@@ -1,9 +1,10 @@
 package echo.music.iad1tya.data.sources.extra
 
-import android.util.Base64
+import android.annotation.SuppressLint
 import com.music.echo.extensions.AddonStreamResponse
 import com.music.echo.extensions.TrackMatcher
 import java.net.URLEncoder
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.spec.SecretKeySpec
@@ -17,6 +18,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -314,11 +316,14 @@ object ExtraAudioSources {
 
   private fun decryptSaavnUrl(encrypted: String): String? =
     runCatching {
+      // JioSaavn specifies this legacy encoding for incoming media URLs. It provides no
+      // authenticity, so restrict the decoded destination before any network request.
+      @SuppressLint("GetInstance")
       val cipher = Cipher.getInstance("DES/ECB/PKCS5Padding")
       cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(SAAVN_MEDIA_KEY.toByteArray(), "DES"))
-      val rawBytes = Base64.decode(encrypted.trim(), Base64.DEFAULT)
+      val rawBytes = Base64.getDecoder().decode(encrypted.trim())
       String(cipher.doFinal(rawBytes), Charsets.UTF_8).trim()
-    }.getOrNull()?.takeIf { it.startsWith("http") }
+    }.getOrNull()?.let(::saavnMediaUrl)
 
   private fun upgradeSaavnBitrate(url: String, kbps: Int): String {
     val pattern = Regex("_(12|48|96|160|320)\\.(mp4|m4a|aac|mp3)(?=[?#]|$)", RegexOption.IGNORE_CASE)
@@ -336,4 +341,11 @@ object ExtraAudioSources {
 
   private fun encode(text: String): String =
     URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+}
+
+internal fun saavnMediaUrl(value: String): String? {
+  val url = value.toHttpUrlOrNull() ?: return null
+  if (url.username.isNotEmpty() || url.password.isNotEmpty()) return null
+  if (!url.host.endsWith(".saavncdn.com") || url.port != (if (url.isHttps) 443 else 80)) return null
+  return url.newBuilder().scheme("https").port(443).build().toString()
 }

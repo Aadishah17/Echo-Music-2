@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -100,7 +101,7 @@ object SongCardExporter {
       val scopeContext = currentCoroutineContext()
       val width = GIF_WIDTH
       val height = SongCardRenderer.heightFor(width)
-      val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+      val bitmap = createBitmap(width, height)
       try {
         val canvas = Canvas(bitmap)
         val file = newCacheFile(context, id, "gif")

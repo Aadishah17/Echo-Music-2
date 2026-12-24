@@ -2,6 +2,7 @@ package com.music.echo.cloud
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import echo.music.iad1tya.db.MusicDatabase
 import echo.music.iad1tya.db.entities.ArtistEntity
@@ -89,14 +90,13 @@ constructor(
       val pingResult = api.ping(initialCreds)
       pingResult.fold(
         onSuccess = { verifiedCreds ->
-          prefs
-            .edit()
-            .putString(KEY_SERVER_URL, verifiedCreds.serverUrl)
-            .putString(KEY_USERNAME, verifiedCreds.username)
-            .putString(KEY_PASSWORD, verifiedCreds.password)
-            .putString(KEY_AUTH_METHOD, verifiedCreds.authMethod.name)
-            .putBoolean(KEY_CONNECTED, true)
-            .apply()
+          prefs.edit {
+            putString(KEY_SERVER_URL, verifiedCreds.serverUrl)
+            putString(KEY_USERNAME, verifiedCreds.username)
+            putString(KEY_PASSWORD, verifiedCreds.password)
+            putString(KEY_AUTH_METHOD, verifiedCreds.authMethod.name)
+            putBoolean(KEY_CONNECTED, true)
+          }
 
           _isLoggedInFlow.value = true
           _serverUrlFlow.value = verifiedCreds.serverUrl
@@ -114,7 +114,7 @@ constructor(
     }
 
   fun logout() {
-    prefs.edit().clear().apply()
+    prefs.edit { clear() }
     _isLoggedInFlow.value = false
     _serverUrlFlow.value = null
     _usernameFlow.value = null

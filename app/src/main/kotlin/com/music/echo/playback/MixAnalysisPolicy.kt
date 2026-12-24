@@ -3,17 +3,22 @@ package echo.music.iad1tya.playback
 import android.content.ComponentCallbacks2
 import android.os.Build
 import android.os.PowerManager
+import androidx.annotation.ChecksSdkIntAtLeast
 import echo.music.iad1tya.playback.mix.AnalysisQueue
 
 /** Pure Mix look-ahead policy rules for throttling limits and immediate-pair preemption. */
 internal object MixAnalysisPolicy {
+  @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.Q)
+  fun supportsThermalStatus(sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
+    sdkInt >= Build.VERSION_CODES.Q
+
   fun limits(
     batteryLevel: Int,
     batteryScale: Int,
     plugged: Boolean,
     powerSave: Boolean,
     metered: Boolean,
-    thermalStatus: Int,
+    thermalStatus: Int?,
     sdkInt: Int = Build.VERSION.SDK_INT,
     lowBatteryPercent: Int = 20,
     memoryConstrained: Boolean = false,
@@ -23,7 +28,9 @@ internal object MixAnalysisPolicy {
       !plugged &&
         ((batteryLevel >= 0 && batteryLevel * 100 / safeScale < lowBatteryPercent) || powerSave)
     val thermalThrottled =
-      sdkInt >= Build.VERSION_CODES.Q && thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
+      supportsThermalStatus(sdkInt) &&
+        thermalStatus != null &&
+        thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
     return AnalysisQueue.Limits(
       lowBattery = lowBattery,
       dataSaver = false,

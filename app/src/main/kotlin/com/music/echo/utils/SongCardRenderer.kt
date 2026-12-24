@@ -16,11 +16,15 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withScale
+import androidx.core.graphics.withTranslation
 import androidx.palette.graphics.Palette
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import timber.log.Timber
 
 /** What a share card shows. */
 data class SongCardData(
@@ -58,7 +62,7 @@ internal class SongCardColors(
               ?: FALLBACK
           b = palette.lightVibrantSwatch?.rgb ?: palette.mutedSwatch?.rgb
           c = palette.darkVibrantSwatch?.rgb ?: palette.darkMutedSwatch?.rgb
-        }
+        }.onFailure { Timber.w(it, "Using fallback song card colors") }
       }
       val second = b ?: rotateHue(a, 40f)
       val third = c ?: rotateHue(a, -40f)
@@ -168,15 +172,12 @@ class SongCardRenderer(
    * frame is drawn under one lock.
    */
   fun draw(canvas: Canvas, width: Int, t: Float) {
-    synchronized(this) { drawFrame(canvas, width, t) }
+    val scale = width / DESIGN_WIDTH
+    synchronized(this) { canvas.withScale(scale, scale) { drawFrame(this, t) } }
   }
 
-  private fun drawFrame(canvas: Canvas, width: Int, t: Float) {
-    val scale = width / DESIGN_WIDTH
+  private fun drawFrame(canvas: Canvas, t: Float) {
     val angle = (2.0 * PI * t).toFloat()
-
-    canvas.save()
-    canvas.scale(scale, scale)
 
     canvas.drawRect(0f, 0f, DESIGN_WIDTH, DESIGN_HEIGHT, backgroundPaint)
     drawGlow(canvas, colors.glowA, 0x99, 270f + 230f * cos(angle), 420f + 170f * sin(angle), 780f)
@@ -201,24 +202,16 @@ class SongCardRenderer(
 
     drawCover(canvas)
 
-    canvas.save()
-    canvas.translate(COVER_X, blockTop)
-    titleLayout.draw(canvas)
-    canvas.restore()
-    canvas.save()
-    canvas.translate(COVER_X, artistTop)
-    artistLayout.draw(canvas)
-    canvas.restore()
+    canvas.withTranslation(COVER_X, blockTop) { titleLayout.draw(this) }
+    canvas.withTranslation(COVER_X, artistTop) { artistLayout.draw(this) }
 
     drawBars(canvas, angle)
     drawPill(canvas)
-
-    canvas.restore()
   }
 
   /** A fresh bitmap with the card at [t], [width] pixels wide and 16:9 portrait. */
   fun render(width: Int, t: Float): Bitmap {
-    val bitmap = Bitmap.createBitmap(width, heightFor(width), Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(width, heightFor(width))
     draw(Canvas(bitmap), width, t)
     return bitmap
   }
@@ -240,28 +233,26 @@ class SongCardRenderer(
   // The cover stays put: a moving photo shimmers in a 256-colour GIF and makes the file much
   // bigger, so only the glow and the bars move.
   private fun drawCover(canvas: Canvas) {
-    canvas.save()
-    canvas.translate(COVER_X, COVER_Y)
-
-    rect.set(0f, 0f, COVER_SIZE, COVER_SIZE)
-    canvas.drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, shadowPaint)
-    if (coverShader != null) {
-      canvas.drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, coverPaint)
-    } else {
-      placeholderPaint.shader =
-        LinearGradient(
-          0f,
-          0f,
-          COVER_SIZE,
-          COVER_SIZE,
-          colors.glowA,
-          colors.glowC,
-          Shader.TileMode.CLAMP,
-        )
-      canvas.drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, placeholderPaint)
-      canvas.drawText("♪", COVER_SIZE / 2f, COVER_SIZE / 2f + 105f, notePaint)
+    canvas.withTranslation(COVER_X, COVER_Y) {
+      rect.set(0f, 0f, COVER_SIZE, COVER_SIZE)
+      drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, shadowPaint)
+      if (coverShader != null) {
+        drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, coverPaint)
+      } else {
+        placeholderPaint.shader =
+          LinearGradient(
+            0f,
+            0f,
+            COVER_SIZE,
+            COVER_SIZE,
+            colors.glowA,
+            colors.glowC,
+            Shader.TileMode.CLAMP,
+          )
+        drawRoundRect(rect, COVER_RADIUS, COVER_RADIUS, placeholderPaint)
+        drawText("♪", COVER_SIZE / 2f, COVER_SIZE / 2f + 105f, notePaint)
+      }
     }
-    canvas.restore()
   }
 
   private fun drawBars(canvas: Canvas, angle: Float) {
@@ -281,10 +272,9 @@ class SongCardRenderer(
     val left = (DESIGN_WIDTH - pillWidth) / 2f
     rect.set(left, PILL_TOP, left + pillWidth, PILL_TOP + PILL_HEIGHT)
     canvas.drawRoundRect(rect, PILL_HEIGHT / 2f, PILL_HEIGHT / 2f, pillPaint)
-    canvas.save()
-    canvas.translate(left + PILL_PADDING, PILL_TOP + (PILL_HEIGHT - taglineLayout.height) / 2f)
-    taglineLayout.draw(canvas)
-    canvas.restore()
+    canvas.withTranslation(left + PILL_PADDING, PILL_TOP + (PILL_HEIGHT - taglineLayout.height) / 2f) {
+      taglineLayout.draw(this)
+    }
   }
 
   private fun layout(text: String, paint: TextPaint, maxLines: Int, width: Float = COVER_SIZE) =

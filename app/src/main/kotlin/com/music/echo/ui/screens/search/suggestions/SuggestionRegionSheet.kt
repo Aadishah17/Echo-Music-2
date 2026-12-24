@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.constants.SuggestionRegionSlugToName
+import echo.music.iad1tya.ui.component.InlineSearchField
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,7 +31,8 @@ fun SuggestionRegionSheet(
   onRegionSelected: (String) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  var searchQuery by remember { mutableStateOf("") }
+  val searchField = rememberTextFieldState()
+  val searchQuery = searchField.text.toString()
 
   val filteredRegions =
     remember(searchQuery) {
@@ -40,28 +43,18 @@ fun SuggestionRegionSheet(
 
   val listState = rememberLazyListState()
   val scope = rememberCoroutineScope()
-  val bottomSheetState = rememberModalBottomSheetState()
+  val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = bottomSheetState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(text = "Choose Suggestions Region", style = MaterialTheme.typography.labelLarge)
 
-      DockedSearchBar(
-        inputField = {
-          SearchBarDefaults.InputField(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            onSearch = {},
-            expanded = false,
-            onExpandedChange = {},
-            placeholder = { Text("Search regions...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-          )
-        },
-        expanded = false,
-        onExpandedChange = {},
+      InlineSearchField(
+        state = searchField,
         modifier = Modifier.fillMaxWidth().padding(16.dp),
-      ) {}
+        placeholder = { Text("Search regions...") },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+      )
 
       LazyColumn(
         state = listState,
@@ -167,7 +160,7 @@ fun RegionListItem(
     )
 
   ListItem(
-    headlineContent = headlineContent,
+    content = headlineContent,
     supportingContent = supportingContent,
     leadingContent =
       if (selected) {

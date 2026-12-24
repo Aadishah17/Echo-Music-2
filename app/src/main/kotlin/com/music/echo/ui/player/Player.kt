@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.media.AudioManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.TextureView
@@ -132,6 +131,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -151,10 +151,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.graphics.get
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.isEmpty
 import androidx.datastore.preferences.core.edit
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -239,6 +241,7 @@ import echo.music.iad1tya.ui.component.ResizableIconButton
 import echo.music.iad1tya.ui.component.SquigglySlider
 import echo.music.iad1tya.ui.component.WavySlider
 import echo.music.iad1tya.ui.component.rememberBottomSheetState
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.menu.OldPlayerMenu
 import echo.music.iad1tya.ui.menu.PlayerMenu
 import echo.music.iad1tya.ui.screens.settings.DarkMode
@@ -320,6 +323,7 @@ fun BottomSheetPlayer(
   isInlineWithNav: Boolean = false,
 ) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val database = LocalDatabase.current
   val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
   val menuState = LocalMenuState.current
@@ -469,7 +473,7 @@ fun BottomSheetPlayer(
         var count = 0
         for (x in 0 until w step maxOf(1, w / 10)) {
           for (y in 0 until h step maxOf(1, h / 5)) {
-            val pixel = bitmap.getPixel(x, y)
+            val pixel = bitmap[x, y]
             val r = android.graphics.Color.red(pixel) / 255.0
             val g = android.graphics.Color.green(pixel) / 255.0
             val b = android.graphics.Color.blue(pixel) / 255.0
@@ -720,21 +724,19 @@ fun BottomSheetPlayer(
         }
 
       val callback =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-          object : android.media.AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(
-              addedDevices: Array<out android.media.AudioDeviceInfo>?,
-            ) {
-              value = getConnectedBluetoothDeviceName(context)
-            }
-
-            override fun onAudioDevicesRemoved(
-              removedDevices: Array<out android.media.AudioDeviceInfo>?,
-            ) {
-              value = getConnectedBluetoothDeviceName(context)
-            }
+        object : android.media.AudioDeviceCallback() {
+          override fun onAudioDevicesAdded(
+            addedDevices: Array<out android.media.AudioDeviceInfo>?,
+          ) {
+            value = getConnectedBluetoothDeviceName(context)
           }
-        } else null
+
+          override fun onAudioDevicesRemoved(
+            removedDevices: Array<out android.media.AudioDeviceInfo>?,
+          ) {
+            value = getConnectedBluetoothDeviceName(context)
+          }
+        }
 
       val filter =
         IntentFilter().apply {
@@ -746,15 +748,11 @@ fun BottomSheetPlayer(
         }
 
       context.registerReceiver(receiver, filter)
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && callback != null) {
-        audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
-      }
+      audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
 
       awaitDispose {
         context.unregisterReceiver(receiver)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && callback != null) {
-          audioManager.unregisterAudioDeviceCallback(callback)
-        }
+        audioManager.unregisterAudioDeviceCallback(callback)
       }
     }
 
@@ -1100,10 +1098,13 @@ fun BottomSheetPlayer(
           )
 
           Slider(
-            value = sleepTimerValue,
+            state =
+              rememberControlledSliderState(
+                sleepTimerValue,
+                5f..120f,
+                steps = (120 - 5) / 5 - 1,
+              ),
             onValueChange = { sleepTimerValue = it },
-            valueRange = 5f..120f,
-            steps = (120 - 5) / 5 - 1,
           )
 
           OutlinedIconButton(
@@ -1972,11 +1973,11 @@ fun BottomSheetPlayer(
                     },
                     onLongClick = {
                       val clip =
-                        ClipData.newPlainText(context.getString(R.string.copied_title), title)
+                        ClipData.newPlainText(resources.getString(R.string.copied_title), title)
                       clipboardManager.setPrimaryClip(clip)
                       Toast.makeText(
                           context,
-                          context.getString(R.string.copied_title),
+                          resources.getString(R.string.copied_title),
                           Toast.LENGTH_SHORT,
                         )
                         .show()
@@ -2091,13 +2092,13 @@ fun BottomSheetPlayer(
                         onLongClick = {
                           val clip =
                             ClipData.newPlainText(
-                              context.getString(R.string.copied_artist),
+                              resources.getString(R.string.copied_artist),
                               annotatedString,
                             )
                           clipboardManager.setPrimaryClip(clip)
                           Toast.makeText(
                               context,
-                              context.getString(R.string.copied_artist),
+                              resources.getString(R.string.copied_artist),
                               Toast.LENGTH_SHORT,
                             )
                             .show()
@@ -2563,8 +2564,11 @@ fun BottomSheetPlayer(
         when (sliderStyle) {
           SliderStyle.DEFAULT -> {
             Slider(
-              value = (sliderPosition ?: effectivePosition).toFloat(),
-              valueRange = 0f..(if (duration == C.TIME_UNSET) 0f else duration.toFloat()),
+              state =
+                rememberControlledSliderState(
+                  (sliderPosition ?: effectivePosition).toFloat(),
+                  0f..duration.coerceAtLeast(0L).toFloat(),
+                ),
               onValueChange = {
                 if (!isListenTogetherGuest) {
                   sliderPosition = it.toLong()
@@ -2681,8 +2685,11 @@ fun BottomSheetPlayer(
               )
 
             Slider(
-              value = (sliderPosition ?: effectivePosition).toFloat(),
-              valueRange = 0f..(if (duration == C.TIME_UNSET) 0f else duration.toFloat()),
+              state =
+                rememberControlledSliderState(
+                  value = (sliderPosition ?: effectivePosition).toFloat(),
+                  trackRange = 0f..duration.coerceAtLeast(0L).toFloat(),
+                ),
               onValueChange = {
                 if (!isListenTogetherGuest) {
                   sliderPosition = it.toLong()
@@ -3273,7 +3280,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_previous),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.previous),
                   modifier = Modifier.size(if (showSeekButtons) 26.dp else 32.dp),
                 )
               }
@@ -3439,12 +3446,21 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_next),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.next),
                   modifier = Modifier.size(if (showSeekButtons) 26.dp else 32.dp),
                 )
               }
             }
           } else {
+            val playPauseDescription =
+              stringResource(
+                when {
+                  isListenTogetherGuest -> if (isMuted) R.string.unmute else R.string.mute
+                  !isLanRemote && playbackState == STATE_ENDED -> R.string.replay_track
+                  effectiveIsPlaying -> R.string.pause
+                  else -> R.string.play
+                },
+              )
             if (isNothing) {
               Row(
                 horizontalArrangement = Arrangement.Center,
@@ -3458,7 +3474,7 @@ fun BottomSheetPlayer(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.skip_previous),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.previous),
                     modifier = Modifier.size(28.dp),
                   )
                 }
@@ -3493,7 +3509,7 @@ fun BottomSheetPlayer(
                           R.drawable.play
                         },
                       ),
-                    contentDescription = null,
+                    contentDescription = playPauseDescription,
                     modifier = Modifier.size(34.dp),
                   )
                 }
@@ -3505,7 +3521,7 @@ fun BottomSheetPlayer(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.skip_next),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.next),
                     modifier = Modifier.size(28.dp),
                   )
                 }
@@ -3518,6 +3534,7 @@ fun BottomSheetPlayer(
                 Box(modifier = Modifier.weight(1f)) {
                   ResizableIconButton(
                     icon = R.drawable.apple_skip_previous,
+                    description = stringResource(R.string.previous),
                     enabled = (canSkipPrevious || isLanRemote) && !isListenTogetherGuest,
                     color = TextBackgroundColor,
                     modifier =
@@ -3567,7 +3584,7 @@ fun BottomSheetPlayer(
                           R.drawable.play_applemusic
                         },
                       ),
-                    contentDescription = null,
+                    contentDescription = playPauseDescription,
                     colorFilter = ColorFilter.tint(TextBackgroundColor),
                     modifier = Modifier.align(Alignment.Center).size(72.dp),
                   )
@@ -3578,6 +3595,7 @@ fun BottomSheetPlayer(
                 Box(modifier = Modifier.weight(1f)) {
                   ResizableIconButton(
                     icon = R.drawable.apple_skip_next,
+                    description = stringResource(R.string.next),
                     enabled = (canSkipNext || isLanRemote) && !isListenTogetherGuest,
                     color = TextBackgroundColor,
                     modifier =
@@ -3675,7 +3693,7 @@ fun BottomSheetPlayer(
                   )
                 } else {
                   Slider(
-                    value = volume,
+                    state = rememberControlledSliderState(volume),
                     onValueChange = { newVolume ->
                       dragVolume = newVolume
                       if (isCasting) {
@@ -4215,7 +4233,7 @@ private fun BackgroundVideoView(
         isClickable = false
         isFocusable = false
 
-        if (childCount == 0) {
+        if (isEmpty()) {
           val textureView =
             TextureView(context).apply {
               layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)

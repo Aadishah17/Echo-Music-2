@@ -1,7 +1,6 @@
 package echo.music.iad1tya.echomusic.changelog
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -80,6 +79,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -99,9 +99,10 @@ fun ChangelogScreen(
   val coroutineScope = rememberCoroutineScope()
 
   var currentVersionTag by remember { mutableStateOf(versionTag) }
-  var availableReleases by remember {
+  val currentLabel = stringResource(R.string.current)
+  var availableReleases by remember(currentLabel) {
     mutableStateOf<List<ReleaseMetadata>>(
-      listOf(ReleaseMetadata(versionTag, versionTag, context.getString(R.string.current), null)),
+      listOf(ReleaseMetadata(versionTag, versionTag, currentLabel, null)),
     )
   }
   var isFetchingOldReleases by remember { mutableStateOf(false) }
@@ -185,7 +186,7 @@ fun ChangelogScreen(
               showingCached = false
             }
           } else {
-            Log.e("ChangelogScreen", "HTTP Error ${connection.responseCode} for $tag")
+            Timber.tag("ChangelogScreen").e("HTTP Error ${connection.responseCode} for $tag")
             withContext(Dispatchers.Main) {
               hasError = true
               isLoading = false
@@ -193,7 +194,7 @@ fun ChangelogScreen(
           }
         }
       } catch (e: Exception) {
-        Log.e("ChangelogScreen", "Error fetching changelog: ${e.message}")
+        Timber.tag("ChangelogScreen").e(e, "Error fetching changelog")
         withContext(Dispatchers.Main) {
           hasError = true
           isLoading = false
@@ -248,12 +249,12 @@ fun ChangelogScreen(
           }
           withContext(Dispatchers.Main) {
             val currentVersion =
-              ReleaseMetadata(versionTag, versionTag, context.getString(R.string.current), null)
+              ReleaseMetadata(versionTag, versionTag, currentLabel, null)
             availableReleases = (listOf(currentVersion) + list).distinctBy { it.tagName }
             isFetchingOldReleases = false
           }
         } else {
-          Log.e("ChangelogScreen", "GitHub API Error ${connection.responseCode}")
+          Timber.tag("ChangelogScreen").e("GitHub API Error ${connection.responseCode}")
           withContext(Dispatchers.Main) { isFetchingOldReleases = false }
         }
       } catch (e: Exception) {
@@ -512,7 +513,7 @@ private fun cleanupOldChangelogCache(context: Context, currentVersionTag: String
         if (file.name != "changelog_cache_$currentVersionTag.json") file.delete()
       }
   } catch (e: Exception) {
-    Log.e("ChangelogCache", "Error cleaning up cache", e)
+    Timber.tag("ChangelogCache").e(e, "Error cleaning up cache")
   }
 }
 
@@ -547,7 +548,7 @@ private fun saveChangelogToCache(
       it.write(cacheData.toString().toByteArray())
     }
   } catch (e: Exception) {
-    Log.e("ChangelogCache", "Error saving cache", e)
+    Timber.tag("ChangelogCache").e(e, "Error saving cache")
   }
 }
 

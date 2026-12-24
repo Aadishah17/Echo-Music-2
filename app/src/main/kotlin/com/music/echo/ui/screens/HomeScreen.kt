@@ -77,9 +77,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -1017,8 +1017,8 @@ fun HomeScreen(
                 .takeIf { it.isNotEmpty() }
                 ?.let { songs ->
                   item(key = "hero_carousel") {
-                    val configuration = LocalConfiguration.current
-                    val heroWidth = configuration.screenWidthDp.dp - 32.dp
+                    val windowWidth = LocalWindowInfo.current.containerDpSize.width
+                    val heroWidth = windowWidth - 32.dp
 
                     val currentSongs by rememberUpdatedState(songs)
                     val carouselState = rememberCarouselState { currentSongs.size }
@@ -1039,7 +1039,7 @@ fun HomeScreen(
 
                     HorizontalCenteredHeroCarousel(
                       state = carouselState,
-                      maxItemWidth = heroWidth,
+                      preferredItemWidth = heroWidth,
                       itemSpacing = 8.dp,
                       contentPadding = PaddingValues(horizontal = 16.dp),
                       modifier = Modifier.fillMaxWidth().height(360.dp).animateItem(),

@@ -31,7 +31,7 @@ import echo.music.iad1tya.utils.rememberPreference
 val DefaultThemeColor = Color(0xFFED5564)
 
 @Composable
-fun echomusicTheme(
+fun EchoMusicTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),
   pureBlack: Boolean = false,
   isMonochrome: Boolean = false,

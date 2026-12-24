@@ -2,9 +2,6 @@ package echo.music.iad1tya.echomusic.updater
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +43,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -68,6 +67,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -101,6 +102,7 @@ import java.io.File
 import java.net.URL
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.regex.Pattern
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -108,6 +110,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import timber.log.Timber
 
 data class ChangelogSection(val title: String, val items: List<String>)
 
@@ -135,12 +138,13 @@ sealed class EchoUpdateStatus {
 @Composable
 fun UpdateScreen(navController: NavHostController) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val scope = rememberCoroutineScope()
   var status by remember {
     mutableStateOf<EchoUpdateStatus>(EchoUpdateStatus.NoUpdate(BuildConfig.VERSION_NAME))
   }
   var isDownloading by remember { mutableStateOf(false) }
-  var downloadProgress by remember { mutableStateOf(0f) }
+  var downloadProgress by remember { mutableFloatStateOf(0f) }
   var isDownloadComplete by remember { mutableStateOf(false) }
   var downloadedFile by remember { mutableStateOf<File?>(null) }
   val snackbarHostState = remember { SnackbarHostState() }
@@ -172,7 +176,7 @@ fun UpdateScreen(navController: NavHostController) {
           WorkInfo.State.FAILED -> {
             isDownloading = false
             scope.launch {
-              snackbarHostState.showSnackbar(context.getString(R.string.download_failed))
+              snackbarHostState.showSnackbar(resources.getString(R.string.download_failed))
             }
           }
           WorkInfo.State.CANCELLED -> {
@@ -222,7 +226,7 @@ fun UpdateScreen(navController: NavHostController) {
             }
         },
         onError = {
-          status = EchoUpdateStatus.Error(context.getString(R.string.cant_check_updates))
+          status = EchoUpdateStatus.Error(resources.getString(R.string.cant_check_updates))
         },
       )
     }
@@ -326,14 +330,12 @@ fun UpdateScreen(navController: NavHostController) {
                         return@AnimatedActionButton
                       }
                       file.let { f ->
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          if (!context.packageManager.canRequestPackageInstalls()) {
-                            val intent =
-                              Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                                .apply { data = Uri.parse("package:${context.packageName}") }
-                            context.startActivity(intent)
-                            return@let
-                          }
+                        if (!context.packageManager.canRequestPackageInstalls()) {
+                          val intent =
+                            Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                              .apply { data = "package:${context.packageName}".toUri() }
+                          context.startActivity(intent)
+                          return@let
                         }
                         val uri =
                           FileProvider.getUriForFile(
@@ -575,7 +577,7 @@ fun getUpdateAvailableState(context: Context): Boolean {
 
 fun saveUpdateAvailableState(context: Context, available: Boolean) {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-  sharedPrefs.edit().putBoolean(KEY_UPDATE_AVAILABLE, available).apply()
+  sharedPrefs.edit { putBoolean(KEY_UPDATE_AVAILABLE, available) }
 }
 
 fun getAutoUpdateCheckSetting(context: Context): Boolean {
@@ -585,7 +587,7 @@ fun getAutoUpdateCheckSetting(context: Context): Boolean {
 
 fun saveAutoUpdateCheckSetting(context: Context, enabled: Boolean) {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-  sharedPrefs.edit().putBoolean(KEY_AUTO_UPDATE_CHECK, enabled).apply()
+  sharedPrefs.edit { putBoolean(KEY_AUTO_UPDATE_CHECK, enabled) }
 }
 
 const val KEY_UPDATE_NOTIFICATIONS = "update_notifications"
@@ -597,12 +599,12 @@ fun getUpdateNotificationsSetting(context: Context): Boolean {
 
 fun saveUpdateNotificationsSetting(context: Context, enabled: Boolean) {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-  sharedPrefs.edit().putBoolean(KEY_UPDATE_NOTIFICATIONS, enabled).apply()
+  sharedPrefs.edit { putBoolean(KEY_UPDATE_NOTIFICATIONS, enabled) }
 }
 
 fun saveLastCheckedTime(context: Context, timestamp: String) {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-  sharedPrefs.edit().putString(KEY_LAST_CHECKED_TIME, timestamp).apply()
+  sharedPrefs.edit { putString(KEY_LAST_CHECKED_TIME, timestamp) }
 }
 
 fun getLastCheckedTime(context: Context): String {
@@ -617,7 +619,7 @@ fun getBetaUpdatesSetting(context: Context): Boolean {
 
 fun saveBetaUpdatesSetting(context: Context, enabled: Boolean) {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-  sharedPrefs.edit().putBoolean(KEY_BETA_UPDATES, enabled).apply()
+  sharedPrefs.edit { putBoolean(KEY_BETA_UPDATES, enabled) }
 }
 
 private fun formatGitHubDate(githubDate: String): String =
@@ -741,7 +743,7 @@ suspend fun checkForUpdate(
               !assetName.lowercase().contains("debug")
           ) {
             val apkSizeInBytes = asset.getLong("size")
-            apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
+            apkSizeInMB = String.format(Locale.getDefault(), "%.1f", apkSizeInBytes / (1024.0 * 1024.0))
             apkDownloadUrl = asset.getString("browser_download_url")
             break
           }
@@ -768,7 +770,7 @@ suspend fun checkForUpdate(
         onSuccess(currentVersion, false, emptyList(), "", "", null, null, null)
       }
     } catch (e: Exception) {
-      Log.e("UpdateCheck", "Error checking for updates: ${e.message}", e)
+      Timber.tag("UpdateCheck").e(e, "Error checking for updates")
       withContext(Dispatchers.Main) { onError() }
     }
   }
@@ -783,7 +785,7 @@ fun getLastSeenChangelogVersion(context: Context): String {
 
 fun saveLastSeenChangelogVersion(context: Context, version: String) {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-  sharedPrefs.edit().putString(KEY_LAST_SEEN_CHANGELOG_VERSION, version).apply()
+  sharedPrefs.edit { putString(KEY_LAST_SEEN_CHANGELOG_VERSION, version) }
 }
 
 data class WhatsNewInfo(
@@ -864,7 +866,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
       if (changelogList.isEmpty() && description.isNullOrBlank()) return@withContext null
       WhatsNewInfo(changelogList, description)
     } catch (e: Exception) {
-      Log.e("WhatsNew", "Failed to fetch changelog for version $currentVersion: ${e.message}", e)
+      Timber.tag("WhatsNew").e(e, "Failed to fetch changelog for version $currentVersion")
       null
     }
   }

@@ -71,13 +71,7 @@ class SessionArtworkPlayer(
     MixDisplay.item?.mediaMetadata?.durationMs?.takeIf { it > 0 } ?: super.getContentDuration()
 
   private val mixDisplayListener = {
-    android.os.Handler(android.os.Looper.getMainLooper()).post {
-      val metadata = getMediaMetadata()
-      listeners.keys.forEach { listener ->
-        runCatching { listener.onMediaMetadataChanged(metadata) }
-          .onFailure { Timber.w(it, "Media metadata listener failed") }
-      }
-    }
+    Handler(applicationLooper).post { refreshMetadata() }
     Unit
   }
 
@@ -170,7 +164,10 @@ class SessionArtworkPlayer(
   fun refreshMetadata() {
     val dispatch = Runnable {
       val metadata = getMediaMetadata()
-      listeners.keys.toList().forEach { runCatching { it.onMediaMetadataChanged(metadata) } }
+      listeners.keys.toList().forEach { listener ->
+        runCatching { listener.onMediaMetadataChanged(metadata) }
+          .onFailure { Timber.w(it, "Media metadata listener failed") }
+      }
     }
     if (Looper.myLooper() == applicationLooper) dispatch.run()
     else Handler(applicationLooper).post(dispatch)

@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -381,7 +382,7 @@ fun LyricsImageCard(
         if (showBranding) {
           Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Image(
-              painter = painterResource(id = R.drawable.ic_launcher_foreground),
+              painter = painterResource(id = R.mipmap.ic_launcher_foreground),
               contentDescription = null,
               modifier = Modifier.size(22.dp),
             )
@@ -389,7 +390,7 @@ fun LyricsImageCard(
             Spacer(modifier = Modifier.width(8.dp))
 
             Text(
-              text = context.getString(R.string.app_name),
+              text = stringResource(R.string.app_name),
               color = secondaryColor,
               fontSize = 14.sp,
               fontWeight = FontWeight.Bold,

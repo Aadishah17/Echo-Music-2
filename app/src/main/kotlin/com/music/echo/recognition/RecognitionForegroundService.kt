@@ -1,10 +1,12 @@
 package echo.music.iad1tya.recognition
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -12,6 +14,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.music.shazamkit.models.RecognitionResult
 import com.music.shazamkit.models.RecognitionStatus
 import echo.music.iad1tya.MainActivity
@@ -39,9 +42,7 @@ class RecognitionForegroundService : Service() {
 
   override fun onCreate() {
     super.onCreate()
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      createNotificationChannel()
-    }
+    createNotificationChannel()
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -75,7 +76,7 @@ class RecognitionForegroundService : Service() {
       )
 
     try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         startForeground(
           NOTIFICATION_ID,
           notification,
@@ -206,6 +207,13 @@ class RecognitionForegroundService : Service() {
     actionIntent: PendingIntent?,
     actionTitle: String?,
   ) {
+    if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+          PackageManager.PERMISSION_GRANTED
+    ) {
+      return
+    }
     NotificationManagerCompat.from(this)
       .notify(
         NOTIFICATION_ID,
@@ -332,7 +340,6 @@ class RecognitionForegroundService : Service() {
   }
 
   private fun createNotificationChannel() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
     val channel =
       NotificationChannel(

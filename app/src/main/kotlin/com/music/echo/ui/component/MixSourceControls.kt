@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -491,9 +493,9 @@ fun MixQueueSwitches(modifier: Modifier = Modifier) {
                   Text(
                     text =
                       if (analysis.complete) {
-                        stringResource(R.string.mix_analysis_done, analysis.total)
+                        pluralStringResource(R.plurals.mix_analysis_done, analysis.total, analysis.total)
                       } else {
-                        stringResource(R.string.mix_analysis_progress, analysis.ready, analysis.total)
+                        pluralStringResource(R.plurals.mix_analysis_progress, analysis.total, analysis.ready, analysis.total)
                       },
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                     color = if (isNothing) tokens.textPrimary else colors.onSurfaceVariant,
@@ -589,7 +591,7 @@ fun MixBars(
  */
 @Composable
 fun rememberMixPulse(active: Boolean, bpm: Float?): androidx.compose.runtime.State<Float> {
-  if (!active) return remember { mutableStateOf(1f) }
+  if (!active) return remember { mutableFloatStateOf(1f) }
   val beatMs = (bpm?.takeIf { it in 40f..240f }?.let { 60_000f / it } ?: 500f).toInt()
   val transition = rememberInfiniteTransition(label = "MixPulse")
   val t =

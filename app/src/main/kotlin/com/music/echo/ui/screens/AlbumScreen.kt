@@ -61,10 +61,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -244,9 +244,9 @@ fun AlbumScreen(
         val density = LocalDensity.current
         val headerOffset = with(density) { -(systemBarsTopPadding + AppBarHeight).roundToPx() }
 
-        val configuration = LocalConfiguration.current
-        val isTablet = configuration.screenWidthDp > 600
-        val artSizeDp = if (isTablet) 300.dp else configuration.screenWidthDp.dp
+        val windowWidth = LocalWindowInfo.current.containerDpSize.width
+        val isTablet = windowWidth > 600.dp
+        val artSizeDp = if (isTablet) 300.dp else windowWidth
         val artSizePx = with(density) { artSizeDp.toPx() }
 
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {

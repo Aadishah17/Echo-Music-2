@@ -70,11 +70,10 @@ fun VolumeSlider(
   val stopIndicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
 
   Slider(
-    value = value,
+    state = rememberControlledSliderState(value),
     onValueChange = onValueChange,
     modifier = modifier,
     enabled = enabled,
-    valueRange = 0f..1f,
     onValueChangeFinished = onValueChangeFinished,
     colors = colors,
     interactionSource = interactionSource,

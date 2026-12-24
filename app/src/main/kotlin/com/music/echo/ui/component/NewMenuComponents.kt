@@ -136,21 +136,20 @@ fun NewActionButton(
 @Composable
 fun NewMenuItem(
   headlineContent: @Composable () -> Unit,
+  modifier: Modifier = Modifier,
   leadingContent: @Composable (() -> Unit)? = null,
   trailingContent: @Composable (() -> Unit)? = null,
   supportingContent: @Composable (() -> Unit)? = null,
   onClick: (() -> Unit)? = null,
   enabled: Boolean = true,
-  modifier: Modifier = Modifier,
 ) {
   androidx.compose.material3.ListItem(
-    headlineContent = headlineContent,
+    content = headlineContent,
     leadingContent = leadingContent,
     trailingContent = trailingContent,
     supportingContent = supportingContent,
     modifier =
       modifier.clickable(enabled = enabled) { onClick?.invoke() }.padding(horizontal = 4.dp),
-    tonalElevation = 0.dp,
   )
 }
 
@@ -213,7 +212,7 @@ fun NewActionGrid(actions: List<NewAction>, modifier: Modifier = Modifier, colum
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
               },
             colors =
-              ToggleButtonDefaults.toggleButtonColors(
+              ToggleButtonDefaults.colors(
                 containerColor = bgColor,
                 contentColor = contentCol,
                 disabledContainerColor = bgColor.copy(alpha = 0.5f),
@@ -247,10 +246,10 @@ data class NewAction(
 
 @Composable
 fun NewMenuContent(
+  modifier: Modifier = Modifier,
   headerContent: @Composable (() -> Unit)? = null,
   actionGrid: @Composable (() -> Unit)? = null,
   menuItems: @Composable (() -> Unit)? = null,
-  modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
     headerContent?.invoke()

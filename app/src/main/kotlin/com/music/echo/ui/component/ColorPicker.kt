@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -144,9 +145,9 @@ fun ColorPickerDialog(
   onReset: (() -> Unit)? = null,
 ) {
   val initialHsv = remember(initialColor) { ColorPickerConversions.colorToHsv(initialColor) }
-  var hue by rememberSaveable(initialColor) { mutableStateOf(initialHsv.first) }
-  var saturation by rememberSaveable(initialColor) { mutableStateOf(initialHsv.second) }
-  var value by rememberSaveable(initialColor) { mutableStateOf(initialHsv.third) }
+  var hue by rememberSaveable(initialColor) { mutableFloatStateOf(initialHsv.first) }
+  var saturation by rememberSaveable(initialColor) { mutableFloatStateOf(initialHsv.second) }
+  var value by rememberSaveable(initialColor) { mutableFloatStateOf(initialHsv.third) }
 
   val selectedColor = ColorPickerConversions.hsvToColor(hue, saturation, value)
   var hexInput by

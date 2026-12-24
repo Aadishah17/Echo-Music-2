@@ -62,10 +62,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -528,7 +528,7 @@ private fun BottomPlaylistHeader(
         contentDescription = null,
         modifier =
           Modifier.then(
-              if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
+              if (LocalWindowInfo.current.containerDpSize.width > 600.dp) Modifier.size(300.dp)
               else Modifier.fillMaxWidth().aspectRatio(1f),
             )
             .clip(coverShape)
@@ -746,7 +746,7 @@ private fun BottomPlaylistHeader(
           modifier = Modifier.padding(bottom = 8.dp),
         )
         ExpandableText(
-          text = stringResource(R.string.bottom_playlist_description, name, songs.size),
+          text = pluralStringResource(R.plurals.bottom_playlist_description, songs.size, name, songs.size),
           collapsedMaxLines = 3,
         )
       }

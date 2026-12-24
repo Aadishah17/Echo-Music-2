@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -65,6 +66,7 @@ import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
@@ -187,7 +189,7 @@ fun LibraryScreen(navController: NavController) {
 
         LibrarySourceTabs(
           selectedTab = selectedSourceTab,
-          indicatorFraction = pagerState.currentPage + pagerState.currentPageOffsetFraction,
+          indicatorFraction = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
           onSelectTab = { tab ->
             selectedSourceTab = tab
             if (pagerState.currentPage != tab.ordinal) {
@@ -314,7 +316,7 @@ fun LibraryScreen(navController: NavController) {
         else androidx.compose.material3.BottomSheetDefaults.ContainerColor,
       sheetState =
         @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-        androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        rememberExpandedSheetState(),
     ) {
       Column(modifier = Modifier.padding(bottom = 24.dp, start = 16.dp, end = 16.dp)) {
         Material3SettingsGroup(
@@ -362,11 +364,11 @@ fun LibraryScreen(navController: NavController) {
         else androidx.compose.material3.BottomSheetDefaults.ContainerColor,
       sheetState =
         @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-        androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        rememberExpandedSheetState(),
     ) {
       Column(modifier = Modifier.padding(bottom = 24.dp)) {
         androidx.compose.material3.ListItem(
-          headlineContent = { Text(stringResource(R.string.import_from_spotify)) },
+          content = { Text(stringResource(R.string.import_from_spotify)) },
           modifier =
             Modifier.clickable {
               showImportMenu = false
@@ -374,7 +376,7 @@ fun LibraryScreen(navController: NavController) {
             },
         )
         androidx.compose.material3.ListItem(
-          headlineContent = { Text(stringResource(R.string.import_from_youtube_music)) },
+          content = { Text(stringResource(R.string.import_from_youtube_music)) },
           modifier =
             Modifier.clickable {
               showImportMenu = false
@@ -507,11 +509,10 @@ fun LibraryScreen(navController: NavController) {
 @Composable
 private fun LibrarySourceTabs(
   selectedTab: LibrarySourceTab,
-  indicatorFraction: Float,
+  indicatorFraction: () -> Float,
   onSelectTab: (LibrarySourceTab) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val clampedFraction = indicatorFraction.coerceIn(0f, 1f)
 
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
@@ -541,7 +542,9 @@ private fun LibrarySourceTabs(
         // Animated sliding indicator
         Box(
           modifier =
-            Modifier.offset(x = tabWidth * clampedFraction)
+            Modifier.offset {
+                IntOffset((tabWidth * indicatorFraction().coerceIn(0f, 1f)).roundToPx(), 0)
+              }
               .width(tabWidth)
               .fillMaxHeight()
               .padding(3.dp)
@@ -559,14 +562,14 @@ private fun LibrarySourceTabs(
           LibrarySourceTabItem(
             label = stringResource(R.string.in_app_library),
             icon = painterResource(R.drawable.library_music),
-            selectionFraction = 1f - clampedFraction,
+            selectionFraction = { 1f - indicatorFraction() },
             onClick = { onSelectTab(LibrarySourceTab.IN_APP) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
           LibrarySourceTabItem(
             label = stringResource(R.string.filter_spotify),
             icon = painterResource(R.drawable.ic_spotify),
-            selectionFraction = clampedFraction,
+            selectionFraction = indicatorFraction,
             onClick = { onSelectTab(LibrarySourceTab.SPOTIFY) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
@@ -580,13 +583,13 @@ private fun LibrarySourceTabs(
 private fun LibrarySourceTabItem(
   label: String,
   icon: androidx.compose.ui.graphics.painter.Painter,
-  selectionFraction: Float,
+  selectionFraction: () -> Float,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
-  val clamped = selectionFraction.coerceIn(0f, 1f)
+  val clamped = selectionFraction().coerceIn(0f, 1f)
   val activeColor =
     if (isNothing) nothingTokens.canvas else MaterialTheme.colorScheme.onPrimaryContainer
   val inactiveColor =

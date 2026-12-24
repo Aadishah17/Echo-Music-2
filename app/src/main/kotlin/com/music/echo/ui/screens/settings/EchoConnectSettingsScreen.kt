@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,6 +63,7 @@ import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
 import echo.music.iad1tya.lansync.LanSyncManager
 import echo.music.iad1tya.ui.component.IconButton
+import echo.music.iad1tya.ui.component.LocalNetworkAccess
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.utils.backToMain
@@ -93,7 +95,7 @@ fun EchoConnectSettingsScreen(
 
   var ownCode by remember { mutableStateOf<String?>(null) }
   var loadingCode by remember { mutableStateOf(true) }
-  var codeAttempt by remember { mutableStateOf(0) }
+  var codeAttempt by remember { mutableIntStateOf(0) }
   var codeCopied by remember { mutableStateOf(false) }
   var peerCode by rememberSaveable { mutableStateOf("") }
   var pairingError by rememberSaveable { mutableStateOf(false) }
@@ -170,6 +172,8 @@ fun EchoConnectSettingsScreen(
           }
         }
       }
+
+      LocalNetworkAccess()
 
       if (statusMessage != null) {
         Text(

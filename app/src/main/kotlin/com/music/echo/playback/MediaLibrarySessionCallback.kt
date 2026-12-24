@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.annotation.DrawableRes
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -362,7 +363,7 @@ constructor(
         customCommand.customAction == MediaSessionConstants.ACTION_ITEM_UNFOLLOW
     val authorized = isAuthorizedController(session, controller)
     if ((isToggleCommand || isItemCommand) && !authorized) {
-      return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_PERMISSION_DENIED))
+      return Futures.immediateFuture(SessionResult(SessionError.ERROR_PERMISSION_DENIED))
     }
     // A button left on screen must not seek inside a song or change the podcast speed.
     if (customCommand.customAction in EPISODE_PLAYER_COMMANDS && !service.isCurrentEpisode) {
@@ -2186,7 +2187,7 @@ constructor(
    * fetches for a while.
    */
   private suspend fun evictHomePlaylist(playlistId: String) {
-    deadPlaylistPrefs.edit().putLong(playlistId, System.currentTimeMillis()).apply()
+    deadPlaylistPrefs.edit { putLong(playlistId, System.currentTimeMillis()) }
     homeMutex.withLock {
       val home = cachedHome ?: return
       val account = homeAccount ?: return

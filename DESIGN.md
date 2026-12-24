@@ -150,3 +150,12 @@ When enabled via **Settings → Appearance → Theme** (`Nothing` OLED Dark or `
 ## Echo Connect pairing
 
 Keep the device's own pairing card and the other device's input in separate, labelled sections. Show the full card when copying or pasting it, and keep Unpair accessible beside the saved device. Discovery only identifies nearby devices. Use the paired status for the user-approved device and show connection status separately.
+
+On Android 17 and later, explain why local network access is needed on the relevant screen. After a denial, offer **Open app settings**. Keep this permission separate from trusting a paired device.
+
+## Accessible playback and search
+
+- Size the mini-player and the content clearance below it from the same font-scaled height. Check both at 200% text size. While the player is expanded, keep navigation controls behind it out of TalkBack focus.
+- Give queue items **Move up** and **Move down** actions when the move is available. A locked queue must reject both touch and accessibility moves. Cancel a drag if the list changes underneath it.
+- Keep local library and region filters editable above their results. The keyboard must open in place. Back closes the local filter and clears the query.
+- Keep widget controls labelled individually. Check queue artwork and song targets in the launcher as well as at large text sizes.

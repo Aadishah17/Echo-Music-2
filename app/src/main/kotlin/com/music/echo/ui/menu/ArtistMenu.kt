@@ -59,6 +59,39 @@ fun ArtistMenu(
   val artist = artistState.value ?: originalArtist
   val isPinned by database.speedDialDao.isPinned(artist.id).collectAsState(initial = false)
 
+  fun playArtist(shuffle: Boolean) {
+    coroutineScope.launch {
+      val songs =
+        withContext(Dispatchers.IO) {
+          database.artistSongs(artist.id, ArtistSongSortType.CREATE_DATE, true)
+            .first()
+            .map { it.toMediaItem() }
+            .let { if (shuffle) it.shuffled() else it }
+        }
+      playerConnection.playQueue(ListQueue(title = artist.artist.name, items = songs))
+    }
+    onDismiss()
+  }
+
+  fun togglePin() {
+    coroutineScope.launch(Dispatchers.IO) {
+      if (isPinned) {
+        database.speedDialDao.delete(artist.id)
+      } else {
+        database.speedDialDao.insert(
+          SpeedDialItem(
+            id = artist.id,
+            title = artist.artist.name,
+            subtitle = null,
+            thumbnailUrl = artist.artist.thumbnailUrl,
+            type = "ARTIST",
+          ),
+        )
+      }
+    }
+    onDismiss()
+  }
+
   ArtistListItem(
     artist = artist,
     shape = MaterialTheme.shapes.large,
@@ -100,24 +133,7 @@ fun ArtistMenu(
                       )
                     },
                     text = stringResource(R.string.play),
-                    onClick = {
-                      coroutineScope.launch {
-                        val songs =
-                          withContext(Dispatchers.IO) {
-                            database
-                              .artistSongs(artist.id, ArtistSongSortType.CREATE_DATE, true)
-                              .first()
-                              .map { it.toMediaItem() }
-                          }
-                        playerConnection.playQueue(
-                          ListQueue(
-                            title = artist.artist.name,
-                            items = songs,
-                          ),
-                        )
-                      }
-                      onDismiss()
-                    },
+                    onClick = { playArtist(shuffle = false) },
                   ),
                 )
 
@@ -132,25 +148,7 @@ fun ArtistMenu(
                       )
                     },
                     text = stringResource(R.string.shuffle),
-                    onClick = {
-                      coroutineScope.launch {
-                        val songs =
-                          withContext(Dispatchers.IO) {
-                            database
-                              .artistSongs(artist.id, ArtistSongSortType.CREATE_DATE, true)
-                              .first()
-                              .map { it.toMediaItem() }
-                              .shuffled()
-                          }
-                        playerConnection.playQueue(
-                          ListQueue(
-                            title = artist.artist.name,
-                            items = songs,
-                          ),
-                        )
-                      }
-                      onDismiss()
-                    },
+                    onClick = { playArtist(shuffle = true) },
                   ),
                 )
               }
@@ -167,24 +165,7 @@ fun ArtistMenu(
                   )
                 },
                 text = if (isPinned) "Unpin" else "Pin",
-                onClick = {
-                  coroutineScope.launch(Dispatchers.IO) {
-                    if (isPinned) {
-                      database.speedDialDao.delete(artist.id)
-                    } else {
-                      database.speedDialDao.insert(
-                        SpeedDialItem(
-                          id = artist.id,
-                          title = artist.artist.name,
-                          subtitle = null,
-                          thumbnailUrl = artist.artist.thumbnailUrl,
-                          type = "ARTIST",
-                        ),
-                      )
-                    }
-                  }
-                  onDismiss()
-                },
+                onClick = { togglePin() },
               ),
             )
 

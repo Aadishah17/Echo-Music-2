@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -300,7 +301,7 @@ private fun PlayerPreviewContent(
       Modifier.background(Color(0xFF16110F))
     } else {
       remember(state.backgroundStyle, colorScheme) {
-        previewBackgroundModifier(state.backgroundStyle, colorScheme)
+        Modifier.previewBackgroundModifier(state.backgroundStyle, colorScheme)
       }
     }
 
@@ -501,9 +502,8 @@ private fun PlayerPreviewContent(
             )
           state.sliderStyle == SliderStyle.SLIM ->
             Slider(
-              value = 0.27f,
+              state = rememberSliderState(value = 0.27f),
               onValueChange = {},
-              valueRange = 0f..1f,
               thumb = { Spacer(modifier = Modifier.size(0.dp)) },
               track = { sliderState ->
                 PlayerSliderTrack(
@@ -518,9 +518,8 @@ private fun PlayerPreviewContent(
             )
           else ->
             Slider(
-              value = 0.27f,
+              state = rememberSliderState(value = 0.27f),
               onValueChange = {},
-              valueRange = 0f..1f,
               colors = sliderColors,
               enabled = false,
               modifier = Modifier.fillMaxWidth().height(28.dp),

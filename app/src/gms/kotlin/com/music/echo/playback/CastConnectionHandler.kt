@@ -1,8 +1,8 @@
 package echo.music.iad1tya.playback
 
 import android.content.Context
-import android.net.Uri
 import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.media3.common.Player
 import com.google.android.gms.cast.MediaError
 import com.google.android.gms.cast.MediaInfo
@@ -967,7 +967,7 @@ class CastConnectionHandler(
         metadata.album?.title?.let { putString(MediaMetadata.KEY_ALBUM_TITLE, it) }
         metadata.thumbnailUrl?.let { thumbUrl ->
           val highQualityUrl = thumbUrl.resize(1080, 1080)
-          addImage(WebImage(Uri.parse(highQualityUrl)))
+          addImage(WebImage(highQualityUrl.toUri()))
         }
       }
     return MediaInfo.Builder(streamUrl)

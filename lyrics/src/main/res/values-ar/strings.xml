@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_translation_failed">فشلت الترجمة</string>
+    <string name="ai_error_no_lyrics">لا توجد كلمات للترجمة</string>
+    <string name="ai_error_lyrics_empty">كلمات الأغنية فارغة</string>
+    <string name="ai_error_api_key_required">مفتاح API مطلوب</string>
+    <string name="ai_error_unknown">حدث خطأ غير معروف</string>
+    <string name="ai_error_language_required">اللغة المستهدفة مطلوبة</string>
+    <string name="ai_error_unexpected">نتيجة ترجمة غير متوقعة</string>
+</resources>

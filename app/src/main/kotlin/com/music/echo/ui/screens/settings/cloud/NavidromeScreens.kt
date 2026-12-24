@@ -8,8 +8,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,17 +21,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.music.echo.cloud.NavidromePlaylist
 import com.music.echo.cloud.NavidromeRepository
 import echo.music.iad1tya.R
+import echo.music.iad1tya.ui.component.LocalNetworkAccess
+import echo.music.iad1tya.utils.mediaServerUrl
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,12 +45,14 @@ fun NavidromeLoginScreen(
   val scope = rememberCoroutineScope()
   val focusManager = LocalFocusManager.current
 
+  val invalidServerMessage = stringResource(R.string.secure_media_server_required)
   var serverUrl by remember { mutableStateOf("") }
   var username by remember { mutableStateOf("") }
-  var password by remember { mutableStateOf("") }
+  val password = remember { TextFieldState() }
   var isPasswordVisible by remember { mutableStateOf(false) }
   var isLoading by remember { mutableStateOf(false) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
+  LaunchedEffect(password.text) { errorMessage = null }
 
   Scaffold(
     topBar = {
@@ -123,6 +127,7 @@ fun NavidromeLoginScreen(
         },
       )
 
+      LocalNetworkAccess()
       Row(
         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -130,10 +135,6 @@ fun NavidromeLoginScreen(
         SuggestionChip(
           onClick = { if (!serverUrl.startsWith("http")) serverUrl = "https://$serverUrl" },
           label = { Text("Add https://") },
-        )
-        SuggestionChip(
-          onClick = { if (!serverUrl.startsWith("http")) serverUrl = "http://$serverUrl" },
-          label = { Text("Add http://") },
         )
       }
 
@@ -157,21 +158,16 @@ fun NavidromeLoginScreen(
 
       Spacer(modifier = Modifier.height(12.dp))
 
-      OutlinedTextField(
-        value = password,
-        onValueChange = {
-          password = it
-          errorMessage = null
-        },
+      OutlinedSecureTextField(
+        state = password,
         label = { Text("Password") },
-        singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        visualTransformation =
-          if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+        textObfuscationMode =
+          if (isPasswordVisible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         keyboardOptions =
           KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        onKeyboardAction = { focusManager.clearFocus() },
         leadingIcon = {
           Icon(painterResource(R.drawable.lock), contentDescription = null)
         },
@@ -209,19 +205,20 @@ fun NavidromeLoginScreen(
 
       Button(
         onClick = {
-          if (serverUrl.isBlank() || username.isBlank() || password.isBlank()) {
+          if (serverUrl.isBlank() || username.isBlank() || password.text.isBlank()) {
             errorMessage = "Please enter server URL, username, and password."
             return@Button
           }
-          val normalizedUrl =
-            if (!serverUrl.startsWith("http://") && !serverUrl.startsWith("https://")) {
-              "https://$serverUrl"
-            } else serverUrl
+          val normalizedUrl = mediaServerUrl(serverUrl)
+          if (normalizedUrl == null) {
+            errorMessage = invalidServerMessage
+            return@Button
+          }
 
           isLoading = true
           errorMessage = null
           scope.launch {
-            val result = repository.login(normalizedUrl, username, password)
+            val result = repository.login(normalizedUrl, username, password.text.toString())
             isLoading = false
             result.fold(
               onSuccess = {

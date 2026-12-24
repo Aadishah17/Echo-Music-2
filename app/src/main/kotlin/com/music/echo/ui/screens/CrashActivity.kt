@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import echo.music.iad1tya.R
-import echo.music.iad1tya.ui.theme.echomusicTheme
+import echo.music.iad1tya.ui.theme.EchoMusicTheme
 import echo.music.iad1tya.utils.CrashHandler
 import java.io.File
 import java.text.SimpleDateFormat
@@ -56,7 +56,7 @@ class CrashActivity : ComponentActivity() {
 
     setContent {
       val darkTheme = isSystemInDarkTheme()
-      echomusicTheme(darkTheme = darkTheme) {
+      EchoMusicTheme(darkTheme = darkTheme) {
         CrashScreen(
           crashLog = crashLog,
           onClose = { finishAffinity() },

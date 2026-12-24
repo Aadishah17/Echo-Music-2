@@ -47,6 +47,7 @@ import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.component.NothingSectionHeader
 import echo.music.iad1tya.ui.component.NothingStatusPill
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
@@ -78,7 +79,7 @@ fun SettingDialoge(
   val (dismissDesktopBanner, onDismissDesktopBannerChange) =
     rememberPreference(DismissDesktopReleaseBannerKey, false)
 
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing

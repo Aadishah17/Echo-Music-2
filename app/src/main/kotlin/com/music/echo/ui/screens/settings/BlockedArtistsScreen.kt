@@ -93,7 +93,7 @@ fun BlockedArtistsScreen(navController: NavController) {
                 androidx.compose.material3.ListItemDefaults.colors(
                   containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 ),
-              headlineContent = { Text(name, style = MaterialTheme.typography.titleMedium) },
+              content = { Text(name, style = MaterialTheme.typography.titleMedium) },
               supportingContent = { Text("ID: $id", style = MaterialTheme.typography.bodySmall) },
               trailingContent = {
                 OutlinedButton(

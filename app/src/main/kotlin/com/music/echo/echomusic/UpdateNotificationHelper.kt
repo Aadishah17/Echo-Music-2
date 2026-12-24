@@ -21,15 +21,13 @@ object UpdateNotificationHelper {
   fun showUpdateNotification(context: Context, versionName: String) {
     val nm = context.getSystemService(NotificationManager::class.java)
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val channel =
-        NotificationChannel(
-          CHANNEL_ID,
-          context.getString(R.string.app_updates_title),
-          NotificationManager.IMPORTANCE_DEFAULT,
-        )
-      nm.createNotificationChannel(channel)
-    }
+    val channel =
+      NotificationChannel(
+        CHANNEL_ID,
+        context.getString(R.string.app_updates_title),
+        NotificationManager.IMPORTANCE_DEFAULT,
+      )
+    nm.createNotificationChannel(channel)
 
     val apkUrl = "https://echomusic.fun"
     val intent = Intent(Intent.ACTION_VIEW, apkUrl.toUri())
@@ -39,7 +37,7 @@ object UpdateNotificationHelper {
 
     val notif =
       NotificationCompat.Builder(context, CHANNEL_ID)
-        .setSmallIcon(R.drawable.ic_launcher_nobg)
+        .setSmallIcon(R.drawable.ic_stat_echo)
         .setContentTitle(context.getString(R.string.update_available_title))
         .setContentText(versionName)
         .setContentIntent(pending)

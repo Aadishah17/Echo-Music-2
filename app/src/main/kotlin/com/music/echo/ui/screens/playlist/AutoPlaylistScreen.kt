@@ -62,10 +62,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -633,7 +633,7 @@ private fun AutoPlaylistHeader(
           contentDescription = null,
           modifier =
             Modifier.then(
-                if (LocalConfiguration.current.screenWidthDp > 600) Modifier.size(300.dp)
+                if (LocalWindowInfo.current.containerDpSize.width > 600.dp) Modifier.size(300.dp)
                 else Modifier.fillMaxWidth().aspectRatio(1f),
               )
               .clip(coverShape)
@@ -844,10 +844,9 @@ private fun AutoPlaylistHeader(
 
       Spacer(Modifier.height(16.dp))
 
+      val trackCountText = pluralStringResource(R.plurals.n_song, songs.size, songs.size)
       val staticDescription =
-        remember(name, songs.size, likeLength) {
-          val trackCountText =
-            context.resources.getQuantityString(R.plurals.n_song, songs.size, songs.size)
+        remember(name, trackCountText, likeLength) {
           "$name is a personalized collection featuring $trackCountText.${
                 if (likeLength > 0) " Total listening time is ${makeTimeString(likeLength * 1000L)}." else ""
             } This playlist is automatically curated for your musical enjoyment."

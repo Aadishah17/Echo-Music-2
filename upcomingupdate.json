@@ -23,6 +23,11 @@
     "Launch intro: opening the app from its icon plays a short Echo logo intro with sound that fades into the app; tap or press back to skip it, and turn it off under Settings → Appearance → Launch intro. Its sound stays off while music plays or the phone is on silent"
   ],
   "bug_fixes": [
+    "TalkBack skips controls behind the expanded player. You can move songs up and down in an unlocked queue, and the mini-player leaves room for larger text.",
+    "On Android 17, Echo Connect and local server settings let you grant local network access when you need it.",
+    "Use HTTPS for Jellyfin and Navidrome servers and WSS for Listen Together. Plain HTTP and WS are limited to servers running on this device.",
+    "Audio export now supports 64-bit Android devices with 16 KiB memory pages.",
+    "An incomplete YouTube Music response can no longer clear local likes during sync.",
     "Echo Connect now keeps sign-in on each device and checks both devices before syncing or handing off playback. Update both apps and exchange the new pairing cards.",
     "Backup restore now checks the database path and rejects invalid SQLite headers and incomplete pages before replacing the music library.",
     "Audio exports stop notifying the service after it shuts down. Queue widgets and release-note links now use current Android APIs.",

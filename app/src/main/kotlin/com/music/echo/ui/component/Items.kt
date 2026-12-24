@@ -1320,13 +1320,13 @@ fun YouTubeGridItem(
 fun LocalSongsGrid(
   title: String,
   subtitle: String,
+  modifier: Modifier = Modifier,
   badges: @Composable RowScope.() -> Unit = {},
   thumbnailUrl: String?,
   isActive: Boolean = false,
   isPlaying: Boolean = false,
   fillMaxWidth: Boolean = false,
   forceCrop: Boolean = false,
-  modifier: Modifier = Modifier,
 ) =
   GridItem(
     title = title,
@@ -1352,13 +1352,13 @@ fun LocalSongsGrid(
 fun LocalArtistsGrid(
   title: String,
   subtitle: String,
+  modifier: Modifier = Modifier,
   badges: @Composable RowScope.() -> Unit = {},
   thumbnailUrl: String?,
   isActive: Boolean = false,
   isPlaying: Boolean = false,
   fillMaxWidth: Boolean = false,
   forceCrop: Boolean = false,
-  modifier: Modifier = Modifier,
 ) =
   GridItem(
     title = title,
@@ -1384,13 +1384,13 @@ fun LocalArtistsGrid(
 fun LocalAlbumsGrid(
   title: String,
   subtitle: String,
+  modifier: Modifier = Modifier,
   badges: @Composable RowScope.() -> Unit = {},
   thumbnailUrl: String?,
   isActive: Boolean = false,
   isPlaying: Boolean = false,
   fillMaxWidth: Boolean = false,
   forceCrop: Boolean = false,
-  modifier: Modifier = Modifier,
 ) =
   GridItem(
     title = title,

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.ui.platform.UriHandler
+import androidx.core.net.toUri
 import echo.music.iad1tya.R
 
 fun UriHandler.safeOpenUri(context: Context, uri: String) {
@@ -27,14 +28,14 @@ fun Context.safeOpenUri(url: String) {
   if (url.isBlank()) return
   try {
     val intent =
-      Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+      Intent(Intent.ACTION_VIEW, url.toUri()).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
     startActivity(intent)
   } catch (_: ActivityNotFoundException) {
     try {
       val chooser =
-        Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(url)), null).apply {
+        Intent.createChooser(Intent(Intent.ACTION_VIEW, url.toUri()), null).apply {
           addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
       startActivity(chooser)

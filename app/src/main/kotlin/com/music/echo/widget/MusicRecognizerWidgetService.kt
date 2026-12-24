@@ -16,6 +16,8 @@ import android.graphics.Shader
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -152,14 +154,13 @@ class MusicRecognizerWidgetService : Service() {
             val artPath =
               downloadAndCacheAlbumArt(result.result.coverArtHqUrl ?: result.result.coverArtUrl)
                 ?.absolutePath ?: ""
-            prefs
-              .edit()
-              .putInt(PREF_STATE, STATE_SUCCESS)
-              .putString(PREF_SONG_TITLE, result.result.title)
-              .putString(PREF_ARTIST_NAME, result.result.artist)
-              .putString(PREF_COVER_ART_PATH, artPath)
-              .putInt(PREF_PULSE_FRAME, 0)
-              .apply()
+            prefs.edit {
+              putInt(PREF_STATE, STATE_SUCCESS)
+              putString(PREF_SONG_TITLE, result.result.title)
+              putString(PREF_ARTIST_NAME, result.result.artist)
+              putString(PREF_COVER_ART_PATH, artPath)
+              putInt(PREF_PULSE_FRAME, 0)
+            }
             // Save to history so the result is persisted even if the user
             // never opens the recognition screen after seeing the widget result.
             try {
@@ -195,41 +196,37 @@ class MusicRecognizerWidgetService : Service() {
             }
           }
           is RecognitionStatus.NoMatch -> {
-            prefs
-              .edit()
-              .putInt(PREF_STATE, STATE_NO_MATCH)
-              .putString(PREF_ERROR_MESSAGE, result.message)
-              .putString(PREF_COVER_ART_PATH, "")
-              .putInt(PREF_PULSE_FRAME, 0)
-              .apply()
+            prefs.edit {
+              putInt(PREF_STATE, STATE_NO_MATCH)
+              putString(PREF_ERROR_MESSAGE, result.message)
+              putString(PREF_COVER_ART_PATH, "")
+              putInt(PREF_PULSE_FRAME, 0)
+            }
           }
           is RecognitionStatus.Error -> {
-            prefs
-              .edit()
-              .putInt(PREF_STATE, STATE_ERROR)
-              .putString(PREF_ERROR_MESSAGE, result.message)
-              .putString(PREF_COVER_ART_PATH, "")
-              .putInt(PREF_PULSE_FRAME, 0)
-              .apply()
+            prefs.edit {
+              putInt(PREF_STATE, STATE_ERROR)
+              putString(PREF_ERROR_MESSAGE, result.message)
+              putString(PREF_COVER_ART_PATH, "")
+              putInt(PREF_PULSE_FRAME, 0)
+            }
           }
           else -> {
-            prefs
-              .edit()
-              .putInt(PREF_STATE, STATE_IDLE)
-              .putString(PREF_COVER_ART_PATH, "")
-              .putInt(PREF_PULSE_FRAME, 0)
-              .apply()
+            prefs.edit {
+              putInt(PREF_STATE, STATE_IDLE)
+              putString(PREF_COVER_ART_PATH, "")
+              putInt(PREF_PULSE_FRAME, 0)
+            }
           }
         }
       } catch (e: Exception) {
         pulseJob?.cancel()
-        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-          .edit()
-          .putInt(PREF_STATE, STATE_ERROR)
-          .putString(PREF_ERROR_MESSAGE, e.message ?: getString(R.string.widget_recognizer_error))
-          .putString(PREF_COVER_ART_PATH, "")
-          .putInt(PREF_PULSE_FRAME, 0)
-          .apply()
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+          putInt(PREF_STATE, STATE_ERROR)
+          putString(PREF_ERROR_MESSAGE, e.message ?: getString(R.string.widget_recognizer_error))
+          putString(PREF_COVER_ART_PATH, "")
+          putInt(PREF_PULSE_FRAME, 0)
+        }
       } finally {
         updateAllWidgets()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -271,7 +268,7 @@ class MusicRecognizerWidgetService : Service() {
     val xOff = (bitmap.width - size) / 2
     val yOff = (bitmap.height - size) / 2
     val square = Bitmap.createBitmap(bitmap, xOff, yOff, size, size)
-    val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val output = createBitmap(size, size)
     val canvas = Canvas(output)
     val paint =
       Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
@@ -300,14 +297,13 @@ class MusicRecognizerWidgetService : Service() {
   }
 
   private fun saveState(state: Int) {
-    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putInt(PREF_STATE, state).apply()
+    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit { putInt(PREF_STATE, state) }
   }
 
   private fun savePulseFrame(frame: Int) {
-    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-      .edit()
-      .putInt(PREF_PULSE_FRAME, frame)
-      .apply()
+    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+      putInt(PREF_PULSE_FRAME, frame)
+    }
   }
 
   private fun updateAllWidgets() {

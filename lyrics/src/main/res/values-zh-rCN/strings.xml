@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">需要 API 密钥</string>
+    <string name="ai_error_no_lyrics">没有可翻译的歌词</string>
+    <string name="ai_error_lyrics_empty">无歌词</string>
+    <string name="ai_error_language_required">请选择目标语言</string>
+    <string name="ai_error_unexpected">翻译出现意外错误</string>
+    <string name="ai_error_unknown">发生未知错误</string>
+    <string name="ai_error_translation_failed">翻译失败</string>
+</resources>

@@ -72,9 +72,9 @@ fun CanvasArtworkPlayer(
   primaryUrl: String?,
   fallbackUrl: String?,
   isPlaying: Boolean,
+  modifier: Modifier = Modifier,
   clipStartMs: Long? = null,
   clipEndMs: Long? = null,
-  modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
   val primary = primaryUrl?.takeIf { it.isNotBlank() }

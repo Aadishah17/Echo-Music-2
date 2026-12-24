@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Environment
+import androidx.core.content.edit
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -167,7 +168,7 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
           if (runNumber != null) {
             val sharedPreferences =
               context.getSharedPreferences("update_settings", Context.MODE_PRIVATE)
-            sharedPreferences.edit().putInt("last_installed_nightly_run", runNumber).apply()
+            sharedPreferences.edit { putInt("last_installed_nightly_run", runNumber) }
           }
         }
 

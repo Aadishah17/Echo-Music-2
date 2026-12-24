@@ -71,6 +71,7 @@ import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberPreference
 
@@ -180,10 +181,13 @@ fun TransitionsSettings(navController: NavController, scrollBehavior: TopAppBarS
                       )
                     )
                     Slider(
-                      value = crossfadeDuration,
+                      state =
+                        rememberControlledSliderState(
+                          crossfadeDuration,
+                          1f..15f,
+                          steps = 13,
+                        ),
                       onValueChange = onCrossfadeDurationChange,
-                      valueRange = 1f..15f,
-                      steps = 13,
                     )
                   }
                 },

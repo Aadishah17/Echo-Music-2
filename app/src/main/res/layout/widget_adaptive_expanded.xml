@@ -9,6 +9,7 @@
 
     <!-- Top Player Header -->
     <LinearLayout
+        android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -71,6 +72,7 @@
 
             <!-- Control Bar (Shuffle, Prev, Play/Pause, Next, Repeat) -->
             <LinearLayout
+                android:baselineAligned="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
@@ -80,8 +82,9 @@
                 <!-- Shuffle Button -->
                 <FrameLayout
                     android:id="@+id/widget_shuffle_button"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp">
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="32dp">
 
                     <ImageView
                         android:id="@+id/widget_shuffle_icon"
@@ -90,19 +93,16 @@
                         android:layout_gravity="center"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_widget_shuffle_off"
-                        android:contentDescription="@string/shuffle_playlist_first" />
+                        android:contentDescription="@string/shuffle" />
                 </FrameLayout>
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
 
                 <!-- Previous Button -->
                 <FrameLayout
                     android:id="@+id/widget_prev_button"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp">
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="32dp">
 
                     <ImageView
                         android:layout_width="20dp"
@@ -113,15 +113,12 @@
                         android:contentDescription="@string/previous" />
                 </FrameLayout>
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
 
                 <!-- Play/Pause Button -->
                 <FrameLayout
                     android:id="@+id/widget_play_pause_button"
-                    android:layout_width="32dp"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="32dp">
 
                     <ImageView
@@ -134,16 +131,13 @@
                         android:contentDescription="@string/play_pause" />
                 </FrameLayout>
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
 
                 <!-- Next Button -->
                 <FrameLayout
                     android:id="@+id/widget_next_button"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp">
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="32dp">
 
                     <ImageView
                         android:layout_width="20dp"
@@ -154,16 +148,13 @@
                         android:contentDescription="@string/next" />
                 </FrameLayout>
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
 
                 <!-- Repeat Button -->
                 <FrameLayout
                     android:id="@+id/widget_repeat_button"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp">
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="32dp">
 
                     <ImageView
                         android:id="@+id/widget_repeat_icon"
@@ -172,7 +163,7 @@
                         android:layout_gravity="center"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_widget_repeat_off"
-                        android:contentDescription="@string/remember_shuffle_and_repeat" />
+                        android:contentDescription="@string/repeat" />
                 </FrameLayout>
             </LinearLayout>
         </LinearLayout>

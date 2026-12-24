@@ -44,7 +44,7 @@ import kotlin.math.sin
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun echomusicLyricsLine(
+fun EchoMusicLyricsLine(
   entry: LyricsEntry,
   nextEntryTime: Long?,
   effectivePlaybackPosition: Long,

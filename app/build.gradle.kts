@@ -30,15 +30,63 @@ if (hasGoogleServicesConfig) {
   apply(plugin = "com.google.firebase.crashlytics")
 }
 
+// The 16 KiB build of FFmpegKit 6.0 lacks 32-bit x86. Extract just that ABI from
+// the previous audio build, without adding its classes or its 4 KiB arm64/x86_64 libraries.
+val ffmpegX86 = configurations.create("ffmpegX86") {
+  isCanBeConsumed = false
+  isTransitive = false
+}
+
+abstract class ExtractFfmpegX86 : DefaultTask() {
+  @get:InputFile
+  @get:PathSensitive(PathSensitivity.NONE)
+  abstract val archive: RegularFileProperty
+  @get:OutputDirectory abstract val output: DirectoryProperty
+  @get:Inject abstract val archives: ArchiveOperations
+  @get:Inject abstract val files: FileSystemOperations
+
+  @TaskAction
+  fun extract() {
+    files.sync {
+      from(archives.zipTree(archive)) {
+        include("jni/x86/*.so")
+        eachFile { path = path.removePrefix("jni/") }
+        includeEmptyDirs = false
+      }
+      into(output)
+    }
+  }
+}
+
+androidComponents {
+  onVariants { variant ->
+    if (variant.productFlavors.any { it.second == "universal" || it.second == "x86" }) {
+      val extract = tasks.register<ExtractFfmpegX86>(
+        "extract${variant.name.replaceFirstChar { it.uppercase() }}FfmpegX86",
+      ) {
+        archive.set(layout.file(ffmpegX86.elements.map { it.single().asFile }))
+      }
+      variant.sources.jniLibs?.addGeneratedSourceDirectory(extract, ExtractFfmpegX86::output)
+    }
+  }
+}
+
 android {
   namespace = "echo.music.iad1tya"
-  compileSdk = 37
+  compileSdk { version = release(37) { minorApiLevel = 1 } }
   ndkVersion = "28.2.13676358"
+
+  // Users can switch languages in the app, including when offline.
+  bundle {
+    language {
+      enableSplit = false
+    }
+  }
 
   defaultConfig {
     applicationId = vivoIslandPackage ?: "echo.music.iad1tya"
     minSdk = 26
-    targetSdk = 36
+    targetSdk = 37
     versionCode = 173
     versionName = "1.4.12"
 
@@ -252,7 +300,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
-  implementation("nl.dionsegijn:konfetti-compose:2.2.0")
+  implementation(libs.konfetti.compose)
 
   implementation(project(":core"))
   implementation(project(":playback"))
@@ -261,9 +309,9 @@ dependencies {
   implementation(project(":usbaudio"))
 
   // Firebase - GMS flavor only (excluded from F-Droid / FOSS builds)
-  "gmsImplementation"(platform("com.google.firebase:firebase-bom:35.3.0"))
-  "gmsImplementation"("com.google.firebase:firebase-analytics")
-  "gmsImplementation"("com.google.firebase:firebase-crashlytics")
+  "gmsImplementation"(platform(libs.firebase.bom))
+  "gmsImplementation"(libs.firebase.analytics)
+  "gmsImplementation"(libs.firebase.crashlytics)
 
   // GMS Location Services for high-accuracy weather AI context
   "gmsImplementation"(libs.play.services.location)
@@ -313,7 +361,7 @@ dependencies {
   implementation(libs.media3.ui)
   implementation(libs.media3.okhttp)
   implementation(libs.media3.cronet)
-  implementation("com.google.android.gms:play-services-cronet:18.0.1")
+  implementation(libs.play.services.cronet)
 
   // Google Cast - only included in GMS flavor (not available in F-Droid/FOSS builds)
   "gmsImplementation"(libs.mediarouter)
@@ -329,11 +377,11 @@ dependencies {
 
   implementation(libs.hilt)
   ksp(libs.hilt.compiler)
-  ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
-  annotationProcessor("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
+  ksp(libs.kotlin.metadata.jvm)
+  annotationProcessor(libs.kotlin.metadata.jvm)
 
   implementation(project(":innertube"))
-  implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.7.0")
+  implementation(libs.innertubex)
 
   implementation(project(":lyrics"))
   implementation(project(":kugou"))
@@ -364,13 +412,15 @@ dependencies {
   implementation(libs.timber)
   implementation(libs.smoothCorner)
   implementation(libs.lottie.compose)
-  implementation("androidx.compose.material:material-icons-extended:1.7.8")
+  implementation(libs.compose.material.icons.extended)
   implementation(libs.work.runtime.ktx)
   implementation(libs.androidx.core.remoteviews)
   implementation(libs.androidx.core.splashscreen)
+  implementation(libs.androidx.exifinterface)
   implementation(libs.ffmpeg.kit.audio)
-  implementation("io.github.dokar3:quickjs-kt-android:1.0.14")
-  implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
+  ffmpegX86(libs.ffmpeg.x86)
+  implementation(libs.quickjs.android)
+  implementation(libs.onnxruntime.android)
 
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)

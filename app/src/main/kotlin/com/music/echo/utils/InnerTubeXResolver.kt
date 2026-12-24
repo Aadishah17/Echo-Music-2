@@ -3,6 +3,7 @@ package echo.music.iad1tya.utils
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
+import androidx.core.content.edit
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeLogLevel
 import com.metrolist.innertubex.InnerTubeLogger
@@ -96,7 +97,7 @@ object InnerTubeXResolver {
         .onFailure { if (it is CancellationException) throw it }
         .onFailure { Timber.tag(TAG).w("InnerTubeX warm-up failed: ${it.message}") }
         .onSuccess {
-          Timber.tag(TAG).d(TAG, "InnerTubeX warmed in ${SystemClock.elapsedRealtime() - start}ms")
+          Timber.tag(TAG).d("InnerTubeX warmed in %dms", SystemClock.elapsedRealtime() - start)
         }
     }
   }
@@ -196,25 +197,25 @@ object InnerTubeXResolver {
       override var cachedJson: String
         get() = prefs?.getString("json", "").orEmpty()
         set(value) {
-          prefs?.edit()?.putString("json", value)?.apply()
+          prefs?.edit { putString("json", value) }
         }
 
       override var cachedAtMs: Long
         get() = prefs?.getLong("cached_at_ms", 0L) ?: 0L
         set(value) {
-          prefs?.edit()?.putLong("cached_at_ms", value)?.apply()
+          prefs?.edit { putLong("cached_at_ms", value) }
         }
 
       override var cachedSourceUrl: String
         get() = prefs?.getString("source_url", "").orEmpty()
         set(value) {
-          prefs?.edit()?.putString("source_url", value)?.apply()
+          prefs?.edit { putString("source_url", value) }
         }
 
       override var cachedEtag: String
         get() = prefs?.getString("etag", "").orEmpty()
         set(value) {
-          prefs?.edit()?.putString("etag", value)?.apply()
+          prefs?.edit { putString("etag", value) }
         }
     }
 

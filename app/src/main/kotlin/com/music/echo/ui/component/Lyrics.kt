@@ -66,6 +66,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -87,6 +88,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -201,6 +203,7 @@ fun Lyrics(
   val density = LocalDensity.current
   val hapticFeedback = LocalHapticFeedback.current
   val context = LocalContext.current
+  val resources = LocalResources.current
   val configuration = LocalWindowInfo.current
   val listenTogetherManager = LocalListenTogetherManager.current
   val isGuest = listenTogetherManager?.isGuestPlaybackRestricted == true
@@ -508,7 +511,7 @@ fun Lyrics(
           database = database,
         )
       } else if (!hasRequiredKey) {
-        Toast.makeText(context, context.getString(R.string.ai_api_key_required), Toast.LENGTH_SHORT)
+        Toast.makeText(context, resources.getString(R.string.ai_api_key_required), Toast.LENGTH_SHORT)
           .show()
       }
     }
@@ -561,7 +564,7 @@ fun Lyrics(
 
   val lazyListState = rememberLazyListState()
   var isAutoScrollEnabled by rememberSaveable { mutableStateOf(true) }
-  var lastManualScrollTime by remember { mutableStateOf(0L) }
+  var lastManualScrollTime by remember { mutableLongStateOf(0L) }
 
   LaunchedEffect(
     isAutoScrollEnabled,
@@ -595,7 +598,7 @@ fun Lyrics(
     if (showMaxSelectionToast) {
       Toast.makeText(
           context,
-          context.getString(R.string.max_selection_limit, maxSelectionLimit),
+          resources.getString(R.string.max_selection_limit, maxSelectionLimit),
           Toast.LENGTH_SHORT,
         )
         .show()
@@ -1197,7 +1200,7 @@ fun Lyrics(
                     )
                   }
                 context.startActivity(
-                  Intent.createChooser(shareIntent, context.getString(R.string.share_lyrics)),
+                  Intent.createChooser(shareIntent, resources.getString(R.string.share_lyrics)),
                 )
                 showShareDialog = false
               },
@@ -1270,7 +1273,7 @@ fun Lyrics(
       var previewBackgroundStyle by remember { mutableStateOf(LyricsBackgroundStyle.SOLID) }
       var previewAspectRatio by remember { mutableStateOf(LyricsImageAspectRatio.SQUARE) }
       var previewAlignment by remember { mutableStateOf(lyricsTextPosition) }
-      var previewFontScale by remember { mutableStateOf(1f) }
+      var previewFontScale by remember { mutableFloatStateOf(1f) }
       var previewExtraBold by remember { mutableStateOf(true) }
       var previewShowCoverArt by remember { mutableStateOf(true) }
       var previewShowBranding by remember { mutableStateOf(true) }
@@ -1716,7 +1719,7 @@ fun Lyrics(
                       } catch (e: Exception) {
                         Toast.makeText(
                             context,
-                            context.getString(R.string.failed_to_create_image, e.message),
+                            resources.getString(R.string.failed_to_create_image, e.message),
                             Toast.LENGTH_SHORT,
                           )
                           .show()
@@ -1774,13 +1777,13 @@ fun Lyrics(
                         context.startActivity(
                           Intent.createChooser(
                             shareIntent,
-                            context.getString(R.string.share_lyrics),
+                            resources.getString(R.string.share_lyrics),
                           ),
                         )
                       } catch (e: Exception) {
                         Toast.makeText(
                             context,
-                            context.getString(R.string.failed_to_create_image, e.message),
+                            resources.getString(R.string.failed_to_create_image, e.message),
                             Toast.LENGTH_SHORT,
                           )
                           .show()

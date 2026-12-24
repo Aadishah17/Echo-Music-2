@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">API কী আবশ্যক</string>
+    <string name="ai_error_no_lyrics">অনুবাদ করার মতো কোনো লিরিক্স নেই</string>
+    <string name="ai_error_lyrics_empty">লিরিক্স খালি</string>
+    <string name="ai_error_language_required">টার্গেট ভাষা আবশ্যক</string>
+    <string name="ai_error_unexpected">অপ্রত্যাশিত অনুবাদের ফলাফল</string>
+    <string name="ai_error_unknown">একটি অজানা ত্রুটি ঘটেছে</string>
+    <string name="ai_error_translation_failed">অনুবাদ ব্যর্থ হয়েছে</string>
+</resources>

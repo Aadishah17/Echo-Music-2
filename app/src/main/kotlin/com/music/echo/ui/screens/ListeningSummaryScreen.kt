@@ -195,7 +195,7 @@ fun ListeningSummaryScreen(
                     .map { DayUsageData(it, 0L, 0L, 0L, 0L, 0L) }
                 },
               todayIndex =
-                if (viewModel.weekOffset.value == 0) java.time.LocalDate.now().dayOfWeek.value - 1
+                if (weekOffset == 0) java.time.LocalDate.now().dayOfWeek.value - 1
                 else -1,
               onDayClick = { timestamp: Long ->
                 if (timestamp > 0L) {

@@ -13,6 +13,7 @@ import android.media.session.PlaybackState
 import android.media.VolumeProvider
 import android.hardware.input.InputManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -45,6 +46,7 @@ internal class ScreenOffVolumeKeyController(
   private val audioManager: AudioManager,
   private val isPlaybackRequested: () -> Boolean,
   private val onPlayRequested: () -> Unit,
+  private val onPlayFromSearchRequested: (String?, Bundle?) -> Unit,
   private val onPauseRequested: () -> Unit,
   private val onNextTrack: () -> Unit,
   private val onPreviousTrack: () -> Unit,
@@ -123,6 +125,11 @@ internal class ScreenOffVolumeKeyController(
           override fun onPlay() {
             cancelPendingPlayPauseToggle()
             onPlayRequested()
+          }
+
+          override fun onPlayFromSearch(query: String?, extras: Bundle?) {
+            cancelPendingPlayPauseToggle()
+            onPlayFromSearchRequested(query, extras)
           }
 
           override fun onPause() {
@@ -423,6 +430,7 @@ internal class ScreenOffVolumeKeyController(
     PlaybackState.Builder()
       .setActions(
         PlaybackState.ACTION_PLAY or
+          PlaybackState.ACTION_PLAY_FROM_SEARCH or
           PlaybackState.ACTION_PAUSE or
           PlaybackState.ACTION_SKIP_TO_NEXT or
           PlaybackState.ACTION_SKIP_TO_PREVIOUS or

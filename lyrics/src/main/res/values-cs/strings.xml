@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_translation_failed">Překlad selhal</string>
+    <string name="ai_error_no_lyrics">Žádné texty k překladu</string>
+    <string name="ai_error_lyrics_empty">Texty jsou prázdné</string>
+    <string name="ai_error_api_key_required">Je vyžadován klíč API</string>
+    <string name="ai_error_unknown">Došlo k neznámé chybě</string>
+    <string name="ai_error_language_required">Je vyžadován cílový jazyk</string>
+    <string name="ai_error_unexpected">Neočekávaný výsledek překladu</string>
+</resources>

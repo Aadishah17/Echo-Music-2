@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">จำเป็นต้องระบุ API Key</string>
+    <string name="ai_error_no_lyrics">ไม่มีเนื้อเพลงให้แปล</string>
+    <string name="ai_error_lyrics_empty">เนื้อเพลงว่างเปล่า</string>
+    <string name="ai_error_language_required">จำเป็นต้องระบุภาษาปลายทาง</string>
+    <string name="ai_error_unexpected">ผลลัพธ์การแปลไม่ถูกต้องตามที่คาดไว้</string>
+    <string name="ai_error_unknown">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string name="ai_error_translation_failed">การแปลล้มเหลว</string>
+</resources>

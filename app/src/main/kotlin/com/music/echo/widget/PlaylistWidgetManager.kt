@@ -16,6 +16,8 @@ import android.graphics.Shader
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.createBitmap
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -547,7 +549,7 @@ constructor(
     val xOffset = (bitmap.width - size) / 2
     val yOffset = (bitmap.height - size) / 2
     val squareBitmap = Bitmap.createBitmap(bitmap, xOffset, yOffset, size, size)
-    val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val output = createBitmap(size, size)
     val canvas = Canvas(output)
     val paint =
       Paint().apply {
@@ -574,7 +576,7 @@ constructor(
     }
 
     val size = 300
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(size, size)
     val canvas = Canvas(bitmap)
     val background =
       Paint().apply {
@@ -590,7 +592,7 @@ constructor(
     val rect = RectF(0f, 0f, size.toFloat(), size.toFloat())
     canvas.drawRoundRect(rect, cornerRadius, cornerRadius, background)
 
-    val icon = context.getDrawable(item.fallbackIconRes)?.mutate()
+    val icon = AppCompatResources.getDrawable(context, item.fallbackIconRes)?.mutate()
     icon?.setTint(Color.WHITE)
     val iconSize = 128
     val iconOffset = (size - iconSize) / 2
@@ -609,7 +611,7 @@ constructor(
 
     val drawable = context.packageManager.getApplicationIcon(context.packageName)
     val size = 300
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(size, size)
     val canvas = Canvas(bitmap)
     drawable.setBounds(0, 0, size, size)
     drawable.draw(canvas)

@@ -4,7 +4,7 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.Context
+import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.PowerManager
@@ -27,6 +27,7 @@ import echo.music.iad1tya.constants.ListenTogetherUserIdKey
 import echo.music.iad1tya.utils.NetworkConnectivityObserver
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.get
+import echo.music.iad1tya.utils.isAllowedSocketUrl
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
@@ -143,7 +144,7 @@ sealed class ListenTogetherEvent {
 }
 
 @Singleton
-class ListenTogetherClient @Inject constructor(private val context: Context) {
+class ListenTogetherClient @Inject constructor(private val context: Application) {
   companion object {
     private const val TAG = "ListenTogether"
     private val DEFAULT_SERVER_URL = ListenTogetherServers.defaultServerUrl
@@ -436,7 +437,12 @@ class ListenTogetherClient @Inject constructor(private val context: Context) {
 
     _connectionState.value = ConnectionState.CONNECTING
     val serverUrl = getServerUrl()
-    log(LogLevel.INFO, "Connecting to server", serverUrl)
+    if (!isAllowedSocketUrl(serverUrl)) {
+      _connectionState.value = ConnectionState.ERROR
+      _events.tryEmit(ListenTogetherEvent.ConnectionError(context.getString(R.string.secure_socket_required)))
+      return
+    }
+    log(LogLevel.INFO, "Connecting to server")
 
     codec.format = MessageFormat.JSON
     codec.compressionEnabled = false

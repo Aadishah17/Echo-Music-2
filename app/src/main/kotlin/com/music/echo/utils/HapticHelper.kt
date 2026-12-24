@@ -75,13 +75,19 @@ class HapticHelper(
       when (type) {
         HapticType.CLICK -> Triple(12L, 110, HapticFeedbackConstants.KEYBOARD_TAP)
         HapticType.LONG_PRESS -> Triple(35L, 200, HapticFeedbackConstants.LONG_PRESS)
-        HapticType.SCROLL_EDGE -> Triple(18L, 140, HapticFeedbackConstants.CONFIRM)
+        HapticType.SCROLL_EDGE ->
+          Triple(
+            18L,
+            140,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
+            else HapticFeedbackConstants.CLOCK_TICK,
+          )
         HapticType.SLIDER_TICK -> Triple(8L, 80, HapticFeedbackConstants.CLOCK_TICK)
       }
 
     val scaledAmplitude = (baseAmplitude * intensity.scaleFactor).toInt().coerceIn(1, 255)
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && vibrator?.hasVibrator() == true) {
+    if (vibrator?.hasVibrator() == true) {
       try {
         vibrator?.vibrate(VibrationEffect.createOneShot(durationMs, scaledAmplitude))
         return

@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
@@ -90,6 +91,7 @@ fun LyricsMenu(
   viewModel: LyricsMenuViewModel = hiltViewModel(),
 ) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val database = LocalDatabase.current
 
   val openRouterApiKey by rememberPreference(OpenRouterApiKey, "")
@@ -202,7 +204,7 @@ fun LyricsMenu(
             if (!isNetworkAvailable) {
               Toast.makeText(
                   context,
-                  context.getString(R.string.error_no_internet),
+                  resources.getString(R.string.error_no_internet),
                   Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -327,7 +329,7 @@ fun LyricsMenu(
       if (!isLoading && results.isEmpty()) {
         item {
           Text(
-            text = context.getString(R.string.lyrics_not_found),
+            text = stringResource(R.string.lyrics_not_found),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
           )

@@ -1,6 +1,5 @@
 package echo.music.iad1tya.echomusic.commitscreen
 
-import android.util.Log
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +66,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import timber.log.Timber
 
 data class CommitData(
   val sha: String,
@@ -151,7 +151,7 @@ fun CommitScreen(navController: NavController, scrollBehavior: TopAppBarScrollBe
           hasError = false
         }
       } catch (e: Exception) {
-        Log.e("CommitScreen", "Error fetching commits: ${e.message}")
+        Timber.tag("CommitScreen").e(e, "Error fetching commits")
         withContext(Dispatchers.Main) {
           hasError = true
           isLoading = false

@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.Dialog
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import kotlinx.coroutines.delay
 import echo.music.iad1tya.ui.component.PlayerLivePreview
 import echo.music.iad1tya.ui.component.PlayerLivePreviewCard
@@ -673,8 +676,7 @@ fun AppearanceSettings(
               contentAlignment = Alignment.Center,
             ) {
               Slider(
-                value = 0.35f,
-                valueRange = 0f..1f,
+                state = rememberSliderState(value = 0.35f),
                 onValueChange = {},
                 colors = sliderPreviewColors,
                 enabled = false,
@@ -832,8 +834,7 @@ fun AppearanceSettings(
               contentAlignment = Alignment.Center,
             ) {
               Slider(
-                value = 0.65f,
-                valueRange = 0f..1f,
+                state = rememberSliderState(value = 0.65f),
                 onValueChange = {},
                 thumb = { Spacer(modifier = Modifier.size(0.dp)) },
                 track = { sliderState ->
@@ -1123,9 +1124,8 @@ fun AppearanceSettings(
             )
 
             Slider(
-              value = tempSensitivity,
+              state = rememberControlledSliderState(tempSensitivity),
               onValueChange = { tempSensitivity = it },
-              valueRange = 0f..1f,
               modifier = Modifier.fillMaxWidth(),
             )
           }
@@ -2264,7 +2264,7 @@ fun AppearanceSettings(
 
   if (showEnlargedPreview) {
     Dialog(onDismissRequest = { showEnlargedPreview = false }) {
-      val screenHeightDp = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+      val screenHeightDp = LocalWindowInfo.current.containerDpSize.height.value
       PlayerLivePreview(
         state = previewState,
         highlightedPart = null,

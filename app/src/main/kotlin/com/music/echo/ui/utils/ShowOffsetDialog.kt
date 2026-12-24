@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.R
 import echo.music.iad1tya.db.entities.SongEntity
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import kotlinx.coroutines.FlowPreview
 
 @OptIn(FlowPreview::class)
@@ -186,14 +187,12 @@ fun ShowOffsetDialog(songProvider: () -> SongEntity?) {
       }
 
       Slider(
-        value = lyricsOffset.toFloat(),
+        state = rememberControlledSliderState(lyricsOffset.toFloat(), -3000f..3000f, steps = 59),
         onValueChange = { newValue ->
           val rounded = (newValue / 100).toInt() * 100
           lyricsOffset = rounded
           textFieldValue = rounded.toString()
         },
-        valueRange = -3000f..3000f,
-        steps = 59,
         modifier = Modifier.weight(1f),
       )
 

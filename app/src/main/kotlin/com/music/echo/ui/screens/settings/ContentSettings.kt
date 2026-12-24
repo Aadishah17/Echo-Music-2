@@ -25,6 +25,7 @@ import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -127,6 +128,7 @@ import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.component.PlaybackLogsDialog
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.screens.search.suggestions.SuggestionRegionSheet
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.PlaybackLogManager
@@ -606,10 +608,8 @@ fun ContentSettings(
         ) {
           Text(tempLength.toInt().toString())
           Slider(
-            value = tempLength,
+            state = rememberControlledSliderState(tempLength, 1f..100f, steps = 98),
             onValueChange = { tempLength = it },
-            valueRange = 1f..100f,
-            steps = 98,
           )
         }
       },

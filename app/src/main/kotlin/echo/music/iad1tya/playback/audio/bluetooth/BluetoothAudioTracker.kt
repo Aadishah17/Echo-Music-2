@@ -13,12 +13,12 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.Parcelable
 import android.os.SystemClock
-import android.util.Log
 import androidx.core.content.IntentCompat
 import java.lang.reflect.Method
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import timber.log.Timber
 
 /**
  * Realtime telemetry model capturing actual negotiated Bluetooth A2DP codec and transport state.
@@ -84,6 +84,10 @@ class BluetoothAudioTracker(private val context: Context) {
 
   private var a2dpProfile: BluetoothA2dp? = null
   private var isReceiverRegistered: Boolean = false
+
+  @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT)
+  private fun BluetoothDevice.displayName(): String? =
+    name ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) alias else null
 
   private fun hasBluetoothConnectPermission(): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -165,14 +169,14 @@ class BluetoothAudioTracker(private val context: Context) {
         }
         isReceiverRegistered = true
       } catch (e: Throwable) {
-        Log.w(TAG, "Failed to register Bluetooth receiver", e)
+        Timber.tag(TAG).w(e, "Failed to register Bluetooth receiver")
       }
     }
 
     try {
       adapter?.getProfileProxy(context, profileListener, BluetoothProfile.A2DP)
     } catch (e: Throwable) {
-      Log.w(TAG, "Failed to bind A2DP profile proxy", e)
+      Timber.tag(TAG).w(e, "Failed to bind A2DP profile proxy")
     }
 
     if (a2dpProfile != null) {
@@ -245,7 +249,7 @@ class BluetoothAudioTracker(private val context: Context) {
       val deviceName =
         try {
           @SuppressLint("MissingPermission")
-          activeDevice.name ?: activeDevice.alias ?: "Bluetooth Device"
+          activeDevice.displayName() ?: "Bluetooth Device"
         } catch (_: Throwable) {
           "Bluetooth Device"
         }
@@ -277,7 +281,7 @@ class BluetoothAudioTracker(private val context: Context) {
           lastUpdatedMs = SystemClock.elapsedRealtime(),
         )
     } catch (e: Throwable) {
-      Log.d(TAG, "Error refreshing A2DP device status: ${e.message}")
+      Timber.tag(TAG).d(e, "Error refreshing A2DP device status")
     }
   }
 
@@ -292,7 +296,7 @@ class BluetoothAudioTracker(private val context: Context) {
           )
         try {
           @SuppressLint("MissingPermission")
-          device?.name ?: device?.alias ?: _telemetry.value.deviceName ?: "Bluetooth Device"
+          device?.displayName() ?: _telemetry.value.deviceName ?: "Bluetooth Device"
         } catch (_: Throwable) {
           _telemetry.value.deviceName ?: "Bluetooth Device"
         }
@@ -343,7 +347,7 @@ class BluetoothAudioTracker(private val context: Context) {
         parseCodecConfigReflective(codecConfig, deviceName)
       }
     } catch (e: Throwable) {
-      Log.d(TAG, "Failed to parse BluetoothCodecStatus: ${e.message}")
+      Timber.tag(TAG).d(e, "Failed to parse BluetoothCodecStatus")
       null
     }
   }

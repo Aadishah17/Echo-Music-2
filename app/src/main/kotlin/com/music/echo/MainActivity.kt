@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
-import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -95,9 +94,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -172,7 +173,7 @@ import echo.music.iad1tya.constants.LiquidGlassVibrancyKey
 import echo.music.iad1tya.constants.ListenTogetherInTopBarKey
 import echo.music.iad1tya.constants.ListenTogetherUsernameKey
 import echo.music.iad1tya.constants.MiniPlayerBottomSpacing
-import echo.music.iad1tya.constants.MiniPlayerHeight
+import echo.music.iad1tya.ui.player.miniPlayerContentHeight
 import echo.music.iad1tya.constants.MusicFlowEnabledKey
 import echo.music.iad1tya.constants.NavigationBarAnimationSpec
 import echo.music.iad1tya.constants.NavigationBarHeight
@@ -225,7 +226,7 @@ import echo.music.iad1tya.ui.theme.ColorSaver
 import echo.music.iad1tya.ui.theme.DefaultThemeColor
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
-import echo.music.iad1tya.ui.theme.echomusicTheme
+import echo.music.iad1tya.ui.theme.EchoMusicTheme
 import echo.music.iad1tya.ui.theme.extractThemeColor
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
@@ -354,6 +355,7 @@ class MainActivity : ComponentActivity() {
 
   override fun onStart() {
     super.onStart()
+    echo.music.iad1tya.lansync.LanSyncManager.getInstance(this).refreshNetworkAccess()
 
     if (!launchIntroShowing) requestNotificationPermission()
 
@@ -568,7 +570,7 @@ class MainActivity : ComponentActivity() {
 
     setContent {
       Box(modifier = Modifier.fillMaxSize()) {
-        echomusicApp(
+        EchoMusicApp(
           playerConnection = playerConnection,
           database = database,
           downloadUtil = downloadUtil,
@@ -595,7 +597,7 @@ class MainActivity : ComponentActivity() {
   @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
   @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
   @Composable
-  private fun echomusicApp(
+  private fun EchoMusicApp(
     playerConnection: PlayerConnection?,
     database: MusicDatabase,
     downloadUtil: DownloadUtil,
@@ -608,6 +610,7 @@ class MainActivity : ComponentActivity() {
         ?: remember { mutableStateOf(false) }
     val enableHighRefreshRate by rememberPreference(EnableHighRefreshRateKey, defaultValue = true)
     val context = LocalContext.current
+    val resources = LocalResources.current
     var showUpdateDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
     var availableUpdateVersion by remember { androidx.compose.runtime.mutableStateOf("") }
     var availableUpdateChangelog by remember {
@@ -661,10 +664,10 @@ class MainActivity : ComponentActivity() {
           context = context,
           onSuccess = { latestVersion, isAvailable, changelog, _, _, description, _, _ ->
             val currentVersion = BuildConfig.VERSION_NAME
-            Log.d(
-              "UpdateCheck",
-              "Startup check success. Latest: $latestVersion, Current: $currentVersion, isAvailable: $isAvailable",
-            )
+            Timber.tag("UpdateCheck")
+              .d(
+                "Startup check success. Latest: $latestVersion, Current: $currentVersion, isAvailable: $isAvailable",
+              )
             saveUpdateAvailableState(context, isAvailable)
 
             if (isAvailable) {
@@ -675,11 +678,11 @@ class MainActivity : ComponentActivity() {
             }
 
             if (isAvailable && getUpdateNotificationsSetting(context)) {
-              Log.d("UpdateCheck", "Posting update notification for $latestVersion")
+              Timber.tag("UpdateCheck").d("Posting update notification for $latestVersion")
               UpdateNotificationHelper.showUpdateNotification(context, latestVersion)
             }
           },
-          onError = { Log.e("UpdateCheck", "Startup check failed") },
+          onError = { Timber.tag("UpdateCheck").e("Startup check failed") },
         )
       }
     }
@@ -705,25 +708,23 @@ class MainActivity : ComponentActivity() {
             val notificationManager =
               context.getSystemService(android.app.NotificationManager::class.java)
 
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-              val channel =
-                android.app.NotificationChannel(
-                  channelId,
-                  "Birthday",
-                  android.app.NotificationManager.IMPORTANCE_HIGH,
-                )
-              notificationManager.createNotificationChannel(channel)
-            }
+            val channel =
+              android.app.NotificationChannel(
+                channelId,
+                "Birthday",
+                android.app.NotificationManager.IMPORTANCE_HIGH,
+              )
+            notificationManager.createNotificationChannel(channel)
 
             val bitmap =
               android.graphics.BitmapFactory.decodeResource(
-                context.resources,
+                resources,
                 R.drawable.birthday_image,
               )
 
             val notification =
               androidx.core.app.NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.echomusicnotification) // Use correct transparent echo icon
+                .setSmallIcon(R.drawable.ic_stat_echo)
                 .setContentTitle("Happy Birthday Aditya!")
                 .setContentText("Today is the developer's birthday!")
                 .setLargeIcon(bitmap)
@@ -854,7 +855,7 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    echomusicTheme(
+    EchoMusicTheme(
       darkTheme = useDarkTheme,
       pureBlack = pureBlack,
       isMonochrome = isMonochrome,
@@ -928,15 +929,13 @@ class MainActivity : ComponentActivity() {
 
         val navController = rememberNavController()
         val blockedArtists by
-          dataStore.data
-            .map { it[BlockedArtistsKey] ?: emptySet() }
+          remember { dataStore.data.map { it[BlockedArtistsKey] ?: emptySet() } }
             .collectAsState(initial = emptySet())
         LaunchedEffect(blockedArtists) {
           com.music.innertube.YouTube.blockedArtists = blockedArtists
         }
         val dislikedSongs by
-          dataStore.data
-            .map { it[DislikedSongsKey] ?: emptySet() }
+          remember { dataStore.data.map { it[DislikedSongsKey] ?: emptySet() } }
             .collectAsState(initial = emptySet())
         LaunchedEffect(dislikedSongs) {
           com.music.innertube.YouTube.dislikedSongs = dislikedSongs
@@ -1055,6 +1054,7 @@ class MainActivity : ComponentActivity() {
             shouldShowNavigationBar &&
             floatingNavBarScrollConnection.isInline
 
+        val miniHeight = miniPlayerContentHeight
         val playerBottomSheetState =
           rememberBottomSheetState(
             dismissedBound = 0.dp,
@@ -1062,12 +1062,12 @@ class MainActivity : ComponentActivity() {
               if (useFloatingNavBar && !showRail && shouldShowNavigationBar) {
                 0.dp
               } else if (isDefaultNavCollapsed) {
-                bottomInset + FloatingToolbarBottomPadding + MiniPlayerHeight
+                bottomInset + FloatingToolbarBottomPadding + miniHeight
               } else {
                 bottomInset +
                   (if (!showRail && shouldShowNavigationBar) navPadding else 0.dp) +
                   (if (useNewMiniPlayerDesign) MiniPlayerBottomSpacing else 0.dp) +
-                  MiniPlayerHeight
+                  miniHeight
               },
             expandedBound = maxHeight,
             collapsedBoundAnimationSpec =
@@ -1163,6 +1163,7 @@ class MainActivity : ComponentActivity() {
             shouldShowNavigationBar,
             playerBottomSheetState.isDismissed,
             showRail,
+            miniHeight,
             hasDockedPlayerAccessory,
           ) {
             var bottom = bottomInset
@@ -1170,7 +1171,7 @@ class MainActivity : ComponentActivity() {
               bottom += NavigationBarHeight
             }
             if (!playerBottomSheetState.isDismissed || hasDockedPlayerAccessory)
-              bottom += MiniPlayerHeight
+              bottom += miniHeight
             windowsInsets
               .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
               .add(WindowInsets(top = AppBarHeight, bottom = bottom))
@@ -1462,6 +1463,7 @@ class MainActivity : ComponentActivity() {
             topBar = {
               AnimatedVisibility(
                 visible = shouldShowTopBar,
+                modifier = if (playerBottomSheetState.isExpanded) Modifier.clearAndSetSemantics {} else Modifier,
                 enter = fadeIn(animationSpec = tween(durationMillis = 300)),
                 exit = fadeOut(animationSpec = tween(durationMillis = 200)),
               ) {
@@ -1882,7 +1884,7 @@ class MainActivity : ComponentActivity() {
                   },
                 ),
           ) {
-            Row(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize().then(if (playerBottomSheetState.isExpanded) Modifier.clearAndSetSemantics {} else Modifier)) {
               val onRailItemClick: (Screens, Boolean) -> Unit =
                 remember(
                   navController,

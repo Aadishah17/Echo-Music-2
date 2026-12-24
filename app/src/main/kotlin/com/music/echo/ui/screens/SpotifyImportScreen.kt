@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +48,7 @@ import echo.music.iad1tya.ui.component.DefaultDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import echo.music.iad1tya.ui.utils.backToMain
 
 @Composable
@@ -189,7 +191,7 @@ private fun spotifyImportItems(
     Material3SettingsItem(
       title = { Text(stringResource(R.string.spotify_import_selected)) },
       description = {
-        Text(stringResource(R.string.spotify_selected_count, state.selectedSourceIds.size))
+        Text(pluralStringResource(R.plurals.n_selected, state.selectedSourceIds.size, state.selectedSourceIds.size))
       },
       icon = painterResource(R.drawable.playlist_add),
       enabled = state.canImport,
@@ -314,7 +316,7 @@ private fun SpotifyLoginSheet(
   onDismiss: () -> Unit,
   onCookiesCaptured: (spDc: String, spKey: String) -> Unit,
 ) {
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
   var webView by remember { mutableStateOf<WebView?>(null) }
 
   DisposableEffect(Unit) {
@@ -415,7 +417,7 @@ private fun SpotifySourcePickerSheet(
   onClearSelection: () -> Unit,
   onImport: () -> Unit,
 ) {
-  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val sheetState = rememberExpandedSheetState()
 
   ModalBottomSheet(
     modifier = Modifier.fillMaxHeight(),
@@ -441,7 +443,7 @@ private fun SpotifySourcePickerSheet(
             fontWeight = FontWeight.Bold,
           )
           Text(
-            text = stringResource(R.string.spotify_selected_count, state.selectedSourceIds.size),
+            text = pluralStringResource(R.plurals.n_selected, state.selectedSourceIds.size, state.selectedSourceIds.size),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -533,7 +535,7 @@ private fun SpotifySourceRow(
         )
         Text(
           text =
-            source.trackCount?.let { stringResource(R.string.spotify_track_count, it) } ?: subtitle,
+            source.trackCount?.let { pluralStringResource(R.plurals.n_song, it, it) } ?: subtitle,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,

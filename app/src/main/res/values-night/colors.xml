@@ -13,9 +13,7 @@
     <color name="widget_text_title">#FFFFFF</color>
     <color name="widget_text_subtitle">#8E8E93</color>
     <color name="widget_accent_blue">#4C8DFF</color>
-    <color name="widget_accent_blue_sub">#7388A8</color>
     <color name="widget_button_bg">#2C2C2E</color>
     <color name="widget_vinyl_glass_bg_color">#D9161618</color>
     <color name="widget_progress_track_color">#2C2C30</color>
-
 </resources>

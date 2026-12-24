@@ -8,6 +8,7 @@ import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
@@ -23,6 +24,17 @@ import echo.music.iad1tya.ui.theme.isCyberpunkTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 
+@Composable
+internal fun rememberControlledSliderState(
+  value: Float,
+  trackRange: ClosedFloatingPointRange<Float> = 0f..1f,
+  steps: Int = 0,
+): SliderState {
+  val state = remember(steps, trackRange) { SliderState(value, steps, trackRange) }
+  state.value = value
+  return state
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerSliderTrack(
@@ -33,7 +45,7 @@ fun PlayerSliderTrack(
 ) {
   if (androidx.compose.material3.MaterialTheme.isCyberpunkTheme) {
     val cyber = androidx.compose.material3.MaterialTheme.cyberpunk
-    val valueRange = sliderState.valueRange
+    val valueRange = sliderState.trackRange
     val fraction =
       calcFraction(
         valueRange.start,
@@ -92,7 +104,7 @@ fun PlayerSliderTrack(
 
   if (androidx.compose.material3.MaterialTheme.isNothingTheme) {
     val tokens = androidx.compose.material3.MaterialTheme.nothing
-    val valueRange = sliderState.valueRange
+    val valueRange = sliderState.trackRange
     val fraction =
       calcFraction(
         valueRange.start,
@@ -128,7 +140,7 @@ fun PlayerSliderTrack(
   val activeTrackColor = colors.activeTrackColor
   val inactiveTickColor = colors.inactiveTickColor
   val activeTickColor = colors.activeTickColor
-  val valueRange = sliderState.valueRange
+  val valueRange = sliderState.trackRange
   Canvas(modifier.fillMaxWidth().height(trackHeight)) {
     drawTrack(
       stepsToTickFractions(sliderState.steps),

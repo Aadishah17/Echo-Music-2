@@ -1,6 +1,5 @@
 package echo.music.iad1tya.ui.player
 
-import android.content.res.Configuration
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -81,9 +80,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -186,6 +185,12 @@ class ProgressState(
     }
 }
 
+internal val miniPlayerContentHeight: androidx.compose.ui.unit.Dp
+  @Composable get() = with(androidx.compose.ui.platform.LocalDensity.current) {
+    // Reserve two scaled text lines plus the row padding at large font sizes.
+    MiniPlayerHeight * fontScale.coerceAtLeast(1f)
+  }
+
 @Composable
 fun MiniPlayer(
   positionState: MutableLongState,
@@ -263,7 +268,7 @@ fun MiniPlayer(
       modifier =
         modifier
           .fillMaxWidth()
-          .height(MiniPlayerHeight)
+          .height(miniPlayerContentHeight)
           .padding(
             horizontal = if (isNothing) 12.dp else 16.dp,
             vertical = if (isNothing) 0.dp else 8.dp,
@@ -316,8 +321,8 @@ fun MiniPlayer(
 @Composable
 private fun NewMiniPlayer(
   progressState: ProgressState,
-  isInlineWithNav: Boolean = false,
   modifier: Modifier = Modifier,
+  isInlineWithNav: Boolean = false,
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
 
@@ -396,12 +401,8 @@ private fun NewMiniPlayer(
   val layoutDirection = LocalLayoutDirection.current
   val coroutineScope = rememberCoroutineScope()
 
-  val configuration = LocalConfiguration.current
-  val isTabletLandscape =
-    remember(configuration.screenWidthDp, configuration.orientation) {
-      configuration.screenWidthDp >= 600 &&
-        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    }
+  val windowSize = LocalWindowInfo.current.containerDpSize
+  val isTabletLandscape = windowSize.width >= 600.dp && windowSize.width > windowSize.height
 
   val offsetXAnimatable = remember { Animatable(0f) }
   var dragStartTime by remember { mutableLongStateOf(0L) }
@@ -493,7 +494,7 @@ private fun NewMiniPlayer(
         .padding(start = animatedStartPadding, end = 12.dp)
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = if (isTabletLandscape) 480.dp else if (isNothing) 420.dp else 340.dp)
-        .height(MiniPlayerHeight)
+        .height(miniPlayerContentHeight)
         .let { baseModifier ->
           if (swipeThumbnail) {
             baseModifier.pointerInput(Unit) {
@@ -558,7 +559,7 @@ private fun NewMiniPlayer(
             if (isTabletLandscape) Modifier.width(480.dp).align(Alignment.Center)
             else Modifier.fillMaxWidth(),
           )
-          .height(MiniPlayerHeight)
+          .height(miniPlayerContentHeight)
           .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
           .let { m ->
             val shape = RoundedCornerShape(percent = 50)
@@ -864,12 +865,8 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
   val layoutDirection = LocalLayoutDirection.current
   val coroutineScope = rememberCoroutineScope()
 
-  val configuration = LocalConfiguration.current
-  val isTabletLandscape =
-    remember(configuration.screenWidthDp, configuration.orientation) {
-      configuration.screenWidthDp >= 600 &&
-        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    }
+  val windowSize = LocalWindowInfo.current.containerDpSize
+  val isTabletLandscape = windowSize.width >= 600.dp && windowSize.width > windowSize.height
 
   val offsetXAnimatable = remember { Animatable(0f) }
   var dragStartTime by remember { mutableLongStateOf(0L) }
@@ -893,7 +890,7 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = if (isTabletLandscape) 480.dp else if (isNothing) 420.dp else 340.dp)
-        .height(MiniPlayerHeight)
+        .height(miniPlayerContentHeight)
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clip(
           RoundedCornerShape(

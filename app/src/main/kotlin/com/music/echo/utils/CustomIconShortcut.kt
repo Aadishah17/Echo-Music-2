@@ -1,5 +1,10 @@
 package echo.music.iad1tya.utils
 
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
+import androidx.core.graphics.scale
+import androidx.core.graphics.withClip
+import androidx.exifinterface.media.ExifInterface
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ShortcutInfo
@@ -11,7 +16,6 @@ import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.drawable.Icon
-import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import echo.music.iad1tya.MainActivity
@@ -150,10 +154,10 @@ object CustomIconShortcut {
 
   /** Draws [source] as the user framed it ([zoom] and the [panX]/[panY] fractions) as an icon. */
   fun render(source: Bitmap, zoom: Float, panX: Float, panY: Float): Bitmap {
-    val result = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
+    val result = createBitmap(ICON_SIZE_PX, ICON_SIZE_PX)
     val canvas = Canvas(result)
     // The launcher's shape only shows the middle, so the margin is just a plain backdrop.
-    canvas.drawColor(Bitmap.createScaledBitmap(source, 1, 1, true).getPixel(0, 0))
+    canvas.drawColor(source.scale(1, 1, true)[0, 0])
 
     val frame =
       computeIconTransform(
@@ -171,10 +175,9 @@ object CustomIconShortcut {
         postScale(frame.scale, frame.scale)
         postTranslate(frame.centerX + offset, frame.centerY + offset)
       }
-    canvas.save()
-    canvas.clipRect(offset, offset, offset + FRAME_SIZE_PX, offset + FRAME_SIZE_PX)
-    canvas.drawBitmap(source, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-    canvas.restore()
+    canvas.withClip(offset, offset, offset + FRAME_SIZE_PX, offset + FRAME_SIZE_PX) {
+      drawBitmap(source, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+    }
     return result
   }
 

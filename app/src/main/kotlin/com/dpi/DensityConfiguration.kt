@@ -47,6 +47,7 @@ internal class DensityConfiguration(private val densityScale: Float) : ActivityL
           forEachActiveActivity(::applyDensityToActivity)
         }
 
+        @Deprecated("Android no longer delivers onLowMemory callbacks.")
         override fun onLowMemory() {}
       },
     )

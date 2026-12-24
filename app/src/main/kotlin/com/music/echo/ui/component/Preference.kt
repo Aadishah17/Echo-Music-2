@@ -317,9 +317,8 @@ fun SliderPreference(
           Spacer(Modifier.height(16.dp))
 
           Slider(
-            value = sliderValue,
+            state = rememberControlledSliderState(sliderValue, 15f..60f),
             onValueChange = { sliderValue = it },
-            valueRange = 15f..60f,
             modifier = Modifier.fillMaxWidth(),
           )
         }

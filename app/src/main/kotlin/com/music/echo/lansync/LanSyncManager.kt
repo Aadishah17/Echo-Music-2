@@ -24,6 +24,7 @@ import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.spotify.Spotify
 import echo.music.iad1tya.spotify.SpotifyAuth
 import echo.music.iad1tya.utils.PodcastProgress
+import echo.music.iad1tya.utils.canAccessLocalNetwork
 import echo.music.iad1tya.utils.dataStore
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -275,6 +276,13 @@ class LanSyncManager private constructor(private val appContext: Context) {
   private var syncLoopJob: Job? = null
   private var registrationListener: NsdManager.RegistrationListener? = null
   private var discoveryListener: NsdManager.DiscoveryListener? = null
+  private val _localNetworkAccess = MutableStateFlow(appContext.canAccessLocalNetwork())
+  val localNetworkAccess = _localNetworkAccess.asStateFlow()
+
+  fun refreshNetworkAccess() {
+    _localNetworkAccess.value = appContext.canAccessLocalNetwork()
+  }
+
   @Volatile private var running = false
 
   fun attachPlayerConnection(connection: PlayerConnection?) {
@@ -380,7 +388,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
 
   @Synchronized
   fun start() {
-    if (running) return
+    if (running || !appContext.canAccessLocalNetwork()) return
     running = true
     serverJob = scope.launch {
       val listener =

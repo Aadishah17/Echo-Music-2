@@ -86,15 +86,13 @@ class NewEpisodesWorker(appContext: Context, workerParams: WorkerParameters) :
       return false
     }
     val manager = applicationContext.getSystemService(NotificationManager::class.java)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      manager.createNotificationChannel(
-        NotificationChannel(
-          CHANNEL_ID,
-          applicationContext.getString(R.string.new_episodes),
-          NotificationManager.IMPORTANCE_DEFAULT,
-        ),
-      )
-    }
+    manager.createNotificationChannel(
+      NotificationChannel(
+        CHANNEL_ID,
+        applicationContext.getString(R.string.new_episodes),
+        NotificationManager.IMPORTANCE_DEFAULT,
+      ),
+    )
     // MainActivity opens playlist links, and a show is a playlist.
     val intent =
       Intent(

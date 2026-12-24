@@ -20,6 +20,10 @@ import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import androidx.core.graphics.withRotation
 import androidx.core.widget.RemoteViewsCompat
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
@@ -130,12 +134,7 @@ constructor(
             }
           val scaled =
             if (side > ADAPTIVE_ARTWORK_MAX_PX) {
-              Bitmap.createScaledBitmap(
-                square,
-                ADAPTIVE_ARTWORK_MAX_PX,
-                ADAPTIVE_ARTWORK_MAX_PX,
-                true,
-              )
+              square.scale(ADAPTIVE_ARTWORK_MAX_PX, ADAPTIVE_ARTWORK_MAX_PX)
             } else {
               square
             }
@@ -500,7 +499,7 @@ constructor(
     val yOffset = (bitmap.height - size) / 2
     val squareBitmap = Bitmap.createBitmap(bitmap, xOffset, yOffset, size, size)
 
-    val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val output = createBitmap(size, size)
     val canvas = Canvas(output)
     val paint =
       Paint().apply {
@@ -526,7 +525,7 @@ constructor(
     val yOffset = (bitmap.height - size) / 2
     val squareBitmap = Bitmap.createBitmap(bitmap, xOffset, yOffset, size, size)
 
-    val output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val output = createBitmap(size, size)
     val canvas = Canvas(output)
     val paint =
       Paint().apply {
@@ -650,9 +649,9 @@ constructor(
 
   private fun getCircularDefaultIcon(): Bitmap {
     // Load the custom turntable default art drawable and convert to bitmap
-    val drawable = context.getDrawable(R.drawable.widget_turntable_default_art)!!
+    val drawable = AppCompatResources.getDrawable(context, R.drawable.widget_turntable_default_art)!!
     val size = 300
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(size, size)
     val canvas = Canvas(bitmap)
     drawable.setBounds(0, 0, size, size)
     drawable.draw(canvas)
@@ -663,7 +662,7 @@ constructor(
     // Get the launcher icon and make it rounded
     val drawable = context.packageManager.getApplicationIcon(context.packageName)
     val size = 300
-    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(size, size)
     val canvas = Canvas(bitmap)
     drawable.setBounds(0, 0, size, size)
     drawable.draw(canvas)
@@ -951,7 +950,7 @@ constructor(
     discSize: Int = 300,
     hasShadow: Boolean = false,
   ): Bitmap {
-    val bitmap = Bitmap.createBitmap(discSize, discSize, Bitmap.Config.ARGB_8888)
+    val bitmap = createBitmap(discSize, discSize)
     val canvas = Canvas(bitmap)
     val center = discSize / 2f
     val radius = center - if (hasShadow) 14f else 8f
@@ -964,94 +963,91 @@ constructor(
       canvas.drawCircle(center + 2f, center + 4f, radius, shadowPaint)
     }
 
-    canvas.save()
-    canvas.rotate(rotationDegrees, center, center)
-
-    // Outer Vinyl Record Disc (Glossy deep obsidian)
-    val discPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF141517.toInt()
-        style = Paint.Style.FILL
-      }
-    canvas.drawCircle(center, center, radius, discPaint)
-
-    // Concentric Grooves
-    val groovePaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1.2f
-        color = 0x22FFFFFF.toInt()
-      }
-    val minGroove = radius * 0.48f
-    val maxGroove = radius * 0.94f
-    var r = minGroove
-    while (r < maxGroove) {
-      canvas.drawCircle(center, center, r, groovePaint)
-      r += (radius * 0.05f)
-    }
-
-    // Specular light sheen highlight sweep across vinyl
-    val sheenPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader =
-          SweepGradient(
-            center,
-            center,
-            intArrayOf(0x00FFFFFF, 0x1EFFFFFF.toInt(), 0x00FFFFFF, 0x1EFFFFFF.toInt(), 0x00FFFFFF),
-            floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f),
-          )
-        style = Paint.Style.FILL
-      }
-    canvas.drawCircle(center, center, radius, sheenPaint)
-
-    // Center circular album artwork label
-    val labelRadius = radius * 0.44f
-    if (centerArt != null) {
-      val circularArt = getCircularBitmap(centerArt)
-      val src = Rect(0, 0, circularArt.width, circularArt.height)
-      val dst =
-        RectF(
-          center - labelRadius,
-          center - labelRadius,
-          center + labelRadius,
-          center + labelRadius,
-        )
-      val artPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-      canvas.drawBitmap(circularArt, src, dst, artPaint)
-    } else {
-      val fallbackPaint =
+    canvas.withRotation(rotationDegrees, center, center) {
+      // Outer Vinyl Record Disc (Glossy deep obsidian)
+      val discPaint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-          color = 0xFF7C3AED.toInt()
+          color = 0xFF141517.toInt()
+          style = Paint.Style.FILL
         }
-      canvas.drawCircle(center, center, labelRadius, fallbackPaint)
+      drawCircle(center, center, radius, discPaint)
+
+      // Concentric Grooves
+      val groovePaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          style = Paint.Style.STROKE
+          strokeWidth = 1.2f
+          color = 0x22FFFFFF.toInt()
+        }
+      val minGroove = radius * 0.48f
+      val maxGroove = radius * 0.94f
+      var r = minGroove
+      while (r < maxGroove) {
+        drawCircle(center, center, r, groovePaint)
+        r += (radius * 0.05f)
+      }
+
+      // Specular light sheen highlight sweep across vinyl
+      val sheenPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          shader =
+            SweepGradient(
+              center,
+              center,
+              intArrayOf(0x00FFFFFF, 0x1EFFFFFF.toInt(), 0x00FFFFFF, 0x1EFFFFFF.toInt(), 0x00FFFFFF),
+              floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f),
+            )
+          style = Paint.Style.FILL
+        }
+      drawCircle(center, center, radius, sheenPaint)
+
+      // Center circular album artwork label
+      val labelRadius = radius * 0.44f
+      if (centerArt != null) {
+        val circularArt = getCircularBitmap(centerArt)
+        val src = Rect(0, 0, circularArt.width, circularArt.height)
+        val dst =
+          RectF(
+            center - labelRadius,
+            center - labelRadius,
+            center + labelRadius,
+            center + labelRadius,
+          )
+        val artPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        drawBitmap(circularArt, src, dst, artPaint)
+      } else {
+        val fallbackPaint =
+          Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF7C3AED.toInt()
+          }
+        drawCircle(center, center, labelRadius, fallbackPaint)
+      }
+
+      // Outer center ring rim
+      val rimPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          style = Paint.Style.STROKE
+          strokeWidth = 2.5f
+          color = 0x55FFFFFF.toInt()
+        }
+      drawCircle(center, center, labelRadius, rimPaint)
+
+      // Center spindle hole
+      val holePaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          style = Paint.Style.FILL
+          color = 0xFF0D0E10.toInt()
+        }
+      val holeBezelPaint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          style = Paint.Style.STROKE
+          strokeWidth = 2f
+          color = 0x99D1D5DB.toInt()
+        }
+      val holeRadius = radius * 0.075f
+      drawCircle(center, center, holeRadius, holePaint)
+      drawCircle(center, center, holeRadius, holeBezelPaint)
     }
-
-    // Outer center ring rim
-    val rimPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2.5f
-        color = 0x55FFFFFF.toInt()
-      }
-    canvas.drawCircle(center, center, labelRadius, rimPaint)
-
-    // Center spindle hole
-    val holePaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = 0xFF0D0E10.toInt()
-      }
-    val holeBezelPaint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2f
-        color = 0x99D1D5DB.toInt()
-      }
-    val holeRadius = radius * 0.075f
-    canvas.drawCircle(center, center, holeRadius, holePaint)
-    canvas.drawCircle(center, center, holeRadius, holeBezelPaint)
-
-    canvas.restore()
     return bitmap
   }
 

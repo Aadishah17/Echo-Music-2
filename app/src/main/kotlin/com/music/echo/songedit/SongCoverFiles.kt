@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
+import androidx.core.graphics.createBitmap
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -68,7 +69,7 @@ object SongCoverFiles {
 
   private fun centerCropSquare(src: Bitmap): Bitmap {
     val side = minOf(src.width, src.height)
-    val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+    val out = createBitmap(SIZE, SIZE)
     Canvas(out).drawBitmap(
       src,
       Rect(

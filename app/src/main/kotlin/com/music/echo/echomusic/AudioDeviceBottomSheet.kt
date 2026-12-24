@@ -22,14 +22,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,7 +49,6 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.Tv
@@ -70,8 +67,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -79,12 +74,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,11 +86,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -117,10 +110,9 @@ import echo.music.iad1tya.constants.AudioQualityKey
 import echo.music.iad1tya.constants.LanSyncEnabledKey
 import echo.music.iad1tya.constants.PreferredAudioAddonIdKey
 import echo.music.iad1tya.echomusic.shapes.RoundedStarShape
+import echo.music.iad1tya.ui.component.rememberExpandedSheetState
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 data class AudioDevice(
   val name: String,
@@ -145,10 +137,11 @@ enum class AudioDeviceType {
 @Composable
 fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   var audioDevices by remember { mutableStateOf<List<AudioDevice>>(emptyList()) }
   var isLoading by remember { mutableStateOf(true) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
-  val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val bottomSheetState = rememberExpandedSheetState()
   val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
   val playerConnection = LocalPlayerConnection.current
@@ -185,7 +178,7 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
     )
   }
   var isUserDragging by remember { mutableStateOf(false) }
-  var maxVolume by remember { mutableStateOf(effectiveMaxVolume) }
+  var maxVolume by remember { mutableIntStateOf(effectiveMaxVolume) }
   var lastCastVolumeSend by remember { mutableLongStateOf(0L) }
 
   // Sync maxVolume when casting state changes
@@ -223,7 +216,7 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
           },
         )
       } else {
-        errorMessage = context.getString(R.string.bluetooth_permission_required)
+        errorMessage = resources.getString(R.string.bluetooth_permission_required)
         isLoading = false
       }
     }
@@ -265,18 +258,16 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
       IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
     )
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      context.registerReceiver(
-        audioDeviceReceiver,
-        IntentFilter().apply {
-          addAction(AudioManager.ACTION_HEADSET_PLUG)
-          addAction(AudioManager.ACTION_HDMI_AUDIO_PLUG)
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-          }
-        },
-      )
-    }
+    context.registerReceiver(
+      audioDeviceReceiver,
+      IntentFilter().apply {
+        addAction(AudioManager.ACTION_HEADSET_PLUG)
+        addAction(AudioManager.ACTION_HDMI_AUDIO_PLUG)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+          addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        }
+      },
+    )
 
     if (checkBluetoothPermission(context)) {
       loadDevices(
@@ -300,25 +291,21 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
     val handler = Handler(Looper.getMainLooper())
 
     val audioDeviceCallback =
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        object : android.media.AudioDeviceCallback() {
-          override fun onAudioDevicesAdded(
-            addedDevices: Array<out android.media.AudioDeviceInfo>?,
-          ) {
-            refreshDevices()
-          }
-
-          override fun onAudioDevicesRemoved(
-            removedDevices: Array<out android.media.AudioDeviceInfo>?,
-          ) {
-            refreshDevices()
-          }
+      object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(
+          addedDevices: Array<out android.media.AudioDeviceInfo>?,
+        ) {
+          refreshDevices()
         }
-      } else null
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && audioDeviceCallback != null) {
-      audioManager.registerAudioDeviceCallback(audioDeviceCallback, handler)
-    }
+        override fun onAudioDevicesRemoved(
+          removedDevices: Array<out android.media.AudioDeviceInfo>?,
+        ) {
+          refreshDevices()
+        }
+      }
+
+    audioManager.registerAudioDeviceCallback(audioDeviceCallback, handler)
 
     val bluetoothReceiver =
       object : BroadcastReceiver() {
@@ -348,9 +335,7 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
 
     onDispose {
       try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && audioDeviceCallback != null) {
-          audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
-        }
+        audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         context.unregisterReceiver(volumeChangeReceiver)
         context.unregisterReceiver(audioDeviceReceiver)
         context.unregisterReceiver(bluetoothReceiver)
@@ -638,7 +623,6 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
             label =
               if (isCasting) (castDeviceName ?: stringResource(R.string.volume))
               else stringResource(R.string.volume),
-            icon = Icons.Filled.MusicNote,
             volume = currentVolume,
             maxVolume = maxVolume,
             onVolumeChange = { newVolume ->
@@ -725,55 +709,14 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
 @Composable
 fun VolumeControlRow(
   label: String,
-  icon: ImageVector,
   volume: Float,
   maxVolume: Int,
   onVolumeChange: (Float) -> Unit,
+  modifier: Modifier = Modifier,
   onDragStart: () -> Unit = {},
   onDragEnd: () -> Unit = {},
-  modifier: Modifier = Modifier,
 ) {
-  val coroutineScope = rememberCoroutineScope()
-  val sliderState =
-    rememberSliderState(
-      valueRange = 0f..maxVolume.toFloat(),
-    )
-
-  val snapAnimationSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-  var currentValue by rememberSaveable { mutableFloatStateOf(volume) }
-  var animateJob: Job? by remember { mutableStateOf(null) }
-
-  LaunchedEffect(volume) {
-    if (!sliderState.isDragging) {
-      currentValue = volume
-      sliderState.value = volume
-    }
-  }
-
-  sliderState.onValueChange = { newValue ->
-    currentValue = newValue
-    if (sliderState.isDragging) {
-      onDragStart()
-      animateJob?.cancel()
-      sliderState.value = newValue
-      onVolumeChange(newValue)
-    }
-  }
-
-  sliderState.onValueChangeFinished = {
-    animateJob = coroutineScope.launch {
-      animate(
-        initialValue = sliderState.value,
-        targetValue = currentValue,
-        animationSpec = snapAnimationSpec,
-      ) { value, _ ->
-        sliderState.value = value
-      }
-    }
-    onDragEnd()
-  }
-
-  val interactionSource = remember { MutableInteractionSource() }
+  val fraction = if (maxVolume > 0) (volume / maxVolume).coerceIn(0f, 1f) else 0f
 
   Surface(
     modifier = modifier.fillMaxWidth().height(72.dp),
@@ -784,7 +727,7 @@ fun VolumeControlRow(
     Box(contentAlignment = Alignment.CenterStart) {
       val animatedVolumeFraction by
         animateFloatAsState(
-          targetValue = currentValue / maxVolume.toFloat(),
+          targetValue = fraction,
           animationSpec =
             spring(
               dampingRatio = Spring.DampingRatioNoBouncy,
@@ -793,16 +736,13 @@ fun VolumeControlRow(
           label = "VolumeFillAnimation",
         )
 
-      val widthState = remember { mutableFloatStateOf(0f) }
       Box(
         modifier =
           Modifier.fillMaxSize()
-            .onSizeChanged { widthState.floatValue = it.width.toFloat() }
             .pointerInput(maxVolume) {
               detectTapGestures { offset ->
-                val percent = (offset.x / widthState.floatValue).coerceIn(0f, 1f)
+                val percent = (offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
                 val newValue = percent * maxVolume
-                currentValue = newValue
                 onVolumeChange(newValue)
               }
             }
@@ -813,9 +753,8 @@ fun VolumeControlRow(
                 onDragCancel = { onDragEnd() },
               ) { change, _ ->
                 change.consume()
-                val percent = (change.position.x / widthState.floatValue).coerceIn(0f, 1f)
+                val percent = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
                 val newValue = percent * maxVolume
-                currentValue = newValue
                 onVolumeChange(newValue)
               }
             },
@@ -840,11 +779,11 @@ fun VolumeControlRow(
         ) {
           Icon(
             imageVector =
-              if (currentValue > 0) Icons.AutoMirrored.Filled.VolumeUp
+              if (volume > 0) Icons.AutoMirrored.Filled.VolumeUp
               else Icons.AutoMirrored.Filled.VolumeOff,
             contentDescription = null,
             tint =
-              if (currentValue / maxVolume > 0.2f) MaterialTheme.colorScheme.onPrimaryContainer
+              if (fraction > 0.2f) MaterialTheme.colorScheme.onPrimaryContainer
               else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(24.dp),
           )
@@ -852,7 +791,7 @@ fun VolumeControlRow(
             text = label,
             style = MaterialTheme.typography.titleMedium,
             color =
-              if (currentValue / maxVolume > 0.4f) MaterialTheme.colorScheme.onPrimaryContainer
+              if (fraction > 0.4f) MaterialTheme.colorScheme.onPrimaryContainer
               else MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.SemiBold,
           )
@@ -864,7 +803,7 @@ fun VolumeControlRow(
               .size(6.dp)
               .background(
                 color =
-                  if (currentValue / maxVolume > 0.95f) MaterialTheme.colorScheme.onPrimaryContainer
+                  if (fraction > 0.95f) MaterialTheme.colorScheme.onPrimaryContainer
                   else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 shape = CircleShape,
               ),
@@ -982,180 +921,139 @@ private fun loadDevices(
     val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val devices = mutableListOf<AudioDevice>()
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      val audioDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-      var hasActiveDevice = false
+    val audioDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+    var hasActiveDevice = false
 
-      audioDevices.forEach { deviceInfo ->
-        val device =
-          when (deviceInfo.type) {
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> {
-              val batteryLevel =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                  try {
-                    if (
-                      ActivityCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.BLUETOOTH_CONNECT,
-                      ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                      val bluetoothManager =
-                        context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-                      val bluetoothAdapter = bluetoothManager.adapter
-                      val pairedDevices = bluetoothAdapter?.bondedDevices
-                      val btDevice = pairedDevices?.find {
-                        it.name == deviceInfo.productName.toString()
+    audioDevices.forEach { deviceInfo ->
+      val device =
+        when (deviceInfo.type) {
+          AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> {
+            val batteryLevel =
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                  if (
+                    ActivityCompat.checkSelfPermission(
+                      context,
+                      Manifest.permission.BLUETOOTH_CONNECT,
+                    ) == PackageManager.PERMISSION_GRANTED
+                  ) {
+                    val bluetoothManager =
+                      context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+                    val bluetoothAdapter = bluetoothManager.adapter
+                    val pairedDevices = bluetoothAdapter?.bondedDevices
+                    val btDevice = pairedDevices?.find {
+                      it.name == deviceInfo.productName.toString()
+                    }
+
+                    @SuppressLint("MissingPermission")
+                    val battery = btDevice?.let { device ->
+                      try {
+                        val method =
+                          android.bluetooth.BluetoothDevice::class
+                            .java
+                            .getMethod("getBatteryLevel")
+                        val level = method.invoke(device) as? Int
+                        level
+                      } catch (e: Exception) {
+                        null
                       }
+                    }
+                    if (battery != null && battery >= 0 && battery <= 100) battery else null
+                  } else null
+                } catch (e: Exception) {
+                  null
+                }
+              } else null
 
-                      @SuppressLint("MissingPermission")
-                      val battery = btDevice?.let { device ->
-                        try {
-                          val method =
-                            android.bluetooth.BluetoothDevice::class
-                              .java
-                              .getMethod("getBatteryLevel")
-                          val level = method.invoke(device) as? Int
-                          level
-                        } catch (e: Exception) {
-                          null
-                        }
-                      }
-                      if (battery != null && battery >= 0 && battery <= 100) battery else null
-                    } else null
-                  } catch (e: Exception) {
-                    null
-                  }
-                } else null
-
-              AudioDevice(
-                name = deviceInfo.productName?.toString() ?: "Bluetooth Device",
-                type = AudioDeviceType.BLUETOOTH,
-                isConnected = true,
-                isActive = false,
-                batteryLevel = batteryLevel,
-                deviceId = deviceInfo.id,
-              )
-            }
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> {
-              AudioDevice(
-                name = context.getString(R.string.wired_headphones),
-                type = AudioDeviceType.WIRED_HEADPHONES,
-                isConnected = true,
-                isActive = false,
-                deviceId = deviceInfo.id,
-              )
-            }
-            AudioDeviceInfo.TYPE_USB_HEADSET,
-            AudioDeviceInfo.TYPE_USB_DEVICE -> {
-              AudioDevice(
-                name = deviceInfo.productName?.toString() ?: "USB Audio",
-                type = AudioDeviceType.USB_HEADSET,
-                isConnected = true,
-                isActive = false,
-                deviceId = deviceInfo.id,
-              )
-            }
-            AudioDeviceInfo.TYPE_HDMI -> {
-              AudioDevice(
-                name = context.getString(R.string.hdmi),
-                type = AudioDeviceType.HDMI,
-                isConnected = true,
-                isActive = false,
-                deviceId = deviceInfo.id,
-              )
-            }
-            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> {
-              AudioDevice(
-                name = context.getString(R.string.phone_speaker),
-                type = AudioDeviceType.PHONE_SPEAKER,
-                isConnected = true,
-                isActive = false,
-                deviceId = deviceInfo.id,
-              )
-            }
-            else -> null
+            AudioDevice(
+              name = deviceInfo.productName?.toString() ?: "Bluetooth Device",
+              type = AudioDeviceType.BLUETOOTH,
+              isConnected = true,
+              isActive = false,
+              batteryLevel = batteryLevel,
+              deviceId = deviceInfo.id,
+            )
           }
-        device?.let { devices.add(it) }
-      }
-
-      val activeDevice = determineActiveDevice(audioManager, audioDevices, preferredDeviceId)
-      val updatedDevices = devices.map { device ->
-        device.copy(isActive = device.deviceId == activeDevice?.id)
-      }
-
-      val sortedDevices =
-        updatedDevices.sortedWith(
-          compareBy<AudioDevice> {
-              when (it.type) {
-                AudioDeviceType.PHONE_SPEAKER -> 0
-                AudioDeviceType.WIRED_HEADPHONES -> 1
-                AudioDeviceType.USB_HEADSET -> 2
-                AudioDeviceType.BLUETOOTH -> 3
-                else -> 4
-              }
-            }
-            .thenBy { it.name },
-        )
-
-      onSuccess(sortedDevices.distinctBy { it.name })
-    } else {
-      loadDevicesLegacy(context, onSuccess, onError)
+          AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+          AudioDeviceInfo.TYPE_WIRED_HEADSET -> {
+            AudioDevice(
+              name = context.getString(R.string.wired_headphones),
+              type = AudioDeviceType.WIRED_HEADPHONES,
+              isConnected = true,
+              isActive = false,
+              deviceId = deviceInfo.id,
+            )
+          }
+          AudioDeviceInfo.TYPE_USB_HEADSET,
+          AudioDeviceInfo.TYPE_USB_DEVICE -> {
+            AudioDevice(
+              name = deviceInfo.productName?.toString() ?: "USB Audio",
+              type = AudioDeviceType.USB_HEADSET,
+              isConnected = true,
+              isActive = false,
+              deviceId = deviceInfo.id,
+            )
+          }
+          AudioDeviceInfo.TYPE_HDMI -> {
+            AudioDevice(
+              name = context.getString(R.string.hdmi),
+              type = AudioDeviceType.HDMI,
+              isConnected = true,
+              isActive = false,
+              deviceId = deviceInfo.id,
+            )
+          }
+          AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> {
+            AudioDevice(
+              name = context.getString(R.string.phone_speaker),
+              type = AudioDeviceType.PHONE_SPEAKER,
+              isConnected = true,
+              isActive = false,
+              deviceId = deviceInfo.id,
+            )
+          }
+          else -> null
+        }
+      device?.let { devices.add(it) }
     }
+
+    val activeDevice = determineActiveDevice(audioDevices, preferredDeviceId)
+    val updatedDevices = devices.map { device ->
+      device.copy(isActive = device.deviceId == activeDevice?.id)
+    }
+
+    val sortedDevices =
+      updatedDevices.sortedWith(
+        compareBy<AudioDevice> {
+            when (it.type) {
+              AudioDeviceType.PHONE_SPEAKER -> 0
+              AudioDeviceType.WIRED_HEADPHONES -> 1
+              AudioDeviceType.USB_HEADSET -> 2
+              AudioDeviceType.BLUETOOTH -> 3
+              else -> 4
+            }
+          }
+          .thenBy { it.name },
+      )
+
+    onSuccess(sortedDevices.distinctBy { it.name })
   } catch (e: Exception) {
     onError("Failed to load devices: ${e.message}")
   }
 }
 
 private fun determineActiveDevice(
-  audioManager: AudioManager,
   audioDevices: Array<AudioDeviceInfo>,
   preferredDeviceId: Int?,
-): AudioDeviceInfo? =
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-    val preferred =
-      if (preferredDeviceId != null) {
-        audioDevices.find { it.id == preferredDeviceId }
-      } else null
-
-    preferred
-      ?: when {
-        audioDevices.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP } ->
-          audioDevices.find { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-        audioDevices.any {
-          it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-            it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
-        } ->
-          audioDevices.find {
-            it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-              it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
-          }
-        else -> audioDevices.find { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-      }
-  } else null
-
-@Suppress("DEPRECATION")
-private fun loadDevicesLegacy(
-  context: Context,
-  onSuccess: (List<AudioDevice>) -> Unit,
-  onError: (String) -> Unit,
-) {
-  val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-  val devices = mutableListOf<AudioDevice>()
-
-  if (audioManager.isBluetoothA2dpOn) {
-    devices.add(AudioDevice("Bluetooth Device", AudioDeviceType.BLUETOOTH, true, true))
-  }
-  if (audioManager.isWiredHeadsetOn) {
-    devices.add(AudioDevice("Wired Headphones", AudioDeviceType.WIRED_HEADPHONES, true, true))
-  }
-  if (audioManager.isSpeakerphoneOn) {
-    devices.add(AudioDevice("External Speaker", AudioDeviceType.EXTERNAL_SPEAKER, true, true))
-  }
-  if (devices.isEmpty() || !devices.any { it.isActive }) {
-    devices.add(AudioDevice("Phone Speaker", AudioDeviceType.PHONE_SPEAKER, true, true))
-  }
-  onSuccess(devices.filter { it.isActive }.take(1))
+): AudioDeviceInfo? {
+  val preferred = preferredDeviceId?.let { id -> audioDevices.find { it.id == id } }
+  return preferred
+    ?: audioDevices.find { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+    ?: audioDevices.find {
+      it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+        it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
+    }
+    ?: audioDevices.find { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
 }
 
 private fun checkBluetoothPermission(context: Context): Boolean =

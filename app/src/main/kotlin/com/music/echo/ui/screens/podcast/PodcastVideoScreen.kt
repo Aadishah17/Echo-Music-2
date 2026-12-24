@@ -88,6 +88,7 @@ import echo.music.iad1tya.LocalPlayerConnection
 import echo.music.iad1tya.R
 import echo.music.iad1tya.podcast.PodcastVideoProvider
 import echo.music.iad1tya.podcast.VideoTrackOption
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.utils.PodcastProgress
 import echo.music.iad1tya.utils.makeTimeString
 import kotlinx.coroutines.delay
@@ -197,7 +198,7 @@ fun PodcastVideoScreen(navController: NavController) {
   }
 
   // Landscape orientation & full screen immersive bars
-  DisposableEffect(Unit) {
+  DisposableEffect(activity) {
     activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
 
     val window = activity?.window
@@ -766,7 +767,7 @@ fun PodcastVideoScreen(navController: NavController) {
             if (duration > 0) (displayPos.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
           Slider(
-            value = sliderValue,
+            state = rememberControlledSliderState(sliderValue),
             onValueChange = { frac ->
               isScrubbing = true
               scrubPosition = (frac * duration).toLong()

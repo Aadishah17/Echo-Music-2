@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
 
@@ -56,7 +57,10 @@ fun RandomizeGridItem(isLoading: Boolean, onClick: () -> Unit, modifier: Modifie
     Box(
       modifier =
         Modifier.align(Alignment.Center)
-          .offset(x = -padding * dotOffsetMultiplier, y = -padding * dotOffsetMultiplier)
+          .offset {
+            val dotOffset = (padding * dotOffsetMultiplier).roundToPx()
+            IntOffset(-dotOffset, -dotOffset)
+          }
           .size(dotSize)
           .clip(CircleShape)
           .background(dotColor),
@@ -65,7 +69,10 @@ fun RandomizeGridItem(isLoading: Boolean, onClick: () -> Unit, modifier: Modifie
     Box(
       modifier =
         Modifier.align(Alignment.Center)
-          .offset(x = padding * dotOffsetMultiplier, y = -padding * dotOffsetMultiplier)
+          .offset {
+            val dotOffset = (padding * dotOffsetMultiplier).roundToPx()
+            IntOffset(dotOffset, -dotOffset)
+          }
           .size(dotSize)
           .clip(CircleShape)
           .background(dotColor),
@@ -79,7 +86,10 @@ fun RandomizeGridItem(isLoading: Boolean, onClick: () -> Unit, modifier: Modifie
     Box(
       modifier =
         Modifier.align(Alignment.Center)
-          .offset(x = -padding * dotOffsetMultiplier, y = padding * dotOffsetMultiplier)
+          .offset {
+            val dotOffset = (padding * dotOffsetMultiplier).roundToPx()
+            IntOffset(-dotOffset, dotOffset)
+          }
           .size(dotSize)
           .clip(CircleShape)
           .background(dotColor),
@@ -88,7 +98,10 @@ fun RandomizeGridItem(isLoading: Boolean, onClick: () -> Unit, modifier: Modifie
     Box(
       modifier =
         Modifier.align(Alignment.Center)
-          .offset(x = padding * dotOffsetMultiplier, y = padding * dotOffsetMultiplier)
+          .offset {
+            val dotOffset = (padding * dotOffsetMultiplier).roundToPx()
+            IntOffset(dotOffset, dotOffset)
+          }
           .size(dotSize)
           .clip(CircleShape)
           .background(dotColor),

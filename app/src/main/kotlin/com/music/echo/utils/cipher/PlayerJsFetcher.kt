@@ -1,6 +1,7 @@
 package echo.music.iad1tya.utils.cipher
 
 import com.music.innertube.YouTube
+import echo.music.iad1tya.utils.AppContextHolder
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,7 +32,7 @@ object PlayerJsFetcher {
   // the tmp mid-write and silently degrade to a truncating non-atomic write.
   private val cacheWriteLock = Any()
 
-  private fun getCacheDir(): File = File(CipherDeobfuscator.appContext.filesDir, "cipher_cache")
+  private fun getCacheDir(): File = File(AppContextHolder.appContext.filesDir, "cipher_cache")
 
   private fun getCacheFile(hash: String): File = File(getCacheDir(), "player_$hash.js")
 

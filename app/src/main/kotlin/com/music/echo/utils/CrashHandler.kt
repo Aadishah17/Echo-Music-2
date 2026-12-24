@@ -27,10 +27,7 @@ class CrashHandler private constructor(private val applicationContext: Context) 
           try {
             android.os.Looper.loop()
           } catch (e: Throwable) {
-            if (
-              Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                e is android.app.ForegroundServiceStartNotAllowedException
-            ) {
+            if (e is android.app.ForegroundServiceStartNotAllowedException) {
               Timber.e(
                 e,
                 "Suppressed another ForegroundServiceStartNotAllowedException in CrashHandler",

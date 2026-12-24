@@ -35,7 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -89,6 +91,7 @@ fun PlaylistMenu(
   songList: List<Song>? = emptyList(),
 ) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val database = LocalDatabase.current
   val downloadUtil = LocalDownloadUtil.current
   val playerConnection = LocalPlayerConnection.current ?: return
@@ -762,15 +765,20 @@ fun PlaylistMenu(
                             if (successCount == songs.size) {
                               Toast.makeText(
                                   context,
-                                  context.getString(R.string.sync_completed_success, songs.size),
+                                  resources.getQuantityString(
+                                    R.plurals.sync_completed_success,
+                                    songs.size,
+                                    songs.size,
+                                  ),
                                   Toast.LENGTH_SHORT,
                                 )
                                 .show()
                             } else {
                               Toast.makeText(
                                   context,
-                                  context.getString(
-                                    R.string.sync_completed_partial,
+                                  resources.getQuantityString(
+                                    R.plurals.sync_completed_partial,
+                                    songs.size,
                                     successCount,
                                     songs.size,
                                   ),
@@ -878,7 +886,7 @@ fun PlaylistMenu(
               if (songs.isEmpty()) {
                 stringResource(R.string.please_wait)
               } else {
-                stringResource(R.string.syncing_progress, syncedCount, songs.size)
+                pluralStringResource(R.plurals.syncing_progress, songs.size, syncedCount, songs.size)
               },
             style = MaterialTheme.typography.bodyLarge,
           )

@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -86,6 +87,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /**
@@ -217,7 +219,7 @@ fun FloatingTabBar(
           shapes = shapes,
           sizes = sizes,
           elevations = elevations,
-          tabBarContentModifier = tabBarContentModifier,
+          modifier = tabBarContentModifier,
           animatedVisibilityScope = this@AnimatedContent,
         )
       } else {
@@ -230,7 +232,7 @@ fun FloatingTabBar(
           shapes = shapes,
           sizes = sizes,
           elevations = elevations,
-          tabBarContentModifier = tabBarContentModifier,
+          modifier = tabBarContentModifier,
           animatedVisibilityScope = this@AnimatedContent,
         )
       }
@@ -404,7 +406,7 @@ private fun SharedTransitionScope.InlineBar(
   shapes: FloatingTabBarShapes,
   sizes: FloatingTabBarSizes,
   elevations: FloatingTabBarElevations,
-  tabBarContentModifier: Modifier,
+  modifier: Modifier,
   animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
   val inlineTab = scope.getInlineTab(selectedTabKey)
@@ -430,7 +432,7 @@ private fun SharedTransitionScope.InlineBar(
         colors = colors,
         elevations = elevations,
         animatedVisibilityScope = animatedVisibilityScope,
-        tabBarContentModifier = tabBarContentModifier,
+        tabBarContentModifier = modifier,
         modifier = Modifier.fillMaxHeight().aspectRatio(1f),
       )
     }
@@ -454,7 +456,7 @@ private fun SharedTransitionScope.InlineBar(
         colors = colors,
         elevations = elevations,
         animatedVisibilityScope = animatedVisibilityScope,
-        tabBarContentModifier = tabBarContentModifier,
+        tabBarContentModifier = modifier,
         modifier = Modifier.fillMaxHeight().aspectRatio(1f),
       )
     }
@@ -598,7 +600,7 @@ private fun SharedTransitionScope.ExpandedBar(
   shapes: FloatingTabBarShapes,
   sizes: FloatingTabBarSizes,
   elevations: FloatingTabBarElevations,
-  tabBarContentModifier: Modifier,
+  modifier: Modifier,
   animatedVisibilityScope: AnimatedVisibilityScope,
 ) {
   val standaloneTab = scope.standaloneTab
@@ -621,7 +623,7 @@ private fun SharedTransitionScope.ExpandedBar(
         colors = colors,
         elevations = elevations,
         animatedVisibilityScope = animatedVisibilityScope,
-        modifier = Modifier.fillMaxWidth().height(56.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
       )
     }
 
@@ -639,7 +641,7 @@ private fun SharedTransitionScope.ExpandedBar(
           colors = colors,
           elevations = elevations,
           animatedVisibilityScope = animatedVisibilityScope,
-          tabBarContentModifier = tabBarContentModifier,
+          tabBarContentModifier = modifier,
           modifier = Modifier.fillMaxHeight(),
         )
       }
@@ -651,7 +653,7 @@ private fun SharedTransitionScope.ExpandedBar(
           colors = colors,
           elevations = elevations,
           animatedVisibilityScope = animatedVisibilityScope,
-          tabBarContentModifier = tabBarContentModifier,
+          tabBarContentModifier = modifier,
           modifier = Modifier.fillMaxHeight().aspectRatio(1f),
         )
       }
@@ -755,7 +757,7 @@ private fun SharedTransitionScope.ExpandedTabs(
   ) {
     if (targetWidth > 0.dp) {
       Box(
-        Modifier.offset(x = animatedOffset)
+        Modifier.offset { IntOffset(animatedOffset.roundToPx(), 0) }
           .width(animatedWidth)
           .height(52.dp)
           .clip(shapes.tabShape)

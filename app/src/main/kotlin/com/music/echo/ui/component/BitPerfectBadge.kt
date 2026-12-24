@@ -23,10 +23,10 @@ import echo.music.iad1tya.R
 
 @Composable
 fun BitPerfectBadge(
+  modifier: Modifier = Modifier,
   sampleRate: Int = 96000,
   bitDepth: Int = 24,
   uacVersion: Int = 2,
-  modifier: Modifier = Modifier,
 ) {
   val rateText =
     when {

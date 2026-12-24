@@ -9,9 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalWindowInfo
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -38,7 +37,7 @@ fun Modifier.scrollToOnHighlight(
   val coordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
 
   val density = LocalDensity.current
-  val screenHeightPx = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+  val screenHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
   val visibleTop = LocalHighlightVisibleTop.current
   val bottomInsetPx =
     if (visibleTop != null) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">Kunci API wajib diisi</string>
+    <string name="ai_error_no_lyrics">Tidak ada lirik untuk diterjemahkan</string>
+    <string name="ai_error_lyrics_empty">Lirik kosong</string>
+    <string name="ai_error_language_required">Bahasa target wajib diisi</string>
+    <string name="ai_error_unexpected">Hasil terjemahan tidak terduga</string>
+    <string name="ai_error_unknown">Terjadi kesalahan yang tidak diketahui</string>
+    <string name="ai_error_translation_failed">Terjemahan gagal</string>
+</resources>

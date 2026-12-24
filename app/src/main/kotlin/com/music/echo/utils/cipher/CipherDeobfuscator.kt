@@ -1,6 +1,6 @@
 package echo.music.iad1tya.utils.cipher
 
-import android.content.Context
+import android.app.Application
 import android.net.Uri
 import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
@@ -16,15 +16,13 @@ import timber.log.Timber
  * Handles both signature deobfuscation (for signatureCipher streams) and n-parameter transformation
  * (for throttle avoidance / 403 fix).
  */
-object CipherDeobfuscator {
-  private const val TAG = "Metrolist_CipherDeobfusc"
+internal class CipherDeobfuscator(private val appContext: Application) {
+  private companion object {
+    const val TAG = "Metrolist_CipherDeobfusc"
+  }
 
-  lateinit var appContext: Context
-    private set
-
-  fun initialize(context: Context) {
+  fun initialize() {
     Timber.tag(TAG).d("CipherDeobfuscator initializing...")
-    appContext = context.applicationContext
     // Load the player-config table (bundled asset + last-good cached remote overlay) so
     // configs exist before any lookup, then kick a non-blocking TTL-gated refresh against
     // the remote config file. Order is load-bearing: synchronous load first, async refresh after.
@@ -429,6 +427,11 @@ object CipherDeobfuscator {
     currentPlayerHash = hash
     builtConfigEpoch = builtEpoch
     return webView
+  }
+
+  /** Wait for the active request before freeing the renderer. The next request recreates it. */
+  suspend fun releaseRenderer() {
+    deobfuscateMutex.withLock { closeWebView() }
   }
 
   private suspend fun closeWebView() {

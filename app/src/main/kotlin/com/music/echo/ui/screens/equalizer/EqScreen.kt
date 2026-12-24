@@ -308,7 +308,7 @@ private fun NoEqualizationItem(isSelected: Boolean, onSelected: () -> Unit) {
       androidx.compose.material3.ListItemDefaults.colors(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
       ),
-    headlineContent = {
+    content = {
       Text(
         stringResource(R.string.eq_disabled),
         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
@@ -333,7 +333,7 @@ private fun EQProfileItem(
       androidx.compose.material3.ListItemDefaults.colors(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
       ),
-    headlineContent = {
+    content = {
       Text(
         text = profile.deviceModel,
         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,

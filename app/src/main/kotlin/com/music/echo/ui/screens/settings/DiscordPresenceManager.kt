@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens.settings
 
+import android.app.Application
 import android.content.Context
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -43,7 +44,7 @@ object DiscordPresenceManager {
   private var rpcInstance: DiscordRPC? = null
   private var rpcToken: String? = null
 
-  private var lastStartContext: Context? = null
+  private var lastStartContext: Application? = null
   private var lastToken: String? = null
   private var lastSongProvider: (() -> Song?)? = null
   private var lastPositionProvider: (() -> Long)? = null
@@ -70,7 +71,7 @@ object DiscordPresenceManager {
   }
 
   private suspend fun getOrCreateRpc(
-    context: Context,
+    context: Application,
     token: String,
   ): DiscordRPC {
     val activeToken = DiscordOAuthRepository.getValidAccessToken(context) ?: token
@@ -80,7 +81,7 @@ object DiscordPresenceManager {
       runCatching { rpcInstance?.closeRPC() }
         .onFailure { Timber.tag(LOG_TAG).v(it, "failed to close previous RPC instance") }
 
-      rpcInstance = DiscordRPC(context.applicationContext, activeToken)
+      rpcInstance = DiscordRPC(context, activeToken)
       rpcToken = activeToken
     }
     return rpcInstance ?: error("Discord RPC instance was not created")
@@ -111,7 +112,7 @@ object DiscordPresenceManager {
     generation: Long,
   ): Boolean =
     withContext(Dispatchers.IO) {
-      val appContext = context.applicationContext
+      val appContext = context.applicationContext as Application
       rpcMutex.withLock {
         if (generation != updateGeneration.get()) {
           Timber.tag(LOG_TAG).d("skipped stale presence update")
@@ -186,7 +187,7 @@ object DiscordPresenceManager {
     positionProvider: () -> Long,
     isPausedProvider: () -> Boolean,
   ) {
-    lastStartContext = context.applicationContext
+    lastStartContext = context.applicationContext as Application
     lastToken = token
     lastSongProvider = songProvider
     lastPositionProvider = positionProvider
@@ -252,6 +253,11 @@ object DiscordPresenceManager {
     }
     lifecycleObserver = null
 
+    lastStartContext = null
+    lastToken = null
+    lastSongProvider = null
+    lastPositionProvider = null
+    lastIsPausedProvider = null
     val rpcToClose = rpcInstance
     rpcInstance = null
     rpcToken = null

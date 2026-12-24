@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -112,6 +113,7 @@ fun LibrarySpotifyScreen(
 ) {
   val uiState by viewModel.uiState.collectAsState()
   val context = LocalContext.current
+  val resources = LocalResources.current
   val coroutineScope = rememberCoroutineScope()
   val lifecycleOwner = LocalLifecycleOwner.current
   val lazyGridState = rememberLazyGridState()
@@ -193,7 +195,7 @@ fun LibrarySpotifyScreen(
                 val success = viewModel.refreshAndAwait()
                 Toast.makeText(
                     context,
-                    context.getString(
+                    resources.getString(
                       if (success) R.string.spotify_sync_success else R.string.spotify_sync_failed,
                     ),
                     Toast.LENGTH_SHORT,

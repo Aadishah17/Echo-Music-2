@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">API anahtarı zorunludur</string>
+    <string name="ai_error_no_lyrics">Çevirilecek söz bulunmamakta</string>
+    <string name="ai_error_lyrics_empty">Şarkı sözü bulunmamakta</string>
+    <string name="ai_error_language_required">Hedef dilin seçilmesi gerekiyor</string>
+    <string name="ai_error_unexpected">Beklenmeyen çeviri sonucu</string>
+    <string name="ai_error_unknown">Bilinmeyen bir hata oluştu</string>
+    <string name="ai_error_translation_failed">Çeviride sorun oluştu</string>
+</resources>

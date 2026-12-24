@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.content.edit
 import echo.music.iad1tya.MainActivity
 import echo.music.iad1tya.R
 import echo.music.iad1tya.recognition.MusicRecognitionService
@@ -70,16 +71,14 @@ class MusicRecognizerWidgetReceiver : AppWidgetProvider() {
       ACTION_START_RECOGNITION -> handleStartRecognition(context)
       ACTION_UPDATE_WIDGET -> updateAllWidgets(context, AppWidgetManager.getInstance(context))
       ACTION_RESET_STATE -> {
-        context
-          .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-          .edit()
-          .putInt(PREF_STATE, STATE_IDLE)
-          .putString(PREF_SONG_TITLE, "")
-          .putString(PREF_ARTIST_NAME, "")
-          .putString(PREF_ERROR_MESSAGE, "")
-          .putString(PREF_COVER_ART_PATH, "")
-          .putInt(PREF_PULSE_FRAME, 0)
-          .apply()
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+          putInt(PREF_STATE, STATE_IDLE)
+          putString(PREF_SONG_TITLE, "")
+          putString(PREF_ARTIST_NAME, "")
+          putString(PREF_ERROR_MESSAGE, "")
+          putString(PREF_COVER_ART_PATH, "")
+          putInt(PREF_PULSE_FRAME, 0)
+        }
         File(context.cacheDir, ALBUM_ART_CACHE_FILE).delete()
         updateAllWidgets(context, AppWidgetManager.getInstance(context))
       }
@@ -106,7 +105,7 @@ class MusicRecognizerWidgetReceiver : AppWidgetProvider() {
     if (
       currentState == STATE_SUCCESS || currentState == STATE_NO_MATCH || currentState == STATE_ERROR
     ) {
-      prefs.edit().putInt(PREF_STATE, STATE_IDLE).apply()
+      prefs.edit { putInt(PREF_STATE, STATE_IDLE) }
     }
 
     // No mic permission → open the app so the user can grant it
@@ -125,21 +124,17 @@ class MusicRecognizerWidgetReceiver : AppWidgetProvider() {
       Intent(context, MusicRecognizerWidgetService::class.java).apply {
         action = MusicRecognizerWidgetService.ACTION_START_RECOGNITION
       }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      try {
-        context.startForegroundService(serviceIntent)
-      } catch (e: Exception) {
-        if (
-          Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            e is android.app.ForegroundServiceStartNotAllowedException
-        ) {
-          // Ignored
-        } else {
-          throw e
-        }
+    try {
+      context.startForegroundService(serviceIntent)
+    } catch (e: Exception) {
+      if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+          e is android.app.ForegroundServiceStartNotAllowedException
+      ) {
+        // Ignored
+      } else {
+        throw e
       }
-    } else {
-      context.startService(serviceIntent)
     }
   }
 

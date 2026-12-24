@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_no_lyrics">No hi ha lletra que traduir</string>
+    <string name="ai_error_lyrics_empty">No hi ha lletra</string>
+    <string name="ai_error_language_required">És requereix una llengua objectiu</string>
+    <string name="ai_error_unexpected">Resultat de la traducció inesperat</string>
+    <string name="ai_error_unknown">S\'ha produït un error desconegut</string>
+    <string name="ai_error_translation_failed">La traducció ha fallat</string>
+    <string name="ai_error_api_key_required">Cal una clau de API</string>
+</resources>

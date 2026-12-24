@@ -80,6 +80,7 @@ import echo.music.iad1tya.ui.component.GlassPreviewStageHeight
 import echo.music.iad1tya.ui.component.IconButton as AppIconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.utils.LocalHighlightRequest
 import echo.music.iad1tya.ui.utils.LocalHighlightVisibleTop
 import echo.music.iad1tya.ui.utils.backToMain
@@ -620,13 +621,12 @@ private fun GlassSliderControl(
     Text(description)
     Row(verticalAlignment = Alignment.CenterVertically) {
       Slider(
-        value = dragValue,
+        state = rememberControlledSliderState(dragValue, valueRange),
         onValueChange = {
           dragValue = it
           onDraft(it)
         },
         onValueChangeFinished = { onCommit(dragValue) },
-        valueRange = valueRange,
         modifier = Modifier.weight(1f),
       )
       Text(

@@ -354,10 +354,8 @@ fun CreateAiPlaylistDialog(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Slider(
-              value = numSongs,
+              state = rememberControlledSliderState(numSongs, 5f..50f, steps = 44),
               onValueChange = viewModel::onNumSongsChanged,
-              valueRange = 5f..50f,
-              steps = 44,
             )
           }
 

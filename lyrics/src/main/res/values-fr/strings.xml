@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_error_api_key_required">Une clé API est requise</string>
+    <string name="ai_error_no_lyrics">Aucune parole à traduire</string>
+    <string name="ai_error_lyrics_empty">Les paroles sont vides</string>
+    <string name="ai_error_language_required">La langue cible est requise</string>
+    <string name="ai_error_unexpected">Résultat de traduction inattendu</string>
+    <string name="ai_error_unknown">Une erreur inconnue s\'est produite</string>
+    <string name="ai_error_translation_failed">Échec de la traduction</string>
+</resources>

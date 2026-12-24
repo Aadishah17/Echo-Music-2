@@ -42,6 +42,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -60,7 +61,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -154,7 +155,7 @@ fun FullPlayerPreview(
 
   val backgroundModifier =
     remember(backgroundStyle, colorScheme) {
-      previewBackgroundModifier(backgroundStyle, colorScheme)
+      Modifier.previewBackgroundModifier(backgroundStyle, colorScheme)
     }
 
   Card(
@@ -305,9 +306,8 @@ fun FullPlayerPreview(
             }
             sliderStyle == SliderStyle.SLIM -> {
               Slider(
-                value = 0.42f,
+                state = rememberSliderState(value = 0.42f),
                 onValueChange = {},
-                valueRange = 0f..1f,
                 thumb = { Spacer(modifier = Modifier.size(0.dp)) },
                 track = { sliderState ->
                   PlayerSliderTrack(
@@ -323,9 +323,8 @@ fun FullPlayerPreview(
             }
             else -> {
               Slider(
-                value = 0.42f,
+                state = rememberSliderState(value = 0.42f),
                 onValueChange = {},
-                valueRange = 0f..1f,
                 colors = sliderColors,
                 enabled = false,
                 modifier = Modifier.fillMaxWidth().height(14.dp),
@@ -715,8 +714,8 @@ fun PlayerBackgroundStyleModal(
   }
   val dialogBg = AlertDialogDefaults.containerColor
   val primaryColor = MaterialTheme.colorScheme.primary
-  val configuration = LocalConfiguration.current
-  val maxModalHeight = (configuration.screenHeightDp.dp - 240.dp).coerceIn(480.dp, 530.dp)
+  val windowHeight = LocalWindowInfo.current.containerDpSize.height
+  val maxModalHeight = (windowHeight - 240.dp).coerceIn(480.dp, 530.dp)
 
   DefaultDialog(
     onDismiss = onDismiss,
@@ -906,8 +905,8 @@ fun PlayerButtonsStyleModal(
   }
   val dialogBg = AlertDialogDefaults.containerColor
   val primaryColor = MaterialTheme.colorScheme.primary
-  val configuration = LocalConfiguration.current
-  val maxModalHeight = (configuration.screenHeightDp.dp - 240.dp).coerceIn(480.dp, 530.dp)
+  val windowHeight = LocalWindowInfo.current.containerDpSize.height
+  val maxModalHeight = (windowHeight - 240.dp).coerceIn(480.dp, 530.dp)
 
   DefaultDialog(
     onDismiss = onDismiss,
@@ -1090,8 +1089,8 @@ fun MiniPlayerBackgroundStyleModal(
   }
   val dialogBg = AlertDialogDefaults.containerColor
   val primaryColor = MaterialTheme.colorScheme.primary
-  val configuration = LocalConfiguration.current
-  val maxModalHeight = (configuration.screenHeightDp.dp - 240.dp).coerceIn(480.dp, 530.dp)
+  val windowHeight = LocalWindowInfo.current.containerDpSize.height
+  val maxModalHeight = (windowHeight - 240.dp).coerceIn(480.dp, 530.dp)
 
   DefaultDialog(
     onDismiss = onDismiss,
@@ -1250,14 +1249,14 @@ fun MiniPlayerBackgroundStyleModal(
 }
 
 /** Background used by the player previews for each player background style. */
-internal fun previewBackgroundModifier(
+internal fun Modifier.previewBackgroundModifier(
   backgroundStyle: PlayerBackgroundStyle,
   colorScheme: ColorScheme,
 ): Modifier =
   when (backgroundStyle) {
-    PlayerBackgroundStyle.DEFAULT -> Modifier.background(colorScheme.surfaceContainer)
+    PlayerBackgroundStyle.DEFAULT -> background(colorScheme.surfaceContainer)
     PlayerBackgroundStyle.GRADIENT ->
-      Modifier.background(
+      background(
         Brush.verticalGradient(
           colors =
             listOf(
@@ -1267,7 +1266,7 @@ internal fun previewBackgroundModifier(
         ),
       )
     PlayerBackgroundStyle.BLUR ->
-      Modifier.background(
+      background(
         Brush.verticalGradient(
           colors =
             listOf(
@@ -1277,7 +1276,7 @@ internal fun previewBackgroundModifier(
         ),
       )
     PlayerBackgroundStyle.GLOW_ANIMATED ->
-      Modifier.background(
+      background(
         Brush.radialGradient(
           colors =
             listOf(
@@ -1287,7 +1286,7 @@ internal fun previewBackgroundModifier(
         ),
       )
     PlayerBackgroundStyle.APPLE_MUSIC ->
-      Modifier.background(
+      background(
         Brush.verticalGradient(
           colors =
             listOf(
@@ -1297,7 +1296,7 @@ internal fun previewBackgroundModifier(
         ),
       )
     PlayerBackgroundStyle.LIVE_MESH ->
-      Modifier.background(
+      background(
         Brush.linearGradient(
           colors =
             listOf(
@@ -1308,7 +1307,7 @@ internal fun previewBackgroundModifier(
         ),
       )
     PlayerBackgroundStyle.LIQUID_GLASS ->
-      Modifier.background(colorScheme.surfaceContainer.copy(alpha = 0.7f))
+      background(colorScheme.surfaceContainer.copy(alpha = 0.7f))
         .border(1.dp, colorScheme.outlineVariant.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
   }
 

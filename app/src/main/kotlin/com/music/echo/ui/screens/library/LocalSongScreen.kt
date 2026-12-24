@@ -39,11 +39,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,16 +61,16 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -87,6 +90,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -117,9 +121,11 @@ import echo.music.iad1tya.localmedia.LocalFolderFilterMode
 import echo.music.iad1tya.localmedia.LocalSongScanConfig
 import echo.music.iad1tya.localmedia.SupportedLocalAudio
 import echo.music.iad1tya.playback.queues.ListQueue
+import echo.music.iad1tya.ui.component.InlineSearchField
 import echo.music.iad1tya.ui.component.LocalMenuState
 import echo.music.iad1tya.ui.component.SongListItem
 import echo.music.iad1tya.ui.component.SortHeader
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.menu.SelectionSongMenu
 import echo.music.iad1tya.ui.menu.SongMenu
 import echo.music.iad1tya.ui.theme.NothingTextStyles
@@ -149,6 +155,7 @@ fun LocalSongScreen(
   viewModel: LocalSongsViewModel = hiltViewModel(),
 ) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val haptic = LocalHapticFeedback.current
   val menuState = LocalMenuState.current
   val playerConnection = LocalPlayerConnection.current ?: return
@@ -157,7 +164,7 @@ fun LocalSongScreen(
   val songs by viewModel.songs.collectAsState()
   val scanState by viewModel.scanState.collectAsState()
   val listState = rememberLazyListState()
-  val scanSheetState = rememberModalBottomSheetState()
+  val scanSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
   var showScanSheet by rememberSaveable { mutableStateOf(false) }
   var inSelectMode by rememberSaveable { mutableStateOf(false) }
   val selection = remember { mutableStateListOf<String>() }
@@ -167,7 +174,41 @@ fun LocalSongScreen(
   }
   var isSearchActive by rememberSaveable { mutableStateOf(false) }
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-  var query by rememberSaveable { mutableStateOf("") }
+  val searchField = rememberTextFieldState()
+  val query = searchField.text.toString()
+  val searchBar: @Composable (Modifier) -> Unit = { modifier ->
+    InlineSearchField(
+      state = searchField,
+      modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 4.dp),
+      onSearch = { isSearchActive = false },
+      placeholder = { Text(stringResource(R.string.search_library)) },
+      leadingIcon = {
+        IconButton(
+          onClick = {
+            searchField.clearText()
+            isSearchActive = false
+          },
+        ) {
+          Icon(
+            painter = painterResource(R.drawable.arrow_back),
+            contentDescription = stringResource(R.string.back_button_desc),
+          )
+        }
+      },
+      trailingIcon =
+        if (query.isEmpty()) null
+        else {
+          {
+            IconButton(onClick = { searchField.clearText() }) {
+              Icon(
+                painter = painterResource(R.drawable.close),
+                contentDescription = stringResource(R.string.close),
+              )
+            }
+          }
+        },
+    )
+  }
   val (sortDescending, onSortDescendingChange) =
     rememberPreference(LocalSongsSortDescendingKey, true)
   val (sortTypeName, onSortTypeNameChange) =
@@ -402,51 +443,7 @@ fun LocalSongScreen(
             windowInsets = TopAppBarDefaults.windowInsets,
           )
         } else if (searching) {
-          SearchBar(
-            inputField = {
-              SearchBarDefaults.InputField(
-                query = query,
-                onQueryChange = { query = it },
-                onSearch = { isSearchActive = false },
-                expanded = false,
-                onExpandedChange = {},
-                placeholder = { Text(text = stringResource(R.string.search_library)) },
-                leadingIcon = {
-                  IconButton(
-                    onClick = {
-                      query = ""
-                      isSearchActive = false
-                    },
-                  ) {
-                    Icon(
-                      painter = painterResource(R.drawable.arrow_back),
-                      contentDescription = stringResource(R.string.back_button_desc),
-                    )
-                  }
-                },
-                trailingIcon =
-                  if (query.isNotEmpty()) {
-                    {
-                      IconButton(onClick = { query = "" }) {
-                        Icon(
-                          painter = painterResource(R.drawable.close),
-                          contentDescription = stringResource(R.string.close),
-                        )
-                      }
-                    }
-                  } else {
-                    null
-                  },
-              )
-            },
-            expanded = false,
-            onExpandedChange = {},
-            modifier =
-              Modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 4.dp),
-            windowInsets = SearchBarDefaults.windowInsets,
-          ) {}
+          searchBar(Modifier.windowInsetsPadding(SearchBarDefaults.windowInsets))
         } else {
           val isNothingBar = MaterialTheme.isNothingTheme
           val nothingBarTokens = MaterialTheme.nothing
@@ -567,51 +564,7 @@ fun LocalSongScreen(
             key = "embedded_search",
             contentType = CONTENT_TYPE_HEADER,
           ) {
-            SearchBar(
-              inputField = {
-                SearchBarDefaults.InputField(
-                  query = query,
-                  onQueryChange = { query = it },
-                  onSearch = { isSearchActive = false },
-                  expanded = false,
-                  onExpandedChange = {},
-                  placeholder = { Text(text = stringResource(R.string.search_library)) },
-                  leadingIcon = {
-                    IconButton(
-                      onClick = {
-                        query = ""
-                        isSearchActive = false
-                      },
-                    ) {
-                      Icon(
-                        painter = painterResource(R.drawable.arrow_back),
-                        contentDescription = stringResource(R.string.back_button_desc),
-                      )
-                    }
-                  },
-                  trailingIcon =
-                    if (query.isNotEmpty()) {
-                      {
-                        IconButton(onClick = { query = "" }) {
-                          Icon(
-                            painter = painterResource(R.drawable.close),
-                            contentDescription = stringResource(R.string.close),
-                          )
-                        }
-                      }
-                    } else {
-                      null
-                    },
-                )
-              },
-              expanded = false,
-              onExpandedChange = {},
-              modifier =
-                Modifier.fillMaxWidth()
-                  .padding(horizontal = 16.dp)
-                  .padding(top = 8.dp, bottom = 4.dp),
-              windowInsets = WindowInsets(0.dp),
-            ) {}
+            searchBar(Modifier)
           }
         }
 
@@ -711,9 +664,9 @@ fun LocalSongScreen(
                           ListQueue(
                             title =
                               if (query.isBlank()) {
-                                context.getString(R.string.local_history)
+                                resources.getString(R.string.local_history)
                               } else {
-                                context.getString(R.string.queue_searched_songs)
+                                resources.getString(R.string.queue_searched_songs)
                               },
                             items = queueItems,
                             startIndex = index,
@@ -1089,8 +1042,9 @@ private fun LocalSongScanSheet(
       hasError -> stringResource(R.string.local_songs_scan_failed)
       !hasStoragePermission -> stringResource(R.string.local_songs_permission_body)
       hasSummary ->
-        stringResource(
-          R.string.local_songs_scan_summary,
+        pluralStringResource(
+          R.plurals.local_songs_scan_summary,
+          lastSummary.scannedSongs,
           lastSummary.scannedSongs,
           lastSummary.removedSongs,
         )
@@ -1277,10 +1231,13 @@ private fun LocalSongScanSheet(
               color = MaterialTheme.colorScheme.secondary,
             )
             Slider(
-              value = minimumDurationSeconds.toFloat(),
+              state =
+                rememberControlledSliderState(
+                  minimumDurationSeconds.toFloat(),
+                  0f..180f,
+                  steps = 11,
+                ),
               onValueChange = { onMinimumDurationSecondsChange(it.roundToInt()) },
-              valueRange = 0f..180f,
-              steps = 11,
               enabled = !scanState.isScanning,
               modifier = Modifier.fillMaxWidth(),
             )

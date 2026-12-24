@@ -109,9 +109,8 @@ Echo Music is a native **Android** music streaming client (Kotlin + Jetpack
 Compose) that streams from YouTube Music's catalog ad-free, and layers on
 offline downloads, real-time synced lyrics, music recognition ("Echo Find"),
 podcasts, local media playback, Spotify import, "Listen Together" (synced
-group listening), Discord Rich Presence, and more. It ships as a single
-**GMS** build variant (Google Cast + Firebase enabled) — the previous FOSS
-(no-Google-services) flavor has been removed. See "Build variants" below.
+group listening), Discord Rich Presence, and more. Use the Universal GMS variant for local development and device testing.
+See "Build variants" below.
 
 Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
 
@@ -155,6 +154,8 @@ Package/namespace: `echo.music.iad1tya` (app module). Application ID matches.
   `./gradlew clean :app:assembleUniversalGmsDebug --no-build-cache --warning-mode fail`
   to catch Gradle deprecations. Also check the log for Kotlin metadata warnings.
   D8 can succeed even when metadata still references types changed by desugaring.
+  Run `./gradlew :app:lintUniversalGmsDebug` and inspect
+  `app/build/reports/lint-results-universalGmsDebug.xml` even if Gradle succeeds.
 
 ## Module map (multi-module Gradle project)
 
@@ -356,11 +357,10 @@ format, and don't omit the body for anything beyond a trivial one-line fix.
 
 ## Build variants
 
-**GMS only.** The `foss` product flavor has been removed — do not add code,
-docs, or CI steps that reference a `foss` build, and do not re-introduce a
-`foss` flavor without an explicit decision to do so. `variant` dimension now
-has a single flavor: `gms` (Google Cast + Firebase enabled). The `abi`
-dimension is unchanged: `universal`, `arm64`, `armeabi`, `x86`, `x86_64`.
+**Use Universal GMS for development.** The `gms` variant supports Google Cast
+and Firebase. Keep Play Services dependencies under `gmsImplementation`.
+The ABI options are `universal`, `arm64`, `armeabi`, `x86` and `x86_64`.
+Do not add flavors or expand build targets without an explicit project decision.
 
 ```bash
 # Debug build
@@ -371,14 +371,13 @@ dimension is unchanged: `universal`, `arm64`, `armeabi`, `x86`, `x86_64`.
 ./gradlew assembleUniversalGmsRelease
 ```
 
-Release builds are also GMS only — there is no separate FOSS release
-artifact anymore. `gmsImplementation`-scoped dependencies (Firebase, Cast,
-Play Services Auth, Google Drive API) are effectively always active now;
-new Google-Play-Services-dependent code no longer needs flavor gating, but
-keep using `gmsImplementation` in `build.gradle.kts` for consistency and in
-case a FOSS flavor is reintroduced later.
-min/target/compile SDK: `minSdk 26`, `targetSdk 36`, `compileSdk 37`.
-NDK `27.0.12077973`. JDK 21 (kotlin/java toolchain).
+The app requires API 26 or newer and targets API 37. Install Android SDK
+platforms 37 and 37.1, NDK `28.2.13676358` and JDK 21. The app, artistvideo,
+core, lyrics and playback compile against 37.1.
+
+Use the 16 KiB FFmpegKit build for arm64-v8a, armeabi-v7a and x86_64.
+`ExtractFfmpegX86` supplies only the missing 32-bit x86 libraries for
+universal and x86 APKs. Keep the old AAR off the app classpath.
 
 ## Config & secrets
 
@@ -416,12 +415,13 @@ Run tests with:
 
 ## CI
 
-- `.github/workflows/android-build.yml` — runs `:domain:test`, `:dsp-core:test`, `:metadata:test`, `:canvas:test`, `:lrclib:testDebugUnitTest`, `:audio-dsp:testDebugUnitTest`, `:playback:testGmsDebugUnitTest`, `:core:testDebugUnitTest`, `:lyrics:testDebugUnitTest`, and `:app:testUniversalGmsDebugUnitTest` unit tests before assembling APK artifacts.
+- `.github/workflows/android-build.yml` — runs `:domain:test`, `:dsp-core:test`, `:metadata:test`, `:canvas:test`, `:lrclib:testDebugUnitTest`, `:innertube:testDebugUnitTest`, `:usbaudio:testDebugUnitTest`, `:audio-dsp:testDebugUnitTest`, `:playback:testGmsDebugUnitTest`, `:core:testDebugUnitTest`, `:lyrics:testDebugUnitTest`, and `:app:testUniversalGmsDebugUnitTest` unit tests before assembling APK artifacts.
 - `.github/workflows/codeql.yml` — static analysis / security scanning.
 
 ## Playback and Sync
 
 - `MusicService` owns the `PlayerConnection` used by Echo Connect and the activity. The activity clears its UI reference when destroyed. The service disposes the connection and stops Echo Connect before releasing the player.
+- On Android 17 and later, `LocalNetworkAccess` offers the local network permission on screens that use it. Refresh the grant on resume and gate Echo Connect discovery and connections on that state.
 - Echo Connect discovers secure peers using `_echoconnect._tcp.` and requires mutual TLS over Wi-Fi and USB. Settings exchanges full certificate fingerprints via reciprocal pairing cards, and ignores legacy pairing tokens. All LAN application routes require the saved peer certificate. Pairing revocation takes effect immediately, and TLS connection cleanup runs on the I/O dispatcher. Sync bundles contain playlist and podcast data, and sign-in stays local to each device.
 - Echo Connect uses a shorter read timeout during TLS handshakes. Cancelling an outgoing handoff cancels the HTTP call and prevents an unsent request from reaching the peer.
 - Library sync exchanges paged snapshots over authenticated `POST /v1/sync/page`. Each snapshot can contain up to 32 MiB of JSON and is split into 2 MiB pages before Base64 encoding. The 4 MiB per-message limit still applies. A complete snapshot is validated before merge, and changing the pairing discards staged pages. Imported local playlists are bookmarked so they appear in Library and can be matched on subsequent syncs. Older secure peers can use the single-request endpoint for small libraries.

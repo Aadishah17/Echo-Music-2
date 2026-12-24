@@ -1,6 +1,6 @@
 package echo.music.iad1tya.utils
 
-import android.content.Context
+import android.app.Application
 import echo.music.iad1tya.BuildConfig
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.DiscordActivityButton1CustomUrlKey
@@ -35,7 +35,7 @@ import echo.music.iad1tya.discord.DiscordStatusDisplayType
 import timber.log.Timber
 
 class DiscordRPC(
-  private val context: Context,
+  private val context: Application,
   private val accessToken: String,
 ) {
   companion object {

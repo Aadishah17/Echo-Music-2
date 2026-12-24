@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -87,9 +88,11 @@ fun DiscordSettings(
   scrollBehavior: TopAppBarScrollBehavior,
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
+  val isPlaying by playerConnection.isPlaying.collectAsState()
   val song by playerConnection.currentSong.collectAsStateWithLifecycle(initialValue = null)
   val coroutineScope = rememberCoroutineScope()
   val context = LocalContext.current
+  val resources = LocalResources.current
   val snackbarHostState = remember { SnackbarHostState() }
 
   var discordToken by rememberPreference(DiscordTokenKey, "")
@@ -177,13 +180,11 @@ fun DiscordSettings(
       isLoggedIn && discordTokenExpiresAt > 0L && currentTimeMillis >= discordTokenExpiresAt
     }
   val accountDisplayName =
-    remember(isLoggedIn, activeDiscordName, activeDiscordUsername, context) {
-      when {
-        activeDiscordName.isNotBlank() -> activeDiscordName
-        activeDiscordUsername.isNotBlank() -> activeDiscordUsername
-        isLoggedIn -> context.getString(R.string.account)
-        else -> context.getString(R.string.not_logged_in)
-      }
+    when {
+      activeDiscordName.isNotBlank() -> activeDiscordName
+      activeDiscordUsername.isNotBlank() -> activeDiscordUsername
+      isLoggedIn -> stringResource(R.string.account)
+      else -> stringResource(R.string.not_logged_in)
     }
 
   val launchAuthorization: () -> Unit = {
@@ -471,9 +472,9 @@ fun DiscordSettings(
                         snackbarHostState.showSnackbar(
                           message =
                             if (success) {
-                              context.getString(R.string.discord_refresh_success)
+                              resources.getString(R.string.discord_refresh_success)
                             } else {
-                              context.getString(R.string.discord_refresh_failed)
+                              resources.getString(R.string.discord_refresh_failed)
                             },
                         )
                       }
@@ -634,7 +635,7 @@ fun DiscordSettings(
           button2Enabled = button2Enabled,
           button2UrlSource = button2UrlSource,
           button2CustomUrl = button2CustomUrl,
-          isPlaying = playerConnection.isPlaying.value,
+          isPlaying = isPlaying,
         )
       }
     }
@@ -688,7 +689,7 @@ fun DiscordSettings(
             onTokenExtracted = { token ->
               authorizedToken = token
               discordToken = token
-              authorizationMessage = context.getString(R.string.discord_authorization_success)
+              authorizationMessage = resources.getString(R.string.discord_authorization_success)
               authorizationUiModeName = DiscordAuthorizationUiMode.Success.name
               // Account details are fetched in LaunchedEffect(discordToken) automatically
             },
@@ -1121,7 +1122,7 @@ private fun DiscordReauthorizeWarningRow(
     color = MaterialTheme.colorScheme.errorContainer,
   ) {
     ListItem(
-      headlineContent = {
+      content = {
         Text(
           text = stringResource(R.string.discord_reauthorize_required_title),
           fontWeight = FontWeight.SemiBold,
@@ -1524,7 +1525,7 @@ fun SongProgressBar(
   durationMillis: Long,
   isPlaying: Boolean = false,
 ) {
-  var displayedTime by remember(currentTimeMillis, isPlaying) { mutableStateOf(currentTimeMillis) }
+  var displayedTime by remember(currentTimeMillis, isPlaying) { mutableLongStateOf(currentTimeMillis) }
 
   LaunchedEffect(isPlaying, currentTimeMillis) {
     if (isPlaying) {
@@ -1581,7 +1582,7 @@ class PreferenceGroupScope {
 
 @androidx.compose.runtime.Composable
 fun PreferenceGroup(
-  modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+  modifier: Modifier = Modifier,
   title: String? = null,
   content: PreferenceGroupScope.() -> Unit,
 ) {

@@ -17,9 +17,7 @@
     <string name="mood_and_genres">Ruh Hali ve Türler</string>
     <string name="account">Hesap</string>
     <string name="quick_picks">Hızlı seçimler</string>
-    <string name="quick_picks_empty">Hızlı seçimlerinizi oluşturmak için birkaç şarkı dinleyin</string>
     <string name="forgotten_favorites">Unutulan favoriler</string>
-    <string name="keep_listening">Dinlemeye devam edin</string>
     <string name="your_youtube_playlists">YouTube çalma listeleriniz</string>
     <string name="similar_to">Benzerleri</string>
     <string name="new_release_albums">Yeni çıkan albümler</string>
@@ -30,8 +28,6 @@
     <string name="last_week">Geçen hafta</string>
     <!-- Stats -->
     <string name="most_played_songs">En çok dinlenen şarkılar</string>
-    <string name="most_played_artists">En çok dinlenen sanatçılar</string>
-    <string name="most_played_albums">En çok dinlenen albümler</string>
     <!-- Search -->
     <string name="search">Arama</string>
     <string name="search_yt_music">YouTube Müzik\'te Ara…</string>
@@ -47,18 +43,14 @@
     <string name="filter_playlists">Çalma Listeleri</string>
     <string name="filter_community_playlists">Topluluk çalma listeleri</string>
     <string name="filter_featured_playlists">Öne çıkan listeler</string>
-    <string name="filter_bookmarked">Favoriler</string>
     <string name="no_results_found">Sonuç bulunamadı</string>
     <!-- Library -->
-    <string name="library_song_empty">Kütüphane şarkıları burada görünecektir</string>
     <string name="library_artist_empty">Kütüphane sanatçıları burada görünecektir</string>
     <string name="library_album_empty">Kütüphane albümleri burada görünecektir</string>
     <string name="library_playlist_empty">Çalma listeleriniz burada görünecektir</string>
     <!-- Artist screen -->
-    <string name="from_your_library">Kütüphanenizden</string>
     <!-- Album screen -->
     <string name="other_versions">Diğer versiyonlar</string>
-    <string name="album_description_placeholder">Bu albüm için yer tutucu bir açıklamadır. Aşağıdaki şarkıları dinlemenin keyfini çıkarın!</string>
     <!-- Playlist -->
     <string name="liked_songs">Beğenilen şarkılar</string>
     <string name="downloaded_songs">İndirilen şarkılar</string>
@@ -79,9 +71,7 @@
     <string name="play_next">Bir sonra çal</string>
     <string name="add_to_queue">Sıraya ekle</string>
     <string name="add_to_library">Kütüphaneye ekle</string>
-    <string name="add_all_to_library">Hepsini kütüphaneye ekle</string>
     <string name="remove_from_library">Kütüphaneden kaldır</string>
-    <string name="remove_all_from_library">Hepsini kütüphaneden kaldır</string>
     <string name="action_download">İndir</string>
     <string name="downloading">İndiriliyor</string>
     <string name="remove_download">İndirmeyi kaldır</string>
@@ -95,7 +85,6 @@
     <string name="delete">Sil</string>
     <string name="remove_from_history">Geçmişten kaldır</string>
     <string name="remove_from_playlist">Çalma listesinden kaldır</string>
-    <string name="remove_from_queue">Sıradan çıkar</string>
     <string name="search_online">Çevrim içi ara</string>
     <string name="action_sync">Eşitle</string>
     <string name="advanced">Gelişmiş</string>
@@ -119,8 +108,6 @@
     <string name="volume">Ses yüksekliği</string>
     <string name="file_size">Dosya boyutu</string>
     <string name="unknown">Bilinmiyor</string>
-    <string name="copied">Panoya kopyalandı</string>
-    <string name="edit_lyrics">Sözleri düzenle</string>
     <string name="search_lyrics">Sözleri ara</string>
     <string name="lyrics_swipe_to_change_song">Şarkıyı değiştirmek için kaydır</string>
     <string name="lyrics_swipe_to_change_song_desc">Şarkıyı değiştirmek için tam ekran şarkı sözleri sayfasındaki sanatçı ve şarkı adı bölümünde sola / sağa kaydırın.</string>
@@ -129,17 +116,10 @@
     <string name="edit_song">Şarkıyı düzenle</string>
     <string name="song_title">Şarkı adı</string>
     <string name="song_artists">Şarkı sanatçıları</string>
-    <string name="error_song_title_empty">Şarkı adı boş olamaz.</string>
-    <string name="error_song_artist_empty">Şarkı sanatçısı boş olamaz.</string>
     <string name="save">Kaydet</string>
-    <string name="choose_playlist">Çalma listesi seç</string>
     <string name="edit_playlist">Çalma listesini düzenle</string>
     <string name="create_playlist">Çalma listesi oluştur</string>
-    <string name="playlist_name">Çalma listesi adı</string>
-    <string name="error_playlist_name_empty">Çalma listesi adı boş olamaz.</string>
-    <string name="edit_artist">Sanatçıyı düzenle</string>
     <string name="artist_name">Sanatçı adı</string>
-    <string name="error_artist_name_empty">Sanatçı adı boş olamaz.</string>
     <string name="duplicates">Yinelenenler</string>
     <string name="skip_duplicates">Yinelemeleri atla</string>
     <string name="add_anyway">Yine de ekle</string>
@@ -176,7 +156,6 @@
         <item quantity="other">%d yıllar</item>
     </plurals>
     <!-- Snackbar -->
-    <string name="playlist_imported">Çalma listesi içe aktarıldı</string>
     <string name="removed_song_from_playlist">\"%s\" çalma listesinden kaldırıldı</string>
     <string name="playlist_synced">Çalma listesi eşitlendi</string>
     <string name="undo">Geri al</string>
@@ -194,9 +173,7 @@
     <string name="error_unknown">Bilinmeyen hata</string>
     <!-- Player action -->
     <string name="action_like">Beğen</string>
-    <string name="action_like_all">Hepsini beğen</string>
     <string name="action_remove_like">Beğeniyi kaldır</string>
-    <string name="action_remove_like_all">Tüm beğenileri kaldır</string>
     <string name="action_shuffle_on">Karıştırma açık</string>
     <string name="action_shuffle_off">Karıştırma kapalı</string>
     <string name="repeat_mode_off">Tekrarlama modu kapalı</string>
@@ -212,16 +189,11 @@
     <string name="appearance">Görünüm</string>
     <string name="theme">Tema</string>
     <string name="enable_dynamic_theme">Dinamik temayı etkinleştir</string>
-    <string name="dark_theme">Koyu tema</string>
-    <string name="dark_theme_on">Açık</string>
     <string name="dark_theme_off">Kapalı</string>
     <string name="dark_theme_follow_system">Sistemi izle</string>
     <string name="pure_black">Simsiyah</string>
-    <string name="customize_navigation_tabs">Gezinti sekmelerini özelleştir</string>
     <string name="player">Oynatıcı</string>
-    <string name="player_text_alignment">Oynatıcı metin hizalaması</string>
     <string name="lyrics_text_position">Şarkı sözleri konumu</string>
-    <string name="sided">Kenarlı</string>
     <string name="left">Sol</string>
     <string name="center">Orta</string>
     <string name="right">Sağ</string>
@@ -238,19 +210,14 @@
     <string name="action_login">Giriş Yap</string>
     <string name="login">Oturum aç</string>
     <string name="not_logged_in">Oturum açılmadı</string>
-    <string name="login_failed">Oturum açma başarısız</string>
     <string name="content_language">Varsayılan içerik dili</string>
     <string name="content_country">Varsayılan ülke içeriği</string>
     <string name="system_default">Sistem varsayılanı</string>
     <string name="enable_proxy">Proxy\'yi etkinleştir</string>
     <string name="proxy_type">Proxy türü</string>
     <string name="proxy_url">Proxy URL\'si</string>
-    <string name="restart_to_take_effect">Etkinleştirmek için yeniden başlatın.</string>
     <string name="player_and_audio">Müzik çalar ve ses</string>
     <string name="audio_quality">Ses kalitesi</string>
-    <string name="audio_quality_auto">Otomatik</string>
-    <string name="audio_quality_high">Yüksek</string>
-    <string name="audio_quality_low">Düşük</string>
     <string name="queue">Sıra</string>
     <string name="persistent_queue">Kalıcı şarkı sırası</string>
     <string name="persistent_queue_desc">Uygulama başladığında son şarkı sırasını geri getirir</string>
@@ -263,17 +230,11 @@
     <string name="stop_music_on_task_clear">Arka plandan temizlendiğinde çalmayı durdur</string>
     <string name="equalizer">Ekolayzer</string>
     <string name="storage">Depolama</string>
-    <string name="cache">Önbellek</string>
     <string name="image_cache">Görüntü Önbelleği</string>
     <string name="song_cache">Şarkı Önbelleği</string>
-    <string name="max_cache_size">Maksimum önbellek boyutu</string>
-    <string name="unlimited">Sınırsız</string>
     <string name="clear_all_downloads">Tüm indirilenleri temizle</string>
-    <string name="max_image_cache_size">Maksimum görüntü önbellek boyutu</string>
     <string name="clear_image_cache">Görüntü önbelleğini temizle</string>
-    <string name="max_song_cache_size">Maksimum şarkı önbellek boyutu</string>
     <string name="clear_song_cache">Şarkı önbelleğini temizle</string>
-    <string name="size_used">%s kullanıldı</string>
     <string name="privacy">Gizlilik</string>
     <string name="listen_history">Dinleme geçmişi</string>
     <string name="pause_listen_history">Dinleme geçmişini duraklat</string>
@@ -283,33 +244,20 @@
     <string name="pause_search_history">Arama geçmişini duraklat</string>
     <string name="clear_search_history">Arama geçmişini temizle</string>
     <string name="clear_search_history_confirm">Tüm arama geçmişini temizlemekten emin misiniz?</string>
-    <string name="use_login_for_browse">İçerikleri görmek için Giriş yap\'ı kullanın</string>
-    <string name="use_login_for_browse_desc">Bu gördüğünüz içerikleri etkileyebilir ve örnek olarak Premium\'a özel içerikleri Premium\'a sahip bir hesapla giriş yaptıysanız size sunabilir</string>
     <string name="disable_screenshot">Ekran görüntüsünü devre dışı bırak</string>
     <string name="disable_screenshot_desc">Bu özellik etkinleştirildiğinde ekran görüntüleri ve son kullanılanlardaki uygulamalar görünümü devre dışı bırakılır.</string>
-    <string name="enable_lrclib">LrcLib şarkı sözü sağlayıcısını etkinleştir</string>
-    <string name="enable_kugou">KuGou şarkı sözü sağlayıcısını etkinleştir</string>
     <string name="hide_explicit">Uygunsuz içeriği gizle</string>
     <string name="backup_restore">Yedekleme ve geri yükleme</string>
-    <string name="action_backup">Yedekle</string>
     <string name="action_restore">Geri yükle</string>
-    <string name="imported_playlist">Çalma listesi içe aktarıldı</string>
     <string name="backup_create_success">Yedekleme başarıyla oluşturuldu</string>
     <string name="backup_create_failed">Yedekleme oluşturulamadı</string>
     <string name="restore_failed">Yedekleme geri yüklenemedi</string>
     <string name="discord_integration">Discord Entegrasyonu</string>
-    <string name="discord_information">echomusic, Discord hesabınızın durumunu ayarlamak için KizzyRPC kütüphanesini kullanır. Bu, Discord\'un Hizmet Şartları\'nın ihlali olarak kabul edilebilecek Discord Geçit bağlantısının kullanılmasını gerektirir. Fakat kullanıcı hesaplarının bu nedenle askıya alındığı bilinen bir örnek yoktur. Riski size ait olmak üzere kullanın. \n \nechomusic yalnızca belirtecinizi çıkarır ve diğer her şey yerel olarak saklanır.</string>
     <string name="dismiss">İptal</string>
     <string name="options">Seçenekler</string>
     <string name="preview">Ön izleme</string>
-    <string name="enable_discord_rpc">Rich Presence\'ı etkinleştir</string>
     <string name="about">Hakkında</string>
-    <string name="app_version">Uygulama sürümü</string>
-    <string name="new_version_available">Yeni sürüm mevcut</string>
-    <string name="translation_models">Çeviri Modelleri</string>
-    <string name="clear_translation_models">Çeviri modellerini temizle</string>
     <!-- Bottom navigation -->
-    <string name="music">Müzik</string>
     <!-- Search -->
     <string name="filter_local">Yerel</string>
     <!-- Button -->
@@ -327,53 +275,38 @@
     <string name="hide_status_bar_on_fullscreen">Tam ekranda durum çubuğunu gizle</string>
     <string name="hide_status_bar_on_fullscreen_desc">Şarkı sözü tam ekran modu etkinken durum çubuğunu gizle</string>
     <!-- Plurals -->
-    <plurals name="n_apk_found">
-        <item quantity="one">%d APK bulundu</item>
-        <item quantity="other">%d APK bulundu</item>
-    </plurals>
     <!-- Settings -->
     <string name="theme_desc">Uygulama temanızı özelleştirin</string>
     <string name="theme_colors">Tema ve Renkler</string>
     <string name="theme_mode">Tema Modu</string>
     <string name="color_palette">Renk Paleti</string>
-    <string name="use_system_colors">Sistem renklerini kullan</string>
     <string name="apple_music">Apple Music</string>
-    <string name="show_audio_quality_badge">Ses Kalitesi rozetini göster</string>
     <string name="network_ip_version">Ağ IP Sürümü</string>
     <string name="ip_version_auto">Otomatik</string>
     <string name="ip_version_ipv4">IPv4 zorla</string>
     <string name="ip_version_ipv6">IPv6 zorla</string>
-    <string name="audio_quality_lossless">Kayıpsız Müzik</string>
     <string name="clear_downloaded_updates">İndirilen güncellemeleri temizle</string>
     <string name="clear_downloaded_updates_desc">Alan açmak için indirilen APK dosyalarını kaldır</string>
     <string name="bluetooth_permission_required">Ses cihazlarını keşfetmek için Bluetooth izni gerekli.</string>
-    <string name="streaming_to">Şuna aktarılıyor</string>
     <string name="this_phone">Bu telefon</string>
     <string name="wired_headphones">Kablolu kulaklık</string>
     <string name="hdmi">HDMI</string>
     <string name="phone_speaker">Telefon hoparlörü</string>
     <string name="audio_quality_title">Ses Kalitesi</string>
-    <string name="battery_content_desc">Pil Seviyesi</string>
     <string name="done">Bitti</string>
     <string name="audio_devices">Ses cihazları</string>
-    <string name="bluetooth_headphones">Bluetooth kulaklık</string>
-    <string name="license">GNU General Public License v3.0</string>
     <string name="standard_lyrics_blur">Standart şarkı sözü bulanıklığı</string>
-    <string name="listen_together_smart_resync">Akıllı Ağ Yeniden Senkronizasyonu</string>
-    <string name="listen_together_smart_resync_desc">Bağlantı kesildikten sonra sunucuyu otomatik olarak yakala</string>
     <string name="spotify_import_title">Spotify\'dan İçe Aktar</string>
     <string name="spotify_import_desc">Spotify\'ı bağlayın, çalma listeleri seçin ve bunları yerel Echo Music çalma listelerine yansıtın.</string>
     <string name="spotify_connect">Spotify\'ı Bağla</string>
     <string name="spotify_refresh">Spotify kütüphanesini yenile</string>
     <string name="spotify_select_sources">Spotify çalma listelerini seç</string>
     <string name="spotify_import_selected">Seçilenleri içe aktar</string>
-    <string name="spotify_selected_count">%1$d seçildi</string>
     <string name="spotify_available_count">%1$d kaynak mevcut</string>
     <string name="spotify_connected_as">%1$s olarak bağlandı</string>
     <string name="spotify_not_connected">Spotify bağlı değil</string>
     <string name="spotify_liked_songs">Spotify Beğenilen Şarkılar</string>
     <string name="spotify_liked_songs_desc">Spotify kütüphanenizden kaydedilen parçalar</string>
-    <string name="spotify_track_count">%1$d parça</string>
     <string name="spotify_login_title">Spotify oturum aç</string>
     <string name="spotify_loading_library">Spotify kütüphanesi yükleniyor</string>
     <string name="spotify_no_sources">Spotify çalma listesi bulunamadı</string>
@@ -394,17 +327,11 @@
     <string name="export_successful">Çalma listesi başarıyla dışa aktarıldı</string>
     <string name="activity_history">Dinleme Özeti</string>
     <string name="total_listening_time">Toplam Dinleme Süresi</string>
-    <string name="unique_songs">Benzersiz Şarkılar</string>
-    <string name="unique_artists">Benzersiz Sanatçılar</string>
-    <string name="unique_albums">Benzersiz Albümler</string>
-    <string name="selected_period">Seçilen Dönem</string>
-    <string name="hours_minutes_format">%1$d sa %2$d dk</string>
     <string name="content_sponsor_block">SponsorBlock (Otomatik atlama)</string>
     <string name="content_sponsor_block_desc">Videolardaki sponsorlukları, girişleri ve müzik dışı bölümleri otomatik olarak atla</string>
     <string name="spotify_import_by_link">Bağlantıyla çalma listesi içe aktar</string>
     <string name="spotify_import_by_link_desc">Size ait olmayanlar dâhil olmak üzere bir çalma listesini içe aktarmak için Spotify bağlantısını yapıştırın</string>
     <string name="spotify_import_by_link_hint">https://open.spotify.com/playlist/…</string>
-    <string name="spotify_add">Ekle</string>
     <string name="spotify_invalid_playlist_link">Bu, Spotify çalma listesi bağlantısına benzemiyor. https://open.spotify.com/playlist/… biçiminde bir bağlantı kullanın</string>
     <string name="service_uptime">Hizmet Çalışma Süresi</string>
     <string name="service_uptime_desc">Müzik sağlayıcılarının durumunu kontrol edin</string>
@@ -414,7 +341,7 @@
     <string name="other_services">Diğer Hizmetler</string>
     <string name="status_online">Çevrimiçi</string>
     <string name="status_offline">Çevrimdışı</string>
-    <string name="status_checking">Kontrol ediliyor...</string>
+    <string name="status_checking">Kontrol ediliyor…</string>
     <string name="recognition_notification_channel_name">Müzik tanıma</string>
     <string name="recognition_notification_channel_desc">Hızlı ayarlardan bir şarkı tanımlanırken bildirim gösterir</string>
     <string name="recognition_notification_listening">Müzik dinleniyor…</string>
@@ -423,49 +350,9 @@
     <string name="recognition_notification_failed">Tanıma başarısız oldu</string>
     <string name="listen_on_echo_music">Echo Music\'te dinle</string>
     <string name="qs_tile_music_recognizer">Müziği tanı</string>
-    <string name="echo_brain_beta">Echo Brain (Beta)</string>
-    <string name="echo_brain_enable">Echo Brain\'i etkinleştir</string>
-    <string name="echo_brain_enable_desc">Dinleme alışkanlıklarınıza göre yapay zekâ önerilerini otomatik olarak ekle</string>
-    <string name="echo_brain_profile_statistics">Profil İstatistikleri</string>
-    <string name="echo_brain_learning_level">Öğrenme Düzeyi</string>
-    <string name="echo_brain_initiate">Başlat</string>
-    <string name="echo_brain_total_interactions">Toplam Etkileşim</string>
-    <string name="echo_brain_interactions_tracked">%1$d etkileşim izlendi</string>
-    <string name="echo_brain_discovered_genres">Keşfedilen Türler</string>
-    <string name="echo_brain_distinct_genres_identified">%1$d farklı tür belirlendi</string>
-    <string name="echo_brain_analyzed_artists">Analiz Edilen Sanatçılar</string>
-    <string name="echo_brain_artists_mapped">%1$d sanatçı eşlendi</string>
-    <string name="echo_brain_data_management">Veri Yönetimi</string>
-    <string name="echo_brain_export_profile">Profili Dışa Aktar</string>
-    <string name="echo_brain_export_profile_desc">Sinirsel haritanızı bir dosyaya kaydedin</string>
-    <string name="echo_brain_import_profile">Profili İçe Aktar</string>
-    <string name="echo_brain_import_profile_desc">Önceden kaydedilmiş bir sinirsel haritayı yükleyin</string>
-    <string name="echo_brain_reset_profile">Profili Sıfırla</string>
-    <string name="echo_brain_reset_profile_desc">Öğrenilen tüm verileri sil ve baştan başla</string>
-    <string name="echo_brain_reset_neural_profile">Sinirsel Profili Sıfırla</string>
-    <string name="echo_brain_reset_neural_profile_desc">Bu işlem öğrenilen tüm tercihleri kalıcı olarak silecektir. Motor, öğrenmeye sıfırdan başlayacaktır.</string>
-    <string name="echo_brain_profile_exported_successfully">Profil başarıyla dışa aktarıldı</string>
-    <string name="echo_brain_export_failed">Dışa aktarma başarısız oldu</string>
-    <string name="echo_brain_profile_imported_successfully">Profil başarıyla içe aktarıldı</string>
-    <string name="echo_brain_import_failed_invalid_file">İçe aktarma başarısız oldu: geçersiz dosya</string>
     <string name="listenbrainz_scrobbling">ListenBrainz skroplama</string>
     <string name="listenbrainz_scrobbling_description">Dinlediğiniz parçaları ListenBrainz\'e otomatik olarak gönderin</string>
     <string name="set_listenbrainz_token">ListenBrainz Jetonunu Ayarla</string>
-    <string name="youtube_decryption_settings">Echo Extractor</string>
-    <string name="youtube_decryption_desc">Ayıklayıcı ayarlarını yapılandırın</string>
-    <string name="youtube_decryption_support">Echo Extractor</string>
-    <string name="youtube_decryption_support_desc">YouTube oynatma yapılandırmalarını otomatik olarak ayıklar. Etkin durumda kilitlidir.</string>
-    <string name="force_update_cipher">Yapılandırmaları Güncellemeye Zorla</string>
-    <string name="force_update_cipher_desc">En son ayıklayıcı geçersiz kılma eşlemelerini indirin. Günde 3 güncellemeyle sınırlıdır.</string>
-    <string name="youtube_decryption_info">Ayıklayıcı eşlemeleri, kendi barındırdığınız düğümden dinamik olarak alınır. Üstteki geri sayım, bir sonraki otomatik eşitleme kontrolüne kalan süreyi gösterir. Manuel güncellemeler 3\'ten fazla istenirse 1 gün boyunca engellenir.</string>
-    <string name="last_updated">Son güncelleme</string>
-    <string name="last_updated_never">Hiçbir zaman</string>
-    <string name="cipher_update_success">Ayıklayıcı eşlemeleri güncellendi! %d oynatıcı yüklendi.</string>
-    <string name="cipher_update_failed">Ayıklayıcı eşlemeleri güncellenemedi: %s</string>
-    <string name="cipher_updating">Ayıklayıcı yapılandırmaları güncelleniyor…</string>
-    <string name="hours_label">Saat</string>
-    <string name="minutes_label">Dakika</string>
-    <string name="seconds_label">Saniye</string>
     <string name="liquid_glass">Sıvı Cam (Beta)</string>
     <string name="player_background_liquid_glass">Sıvı Cam</string>
     <string name="liquid_glass_settings">Sıvı Cam (Beta)</string>
@@ -494,14 +381,9 @@
     <string name="floating_nav_bar">Kayan gezinme çubuğu</string>
     <string name="floating_nav_bar_desc">Kaydırma sırasında küçülen iOS tarzı kayan sekme çubuğu</string>
     <string name="liquid_glass_performance_warning">Sıvı camı işlemek yüksek performans gerektirir ve bazı cihazlarda akıcılığı ve pil ömrünü azaltabilir</string>
-    <string name="liquid_glass_requires_floating_nav_bar">Kayan gezinme çubuğunun etkinleştirilmesini gerektirir</string>
     <string name="color_picker_hex">Hex</string>
-    <string name="color_white">Beyaz</string>
-    <string name="color_light_gray">Açık Gri</string>
-    <string name="color_black">Siyah</string>
     <string name="modify_with_ai">AI ile değiştirin</string>
     <string name="enable_haptics">Dokunsal geri bildirimleri etkinleştir</string>
-    <string name="ai_auto_translate">Otomatik Çeviri</string>
     <string name="lyrics_translation_menu">Şarkı Sözü Çevirisi</string>
     <string name="ai_recommendations">Yapay Zeka Önerileri</string>
 </resources>

@@ -2,6 +2,7 @@ package echo.music.iad1tya.discord
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.edit
 import echo.music.iad1tya.BuildConfig
 import echo.music.iad1tya.constants.DiscordAvatarUrlKey
@@ -86,7 +87,7 @@ object DiscordOAuthRepository {
         .joinToString(separator = " ")
 
     val uri =
-      Uri.parse(AUTHORIZATION_ENDPOINT)
+      AUTHORIZATION_ENDPOINT.toUri()
         .buildUpon()
         .appendQueryParameter("client_id", BuildConfig.DISCORD_APPLICATION_ID)
         .appendQueryParameter("response_type", "code")

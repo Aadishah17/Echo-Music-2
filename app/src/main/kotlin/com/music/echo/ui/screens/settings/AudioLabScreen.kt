@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ import echo.music.iad1tya.constants.SpatialAudioKey
 import echo.music.iad1tya.ui.component.EchoSwitch
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.utils.rememberPreference
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -432,7 +434,7 @@ fun AudioLabScreen(
               Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SliderRow(
                   label = "Orbit Speed",
-                  valueLabel = "${String.format("%.2f", spatialSpeed)} Hz",
+                  valueLabel = "${String.format(LocalConfiguration.current.locales[0], "%.2f", spatialSpeed)} Hz",
                   value = spatialSpeed,
                   valueRange = 0.04f..0.50f,
                   onValueChange = {
@@ -547,9 +549,8 @@ private fun SliderRow(
       }
     }
     Slider(
-      value = value,
+      state = rememberControlledSliderState(value, valueRange),
       onValueChange = onValueChange,
-      valueRange = valueRange,
     )
   }
 }
@@ -590,7 +591,7 @@ private fun SignalPathCard(
       ),
       SignalStage(
         "Spatial 8D Stage",
-        if (spatial8dActive) "Orbit ${String.format("%.2f", spatialSpeed)} Hz" else "Bypassed",
+        if (spatial8dActive) "Orbit ${String.format(LocalConfiguration.current.locales[0], "%.2f", spatialSpeed)} Hz" else "Bypassed",
         active = spatial8dActive,
       ),
       SignalStage(

@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -128,6 +129,7 @@ fun PlayerMenu(
 ) {
   mediaMetadata ?: return
   val context = LocalContext.current
+  val resources = LocalResources.current
   val database = LocalDatabase.current
   val playerConnection = LocalPlayerConnection.current ?: return
 
@@ -245,7 +247,7 @@ fun PlayerMenu(
             if (exportDirectoryUri.isBlank()) {
               android.widget.Toast.makeText(
                   context,
-                  context.getString(R.string.export_directory_not_set),
+                  resources.getString(R.string.export_directory_not_set),
                   android.widget.Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -872,7 +874,7 @@ fun PlayerMenu(
                       if (exportDirectoryUri.isBlank()) {
                         android.widget.Toast.makeText(
                             context,
-                            context.getString(R.string.export_directory_not_set),
+                            resources.getString(R.string.export_directory_not_set),
                             android.widget.Toast.LENGTH_SHORT,
                           )
                           .show()
@@ -1224,6 +1226,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
   if (!visible) return
 
   val context = LocalContext.current
+  val resources = LocalResources.current
   val listenTogetherManager = echo.music.iad1tya.LocalListenTogetherManager.current
 
   if (listenTogetherManager == null) {
@@ -2248,7 +2251,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                     savedUsername = finalUsername
                     Toast.makeText(
                         context,
-                        context.getString(R.string.joining_room, roomCodeInput),
+                        resources.getString(R.string.joining_room, roomCodeInput),
                         Toast.LENGTH_SHORT,
                       )
                       .show()

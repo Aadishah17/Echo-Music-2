@@ -59,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,6 +71,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -103,6 +105,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = false) {
   val context = LocalContext.current
+  val resources = LocalResources.current
   val listenTogetherManager = LocalListenTogetherManager.current
   val windowInsets = LocalPlayerAwareWindowInsets.current
 
@@ -365,7 +368,7 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
               savedUsername = finalUsername
               Toast.makeText(
                   context,
-                  context.getString(R.string.joining_room, finalRoomCode),
+                  resources.getString(R.string.joining_room, finalRoomCode),
                   Toast.LENGTH_SHORT,
                 )
                 .show()
@@ -1028,7 +1031,7 @@ private fun JoinCreateRoomSection(
   onJoinRoom: () -> Unit,
   onFieldFocused: () -> Unit = {},
 ) {
-  var selectedTab by rememberSaveable { mutableStateOf(0) }
+  var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
   Card(
     modifier = Modifier.fillMaxWidth(),

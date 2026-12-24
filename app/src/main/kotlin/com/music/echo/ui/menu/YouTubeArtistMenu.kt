@@ -19,13 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.music.innertube.models.ArtistItem
 import echo.music.iad1tya.LocalDatabase
 import echo.music.iad1tya.LocalListenTogetherManager
@@ -55,7 +56,18 @@ fun YouTubeArtistMenu(
   val listenTogetherManager = LocalListenTogetherManager.current
   val isGuest = listenTogetherManager?.isGuestPlaybackRestricted == true
   val isPinned by database.speedDialDao.isPinned(artist.id).collectAsState(initial = false)
-  val coroutineScope = rememberCoroutineScope()
+  val coroutineScope = LocalLifecycleOwner.current.lifecycleScope
+
+  fun togglePin() {
+    coroutineScope.launch(Dispatchers.IO) {
+      if (isPinned) {
+        database.speedDialDao.delete(artist.id)
+      } else {
+        database.speedDialDao.insert(SpeedDialItem.fromYTItem(artist))
+      }
+    }
+    onDismiss()
+  }
 
   YouTubeListItem(
     item = artist,
@@ -117,16 +129,7 @@ fun YouTubeArtistMenu(
                   )
                 },
                 text = if (isPinned) "Unpin" else "Pin",
-                onClick = {
-                  coroutineScope.launch(Dispatchers.IO) {
-                    if (isPinned) {
-                      database.speedDialDao.delete(artist.id)
-                    } else {
-                      database.speedDialDao.insert(SpeedDialItem.fromYTItem(artist))
-                    }
-                  }
-                  onDismiss()
-                },
+                onClick = { togglePin() },
               ),
             )
 

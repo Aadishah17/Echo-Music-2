@@ -3,9 +3,9 @@ package echo.music.iad1tya.utils
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.net.Uri
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import echo.music.iad1tya.R
 import kotlinx.coroutines.Dispatchers
@@ -29,15 +29,13 @@ object LocalFileDownloader {
       val notificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
       val channelId = "local_downloads"
-      if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-        val channel =
-          NotificationChannel(channelId, "Downloads", NotificationManager.IMPORTANCE_LOW)
-        notificationManager.createNotificationChannel(channel)
-      }
+      val channel =
+        NotificationChannel(channelId, "Downloads", NotificationManager.IMPORTANCE_LOW)
+      notificationManager.createNotificationChannel(channel)
       val notificationId = fileName.hashCode()
 
       try {
-        val destinationUri = Uri.parse(destinationDirUriString)
+        val destinationUri = destinationDirUriString.toUri()
         val dir = DocumentFile.fromTreeUri(context, destinationUri)
 
         if (dir == null || !dir.isDirectory || !dir.canWrite()) {

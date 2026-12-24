@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import echo.music.iad1tya.R
 import echo.music.iad1tya.db.MusicDatabase
@@ -592,7 +593,7 @@ constructor(
   )
 
   private companion object {
-    val AlbumArtUri: Uri = Uri.parse("content://media/external/audio/albumart")
+    val AlbumArtUri: Uri = "content://media/external/audio/albumart".toUri()
     val ArtistSeparators = Regex("[,;/&]")
     const val SqlBatchSize = 900
   }

@@ -78,6 +78,7 @@ import echo.music.iad1tya.ui.component.EnumDialog
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.rememberControlledSliderState
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
@@ -242,7 +243,7 @@ fun PlayerSettings(
       },
       valueDescription = {
         if (it == 0) stringResource(R.string.auto_download_limit_unlimited_desc)
-        else stringResource(R.string.auto_download_limit_finite_desc, it)
+        else pluralStringResource(R.plurals.auto_download_limit_finite_desc, it, it)
       },
     )
   }
@@ -620,10 +621,8 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.history_duration)) },
               description = {
                 Slider(
-                  value = historyDuration,
+                  state = rememberControlledSliderState(historyDuration, 1f..100f, steps = 9),
                   onValueChange = { onHistoryDurationChange(it.roundToInt().toFloat()) },
-                  valueRange = 1f..100f,
-                  steps = 9,
                 )
               },
               trailingContent = { Text(text = historyDuration.roundToInt().toString()) },
@@ -843,10 +842,13 @@ fun PlayerSettings(
                 title = { Text("Preload Limit") },
                 description = {
                   Slider(
-                    value = preloadNextSongLimit.toFloat(),
+                    state =
+                      rememberControlledSliderState(
+                        preloadNextSongLimit.toFloat(),
+                        1f..10f,
+                        steps = 9,
+                      ),
                     onValueChange = { onPreloadNextSongLimitChange(it.roundToInt()) },
-                    valueRange = 1f..10f,
-                    steps = 9,
                   )
                 },
                 trailingContent = { Text(text = preloadNextSongLimit.toString()) },
