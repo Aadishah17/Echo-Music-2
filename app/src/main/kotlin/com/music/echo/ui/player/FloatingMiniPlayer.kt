@@ -47,6 +47,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -342,7 +344,7 @@ fun FloatingMiniPlayer(
           ) {
             Icon(
               painter = painterResource(R.drawable.skip_previous),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.previous),
               tint = effectiveContentColor,
               modifier = Modifier.size(20.dp),
             )
@@ -355,11 +357,10 @@ fun FloatingMiniPlayer(
             Modifier.size(if (isInline) controlSize else 44.dp)
               .clip(CircleShape)
               .background(tokens.textPrimary)
-              .clickable { playerConnection.togglePlayPause() },
+              .clickable(role = Role.Button) { playerConnection.togglePlayPause() },
         ) {
-          Icon(
-            painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
-            contentDescription = null,
+          MiniPlayPauseIcon(
+            playing = isPlaying,
             tint = tokens.canvas,
             modifier = Modifier.size(if (isInline) 18.dp else 22.dp),
           )
@@ -372,7 +373,7 @@ fun FloatingMiniPlayer(
           ) {
             Icon(
               painter = painterResource(R.drawable.skip_next),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.next),
               tint = effectiveContentColor,
               modifier = Modifier.size(20.dp),
             )
@@ -383,9 +384,8 @@ fun FloatingMiniPlayer(
           onClick = { playerConnection.togglePlayPause() },
           modifier = Modifier.size(controlSize),
         ) {
-          Icon(
-            painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
-            contentDescription = null,
+          MiniPlayPauseIcon(
+            playing = isPlaying,
             tint = effectiveContentColor,
           )
         }
@@ -397,7 +397,7 @@ fun FloatingMiniPlayer(
           ) {
             Icon(
               painter = painterResource(R.drawable.skip_next),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.next),
               tint = effectiveContentColor,
             )
           }

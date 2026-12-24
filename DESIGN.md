@@ -156,6 +156,7 @@ On Android 17 and later, explain why local network access is needed on the relev
 ## Accessible playback and search
 
 - Size the mini-player and the content clearance below it from the same font-scaled height. Check both at 200% text size. While the player is expanded, keep navigation controls behind it out of TalkBack focus.
+- Label mini-player buttons with the action a tap will perform. Switch **Play** to **Pause** during playback and **Mute** to **Unmute** when a guest is muted.
 - Give queue items **Move up** and **Move down** actions when the move is available. A locked queue must reject both touch and accessibility moves. Cancel a drag if the list changes underneath it.
 - Keep local library and region filters editable above their results. The keyboard must open in place. Back closes the local filter and clears the query.
 - Keep widget controls labelled individually. Check queue artwork and song targets in the launcher as well as at large text sizes.

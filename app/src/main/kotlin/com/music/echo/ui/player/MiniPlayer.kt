@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -1024,7 +1025,10 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         enabled = canSkipNext && !isListenTogetherGuest,
         onClick = if (isListenTogetherGuest) ({}) else ({ playerConnection.seekToNext() }),
       ) {
-        Icon(painter = painterResource(R.drawable.skip_next), contentDescription = null)
+        Icon(
+          painter = painterResource(R.drawable.skip_next),
+          contentDescription = stringResource(R.string.next),
+        )
       }
     }
 
@@ -1051,6 +1055,31 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
       }
     }
   }
+}
+
+@Composable
+internal fun MiniPlayPauseIcon(
+  playing: Boolean,
+  tint: Color,
+  modifier: Modifier = Modifier,
+  guest: Boolean = false,
+  muted: Boolean = false,
+  replay: Boolean = false,
+) {
+  val (icon, action) =
+    when {
+      guest && muted -> R.drawable.volume_off to R.string.unmute
+      guest -> R.drawable.volume_up to R.string.mute
+      replay -> R.drawable.replay to R.string.replay_track
+      playing -> R.drawable.pause to R.string.pause
+      else -> R.drawable.play to R.string.play
+    }
+  Icon(
+    painter = painterResource(icon),
+    contentDescription = stringResource(action),
+    tint = tint,
+    modifier = modifier,
+  )
 }
 
 @Composable
@@ -1092,18 +1121,12 @@ private fun LegacyPlayPauseButton(
       }
     },
   ) {
-    Icon(
-      painter =
-        painterResource(
-          when {
-            isListenTogetherGuest -> if (isMuted) R.drawable.volume_off else R.drawable.volume_up
-            playbackState == Player.STATE_ENDED -> R.drawable.replay
-            effectiveIsPlaying -> R.drawable.pause
-            else -> R.drawable.play
-          },
-        ),
-      contentDescription = null,
+    MiniPlayPauseIcon(
+      playing = effectiveIsPlaying,
       tint = tint,
+      guest = isListenTogetherGuest,
+      muted = isMuted,
+      replay = !isCasting && playbackState == Player.STATE_ENDED,
     )
   }
 }
@@ -1467,7 +1490,7 @@ private fun MiniPlayerControls(
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_previous),
-        contentDescription = null,
+        contentDescription = stringResource(R.string.previous),
         tint = onSurfaceColor,
         modifier = Modifier.size(20.dp),
       )
@@ -1508,7 +1531,7 @@ private fun MiniPlayerControls(
     Box(
       contentAlignment = Alignment.Center,
       modifier =
-        Modifier.size(48.dp).clip(CircleShape).clickable {
+        Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) {
           if (isListenTogetherGuest) {
             playerConnection.toggleMute()
             return@clickable
@@ -1537,19 +1560,13 @@ private fun MiniPlayerControls(
             .background(primaryColor),
       )
 
-      Icon(
-        painter =
-          painterResource(
-            when {
-              isListenTogetherGuest -> if (isMuted) R.drawable.volume_off else R.drawable.volume_up
-              playbackState == Player.STATE_ENDED -> R.drawable.replay
-              effectiveIsPlaying -> R.drawable.pause
-              else -> R.drawable.play
-            },
-          ),
-        contentDescription = null,
+      MiniPlayPauseIcon(
+        playing = effectiveIsPlaying,
         tint = onPrimaryColor,
         modifier = Modifier.size(24.dp),
+        guest = isListenTogetherGuest,
+        muted = isMuted,
+        replay = !isCasting && playbackState == Player.STATE_ENDED,
       )
     }
 
@@ -1562,7 +1579,7 @@ private fun MiniPlayerControls(
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_next),
-        contentDescription = null,
+        contentDescription = stringResource(R.string.next),
         tint = onSurfaceColor,
         modifier = Modifier.size(20.dp),
       )

@@ -229,6 +229,13 @@ widget/         Home-screen widget
   Use the playback index for each click, including in shuffle mode. Keep the
   compatibility service's cached rows out of backups and device transfers.
 
+- **Accessible playback.** Use `MiniPlayPauseIcon` for the standard, legacy
+  and floating mini-players. Keep the icon and translated action in sync.
+  Give custom tappable controls a button role. Use `miniPlayerContentHeight`
+  for both the mini-player and its layout clearance at large font sizes.
+  Hide the navigation bar from TalkBack while the full player covers it.
+- Use `rememberControlledSliderState` when a setting owns the current slider
+  value. Keep search fields editable while their results stay visible.
 - **Queue reordering.** Only a new press on a queue handle can start a move. QueueDrag tracks the original queue and row. Cancel the preview when the queue, shuffle mode or edit access changes. Resolve Move up and Move down by row UID and apply the same playback order rules as a drag.
 - **Nothing OS 5.0 / Glassmorphism Aesthetic:**
   - When designing components that require a translucent or frosted glass effect (like bottom navbars or mini-players), use the custom `Modifier.liquidGlass(config = ...)` rather than standard alpha background colors.
